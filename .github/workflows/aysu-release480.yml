@@ -1,0 +1,122 @@
+name: Aysu 4.8 imported vehicle preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/aysu-release480.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aysu-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare actual GLB and integrate loader
+        run: |
+          python3 - <<'PY'
+          import zipfile,io,urllib.request,struct,json,re
+          from pathlib import Path
+          raw=Path('aysu-452-web-part01.bin').read_bytes()+Path('aysu-452-web-part02.bin').read_bytes()
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            assert z.testzip() is None
+            z.extractall('release')
+          root=Path('release')
+          models=root/'assets/models';models.mkdir(parents=True,exist_ok=True)
+          url='https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CarConcept/glTF-Binary/CarConcept.glb'
+          with urllib.request.urlopen(url,timeout=90) as r: data=r.read(30*1024*1024)
+          assert data[:4]==b'glTF' and struct.unpack_from('<I',data,8)[0]==len(data)
+          size,kind=struct.unpack_from('<II',data,12)
+          doc=json.loads(data[20:20+size])
+          assert len(doc['meshes'])>=90 and all(any(n.get('name')==x for n in doc['nodes']) for x in ['WheelFrontL','WheelFrontR','WheelRearL','WheelRearR'])
+          (models/'car-concept.glb').write_bytes(data)
+          p=root/'game.js';s=p.read_text()
+          marker="function sedan(color, env, kind = 'sedan', live = false) {"
+          assert s.count(marker)==1 and '4.7.0' in s
+          s=s.replace(marker,marker+"\n    const imported = globalThis.__aysuCar48?.make(color,env,kind,live); if(imported)return imported;")
+          marker="    try {\n        if (!base_1.state.world)\n            base_1.state.world = await"
+          assert s.count(marker)==1
+          s=s.replace(marker,"    try {\n        if (!base_1.state.world && globalThis.__aysuCar48) { (0, base_1.$)('#loadtext').textContent='Загрузка детализированных автомобилей…'; await Promise.race([globalThis.__aysuCar48.prepare(),new Promise(resolve=>setTimeout(resolve,20000))]); }\n        if (!base_1.state.world)\n            base_1.state.world = await")
+          p.write_text(s.replace('4.7.0','4.8.0'))
+          p=root/'index.html';s=p.read_text();assert '4.7.0' in s and 'window.publicGame=true' in s
+          s=s.replace('4.7.0','4.8.0')
+          s,n=re.subn(r'<script src="game\.js[^"]*"></script>', '<script src="assets/models/vehicle48.js?v=4.8.0"></script><script src="game.js?v=4.8.0"></script>',s)
+          assert n==1
+          p.write_text(s)
+          with (root/'licenses.txt').open('a') as f:
+            f.write('\nCar Concept model and textures: Eric Chadwick, 2024, Darmstadt Graphics Group GmbH; CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Original: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept. Adaptations: vehicle geometry merged and scaled, paint recolored, wheels and lights connected to Aysu simulation, plate/logo nodes omitted. Khronos marks are not an endorsement.\n')
+          print('Imported original GLB:',len(data),'bytes,',len(doc['meshes']),'meshes')
+          PY
+          npm install --no-save --package-lock=false three@0.180.0 esbuild@0.25.12
+          npx --no-install esbuild release48/vehicle.js --bundle --format=iife --minify --outfile=release/assets/models/vehicle48.js
+          node --check release/game.js
+          node --check release/assets/models/vehicle48.js
+      - name: Real browser smoke test and model integration
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python3 - <<'PY'
+          import functools,http.server,threading,json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          root=Path('release').resolve();out=Path('qa-results');out.mkdir()
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          bundle=(root/'game.js').read_text()
+          marker='brand();\nmenu();\nrequestAnimationFrame(frame);'
+          assert bundle.count(marker)==1
+          bundle=bundle.replace(marker,'window.__qa={g:base_1.g,state:base_1.state,opt:base_1.opt,presets:base_1.presets};\n'+marker)
+          with sync_playwright() as pw:
+            browser=pw.chromium.launch(headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
+            p=browser.new_page(viewport={'width':800,'height':450},device_scale_factor=1)
+            errors=[];shaders=[]
+            p.on('pageerror',lambda e:errors.append(str(e)))
+            p.on('console',lambda m:shaders.append(m.text) if 'shader error' in m.text.lower() or 'validate_status' in m.text.lower() else None)
+            p.route('**/game.js*',lambda r:r.fulfill(body=bundle,content_type='application/javascript'))
+            p.goto('http://127.0.0.1:'+str(server.server_port)+'/',timeout=60000)
+            p.evaluate('()=>Object.assign(__qa.opt,__qa.presets[1],{muted:true,trees:1,res:65,shadows:0,water:0,effects:0})')
+            p.locator('[data-do=new]').click(timeout=15000)
+            p.wait_for_selector('#hud',state='visible',timeout=180000)
+            result=p.evaluate('()=>({...__aysuCar48.status,webgl:!!document.querySelector("#view canvas").getContext("webgl2")})')
+            result['errors']=errors;result['shader_errors']=shaders
+            print('Imported car browser result:',json.dumps(result),flush=True)
+            (out/'report.json').write_text(json.dumps(result))
+            assert result['ready'] and result['live']>=1 and result['created']>=3 and result['webgl'] and not errors and not shaders,result
+            p.keyboard.press('KeyC')
+            assert p.evaluate('__qa.g.cameraMode')==1
+            p.keyboard.press('KeyC')
+            assert p.evaluate('__qa.g.cameraMode')==0
+            try:p.screenshot(path=str(out/'game.png'),timeout=45000)
+            except Exception as e:print('Screenshot:',str(e))
+            browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aysu-480-browser
+          path: qa-results/
+          if-no-files-found: ignore
+      - name: Package and publish checked release
+        run: |
+          python3 - <<'PY'
+          import zipfile,io
+          from pathlib import Path
+          root=Path('release');out=io.BytesIO()
+          with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+            for p in sorted(root.rglob('*')):
+              if p.is_file():z.write(p,p.relative_to(root).as_posix())
+          raw=out.getvalue()
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:assert z.testzip() is None
+          split=len(raw)//2
+          assert max(split,len(raw)-split)<95*1024*1024
+          Path('aysu-452-web-part01.bin').write_bytes(raw[:split])
+          Path('aysu-452-web-part02.bin').write_bytes(raw[split:])
+          PY
+          git config user.name "aysu-release"
+          git config user.email "aysu-release@users.noreply.github.com"
+          git add aysu-452-web-part01.bin aysu-452-web-part02.bin
+          git commit -m "Publish Aysu 4.8.0 imported detailed car model"
+          git push origin HEAD:main
