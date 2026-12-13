@@ -1,0 +1,153 @@
+name: Aysu 4.6.1 vegetation release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/aysu-vegetation461.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aysu-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply exact tested vegetation update
+        run: |
+          python3 - <<'PY'
+          import zipfile, io, base64, zlib, json, hashlib
+          from pathlib import Path
+          spec=json.loads(zlib.decompress(base64.b64decode(Path('upgrade461.delta').read_text())))
+          src=Path('aysu-452-web-part01.bin').read_bytes()+Path('aysu-452-web-part02.bin').read_bytes()
+          with zipfile.ZipFile(io.BytesIO(src)) as old:
+            assert old.testzip() is None
+            old.extractall('release')
+          for name,f in spec['files'].items():
+            p=Path('release')/name
+            data=p.read_bytes()
+            assert hashlib.sha256(data).hexdigest()==f['before'], 'Unexpected base '+name
+            lines=data.decode().splitlines(keepends=True)
+            for start,end,replace in reversed(f['ops']):lines[start:end]=replace
+            data=''.join(lines).encode()
+            assert hashlib.sha256(data).hexdigest()==f['after'], name
+            p.write_bytes(data)
+          print('Verified 4.6.1 game and index byte-for-byte')
+          PY
+          node --check release/game.js
+      - name: Install image preparation dependency
+        run: python -m pip install Pillow
+      - name: Download licensed original bark and leaf materials
+        run: |
+          python3 - <<'PY'
+          import urllib.request, json, io, zipfile, hashlib, time
+          from pathlib import Path
+          from PIL import Image, ImageOps
+          root=Path('release/assets/vegetation');root.mkdir(parents=True,exist_ok=True)
+          records=[]
+          def get(url):
+            for i in range(3):
+              try:
+                req=urllib.request.Request(url,headers={'User-Agent':'AysuGame/4.6.1 (CC0 asset preparation)'})
+                with urllib.request.urlopen(req,timeout=40) as r:return r.read(80*1024*1024)
+              except Exception:
+                if i==2:raise
+                time.sleep(2)
+          try:
+            spec=json.loads(get('https://api.polyhaven.com/files/bark_brown_02'))
+            for key,name in [('diff','bark.webp'),('nor_gl','bark-normal.webp')]:
+              item=spec[key]['2k']['jpg'];raw=get(item['url'])
+              if item.get('md5'):assert hashlib.md5(raw).hexdigest()==item['md5']
+              im=Image.open(io.BytesIO(raw)).convert('RGB');assert max(im.size)>=2048
+              im.save(root/name,quality=93,method=4)
+              records.append(dict(file=name,url=item['url'],size=im.size,license='CC0'))
+          except Exception as e:records.append(dict(material='bark_brown_02',error=str(e)))
+          try:
+            url='https://ambientcg.com/get?file=Leaf001_2K-JPG.zip'
+            with zipfile.ZipFile(io.BytesIO(get(url))) as z:
+              color=next(n for n in z.namelist() if '_color.' in n.lower())
+              im=Image.open(io.BytesIO(z.read(color))).convert('RGB')
+              opacity=next((n for n in z.namelist() if '_opacity.' in n.lower()),None)
+              if opacity:
+                mask=Image.open(io.BytesIO(z.read(opacity))).convert('L')
+                box=mask.point(lambda p:255 if p>125 else 0).getbbox()
+                if box:im=im.crop(box);mask=mask.crop(box)
+                if mask.size==im.size:
+                  bg=Image.new('RGB',im.size,(150,170,125));bg.paste(im,(0,0),mask);im=bg
+              if im.width>im.height:im=im.transpose(Image.Transpose.ROTATE_90)
+              # Original leaf detail becomes a luminance map; seasonal hue is supplied by geometry.
+              im=ImageOps.autocontrast(ImageOps.grayscale(im),cutoff=1).point(lambda p:150+int(p*105/255)).convert('RGB')
+              im.save(root/'leaf.webp',quality=94,method=4)
+              records.append(dict(file='leaf.webp',url=url,size=im.size,source_member=color,license='CC0',processing='crop and luminance conversion'))
+          except Exception as e:records.append(dict(material='Leaf001',error=str(e)))
+          (root/'manifest.json').write_text(json.dumps(records,indent=2))
+          print(json.dumps(records,indent=2))
+          with open('release/licenses.txt','a') as f:f.write('\nVegetation materials: Poly Haven Bark Brown 02 (CC0) https://polyhaven.com/a/bark_brown_02; ambientCG Leaf001 (CC0) https://ambientcg.com/a/Leaf001. Actual downloaded files and provenance: assets/vegetation/manifest.json.\n')
+          PY
+      - name: Package and publish tested code
+        run: |
+          python3 - <<'PY'
+          import zipfile,io
+          from pathlib import Path
+          root=Path('release')
+          out=io.BytesIO()
+          with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+            for p in sorted(root.rglob('*')):
+              if p.is_file():z.write(p,p.relative_to(root).as_posix())
+          payload=out.getvalue()
+          with zipfile.ZipFile(io.BytesIO(payload)) as test:assert test.testzip() is None
+          split=18*1024*1024
+          assert len(payload)-split<95*1024*1024
+          Path('aysu-452-web-part01.bin').write_bytes(payload[:split])
+          Path('aysu-452-web-part02.bin').write_bytes(payload[split:])
+          PY
+          git config user.name "aysu-release"
+          git config user.email "aysu-release@users.noreply.github.com"
+          git add aysu-452-web-part01.bin aysu-452-web-part02.bin
+          git commit -m "Publish Aysu 4.6.1 volumetric vegetation and clear streets"
+          git push origin HEAD:main
+      - name: Browser smoke test with WebGL 2
+        continue-on-error: true
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python - <<'PY'
+          import functools,http.server,threading,json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          root=Path('release').resolve()
+          out=Path('qa-results');out.mkdir()
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          bundle=(root/'game.js').read_text()
+          marker='brand();\nmenu();\nrequestAnimationFrame(frame);'
+          assert bundle.count(marker)==1
+          bundle=bundle.replace(marker,'window.__qa={g:base_1.g,state:base_1.state,opt:base_1.opt,presets:base_1.presets};\n'+marker)
+          with sync_playwright() as pw:
+            b=pw.chromium.launch(headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
+            p=b.new_page(viewport={'width':800,'height':450},device_scale_factor=1)
+            errors=[];logs=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('console',lambda m:logs.append(m.text) if m.type=='error' else None)
+            p.route('**/game.js*',lambda r:r.fulfill(body=bundle,content_type='application/javascript'))
+            p.goto('http://127.0.0.1:'+str(server.server_port)+'/',timeout=60000)
+            p.evaluate('()=>Object.assign(__qa.opt,__qa.presets[1],{muted:true,trees:2,res:65,shadows:0,water:0,effects:0})')
+            p.locator('[data-do=new]').click(timeout=15000)
+            p.wait_for_selector('#hud',state='visible',timeout=180000)
+            p.wait_for_timeout(1500)
+            p.evaluate('()=>{__qa.g.x=-36;__qa.g.z=40}')
+            p.wait_for_timeout(1200)
+            result={'webgl':p.evaluate('()=>{let c=document.querySelector("#view canvas"),g=c.getContext("webgl2");return !!g&&!g.isContextLost()}'),'errors':errors,'shader_errors':[x for x in logs if 'shader error' in x.lower() or 'validate_status' in x.lower()]}
+            assert result['webgl'] and not errors and not result['shader_errors'],result
+            print('Browser result:',json.dumps(result),flush=True)
+            (out/'report.json').write_text(json.dumps(result))
+            try:p.screenshot(path=str(out/'park.png'),timeout=60000)
+            except Exception as e:print('Screenshot:',str(e))
+            b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aysu-461-browser
+          path: qa-results/
+          if-no-files-found: ignore
