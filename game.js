@@ -5902,10 +5902,10 @@ exports.touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoin
 const asset = (f) => window.offline?.[f] || 'assets/' + f;
 exports.asset = asset;
 exports.presets = [
-    { res: 65, hdTextures: false, shadows: 0, far: 75, trees: 0, water: 0, effects: 0, aa: false },
-    { res: 85, hdTextures: false, shadows: 1, far: 145, trees: 1, water: 1, effects: 1, aa: true },
-    { res: 100, hdTextures: true, shadows: 2, far: 260, trees: 2, water: 2, effects: 2, aa: true },
-    { res: 150, hdTextures: true, shadows: 3, far: 520, trees: 2, water: 2, effects: 2, aa: true },
+    { res: 65, shadows: 0, far: 75, trees: 0, water: 0, effects: 0, aa: false },
+    { res: 85, shadows: 1, far: 145, trees: 1, water: 1, effects: 1, aa: true },
+    { res: 100, shadows: 2, far: 260, trees: 2, water: 2, effects: 2, aa: true },
+    { res: 130, shadows: 3, far: 400, trees: 2, water: 2, effects: 2, aa: true },
 ];
 function read(key) {
     try {
@@ -5925,7 +5925,7 @@ function write(key, o) {
     }
 }
 exports.opt = {
-    ...exports.presets[exports.touch ? 1 : 3],
+    ...exports.presets[exports.touch ? 1 : 2],
     traffic: exports.touch ? 1 : 2,
     crowd: exports.touch ? 1 : 2,
     effects: exports.touch ? 1 : 2,
@@ -5941,12 +5941,10 @@ exports.opt = {
     muted: false,
     fps: false,
     sensitivity: 100,
-    followCar: false,
     ...read('settings'),
 };
 const initial = () => ({
     v: 4,
-    accidents: 0,
     northWalk: null,
     northWalks: 0,
     clue: '',
@@ -6616,12 +6614,10 @@ function sedan(color, env, kind = 'sedan', live = false) {
             group(wheel);
         group(root);
         root.userData.lights = (brake, dir, t, day) => {
-            const front = (root.userData.damageZones || []).filter(v => v.z > 1).reduce((a, v) => Math.max(a, v.power), 0);
-            const rear = (root.userData.damageZones || []).filter(v => v.z < -1).reduce((a, v) => Math.max(a, v.power), 0);
             red.color
                 .set(brake ? 0xff2609 : 0xb31209)
-                .multiplyScalar((brake ? 2.5 : 1 + 0.75 * (1 - day)) * (1 - .8 * rear));
-            white.color.setScalar((1.25 - 0.58 * day) * (1 - .85 * front));
+                .multiplyScalar(brake ? 2.5 : 1 + 0.75 * (1 - day));
+            white.color.setScalar(1.25 - 0.58 * day);
             indicator.forEach((a, i) => a.color.set(dir === (i === 0 ? 1 : -1) && t % 0.81 < 0.42 ? 0xffad08 : 0x57200f));
         };
     }
@@ -6824,8 +6820,6 @@ function city(scene, tex, reflect, hidden) {
     const pole = (x, y, z, w, h, c, parent = scene) => put(cyl, base, x, y, z, w, h, w, c, 0, 0, true, parent);
     const mats = {};
     function ground(texture, x, z, w, d, tile, c = 0xffffff, y = 0) {
-        if (['asphalt_02', 'concrete_pavers_02', 'leafy_grass', 'brown_planks_03'].includes(texture))
-            tile *= .64;
         let key = texture + '-' + w + '-' + d + '-' + tile;
         if (!mats[key]) {
             let map = tex[texture].clone();
@@ -8064,7 +8058,6 @@ function town(op) {
         const v = (0, economy_1.upkeep)();
         v.damage = 0;
         delete v.hit;
-        delete v.zones;
         base_1.g.repairs++;
         (0, base_1.save)();
         (0, base_1.cue)('fix');
@@ -8249,39 +8242,6 @@ function enter(k, inside) {
 }
 
 },
-"./driving.js":function(require,module,exports){
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.driveStep = driveStep;
-exports.newDrive = newDrive;
-const base_1 = require("./base");
-// Lightweight fixed-step bicycle model. Units are metres, seconds, radians.
-function driveStep(v, input, dt, model, grip, damage) {
-    const mass = ({ 0: 1530, 1: 1150, 2: 2350, 3: 2050, 4: 1460 })[model.k] || 1460;
-    const wheelbase = ({ 0: 2.74, 1: 2.45, 2: 3.1, 3: 2.85, 4: 2.68 })[model.k] || 2.68;
-    const wear = 1 - .006 * damage, throttle = (0, base_1.clamp)(input.y, -1, 1), brake = input.brake;
-    const steerMax = .59 / (1 + Math.abs(v.speed) * .046);
-    v.steer += (input.x * steerMax - v.steer) * (1 - Math.exp(-dt * 7));
-    const rolling = .26 + Math.abs(v.speed) * .023 + v.speed * v.speed * .005;
-    const opposing = throttle * v.speed < -.22;
-    const engine = opposing ? 0 : throttle * model.acc * wear * (1460 / mass) ** .26 * Math.max(.14, 1 - Math.abs(v.speed) / (model.top * wear + 1));
-    const decel = (brake ? 10.6 : opposing ? 7.8 : 0) * grip + rolling;
-    const previous = v.speed;
-    v.speed += engine * dt;
-    v.speed = Math.sign(v.speed) * Math.max(0, Math.abs(v.speed) - decel * dt);
-    v.speed = (0, base_1.clamp)(v.speed, -8, model.top * wear);
-    const desired = v.speed * Math.tan(v.steer) / wheelbase;
-    const maxYaw = grip * 9.81 / Math.max(1, Math.abs(v.speed));
-    const yaw = (0, base_1.clamp)(desired, -maxYaw, maxYaw);
-    const slip = (desired - yaw) * Math.abs(v.speed) * .38;
-    v.lateral += ((0, base_1.clamp)(-slip, -6, 6) - v.lateral) * (1 - Math.exp(-dt * (brake ? 2 : 5) * grip));
-    v.accel = (v.speed - previous) / Math.max(dt, .00001);
-    v.yawRate = yaw;
-    return v;
-}
-function newDrive() { return { speed: 0, steer: 0, lateral: 0, accel: 0, yawRate: 0 }; }
-
-},
 "./economy.js":function(require,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
@@ -8368,258 +8328,6 @@ function currentDamage(c = base_1.g.car) {
 }
 const repairCost = () => Math.ceil(currentDamage() * 3.5);
 exports.repairCost = repairCost;
-
-},
-"./emergency.js":function(require,module,exports){
-"use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.vehicleContact = vehicleContact;
-exports.emergency = emergency;
-const T = __importStar(require("three"));
-const base_1 = require("./base");
-const car_1 = require("./car");
-const actor_1 = require("./actor");
-const patrol_1 = require("./patrol");
-const navigation_1 = require("./navigation");
-// Swept oriented vehicle footprint, checked at each movement substep.
-function vehicleContact(p, c, x, z) { const s = Math.sin(c.yaw), co = Math.cos(c.yaw), dx = p.x - x, dz = p.z - z; return Math.abs(dx * co + dz * s) < 1.13 && Math.abs(dx * s - dz * co) < 2.48; }
-function emergency(scene, env, tex, solids) {
-    const van = (0, car_1.sedan)(0xf4f4ee, env, 'van', true), stripe = new T.MeshStandardMaterial({ color: 0xc52b31 }), lamp = new T.MeshBasicMaterial({ color: 0x2b71ff });
-    function box(w, h, d, x, y, z, mat) { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); van.add(m); return m; }
-    for (const s of [-1, 1]) {
-        box(.035, .19, 3.6, s * .955, 1.12, 0, stripe);
-        box(.035, .45, .13, s * .975, 1.52, -.85, stripe);
-        box(.035, .13, .45, s * .975, 1.52, -.85, stripe);
-    }
-    box(1.1, .13, .28, 0, 2.12, .6, lamp);
-    const beacon = new T.PointLight(0x357bff, 0, 8);
-    beacon.position.set(0, 2.3, .6);
-    van.add(beacon);
-    scene.add(van);
-    van.visible = false;
-    const medic = (0, actor_1.actor)(tex.neighbors, 2, 11);
-    scene.add(medic.root);
-    medic.root.visible = false;
-    const walkRoute = (0, navigation_1.routing)(solids, true);
-    let active = null;
-    const reactions = new Map();
-    let lastDay = base_1.g.day;
-    const free = (x, z) => x > -99 && x < 99 && z > 1 && z < 245 && !solids.some(o => !o.step && Math.abs(x - o.x) < o.a + .32 && Math.abs(z - o.z) < o.b + .32);
-    function start(p, speed) {
-        const severity = (0, base_1.clamp)(Math.abs(speed) / 18, .12, 1), dir = Math.sign(speed) || 1, s = Math.sin(base_1.g.car.yaw) * dir, co = -Math.cos(base_1.g.car.yaw) * dir;
-        const accident = { p, x: p.x, z: p.z, vx: s * Math.min(7, Math.abs(speed) * .34), vz: co * Math.min(7, Math.abs(speed) * .34), age: 0, phase: 'fall', severity, clock: 0, caller: null, vehicle: null, route: [], medicRoute: [], medicPos: null };
-        active = accident;
-        p.emergency = true;
-        p.calling = 0;
-        p.enchanted = null;
-        const witnesses = (base_1.state.citizens || []).filter(q => q !== p && q.a.root.visible && !q.sleeping && (0, base_1.dist)(q, p) < 22).sort((a, b) => (0, base_1.dist)(a, p) - (0, base_1.dist)(b, p));
-        accident.caller = witnesses[0] || null;
-        for (const q of witnesses) {
-            q.emergency = true;
-            reactions.set(q, { type: q === accident.caller ? 'call' : 'flee', time: q === accident.caller ? 5 : 6 + q.index % 5 });
-        }
-        base_1.g.accidents = (base_1.g.accidents || 0) + 1;
-        (0, patrol_1.report)('pedestrian', null, accident.caller);
-        (0, base_1.log)('ДТП с пешеходом · ' + p.name);
-        (0, base_1.toast)('ДТП · ' + (accident.caller ? accident.caller.name + ' вызывает скорую' : 'Служба помощи получила сообщение'), 3500);
-        (0, base_1.cue)('bump', Math.abs(speed));
-        (0, base_1.save)();
-    }
-    function hit(x, z, speed) { if (active || Math.abs(speed) < 1.15)
-        return null; const p = (base_1.state.citizens || []).find(p => p.a.root.visible && !p.sleeping && !p.emergency && vehicleContact(p, base_1.g.car, x, z)); if (!p)
-        return null; start(p, speed); return p; }
-    function pose(p, dt, t) {
-        const a = p.a;
-        a.root.visible = true;
-        p.shadow.visible = true;
-        p.shadow.position.set(p.x, .069, p.z);
-        a.root.position.set(p.x, .032, p.z);
-        a.root.rotation.y = p.yaw;
-        for (const prop of p.props || [])
-            prop.visible = false;
-        if (active?.p === p) {
-            const e = active;
-            const f = (0, base_1.clamp)(e.age / .67, 0, 1);
-            a.animate(dt, t, 0, false, '');
-            a.root.rotation.x = -Math.PI * .5 * Math.sin(f * Math.PI * .5);
-            a.root.position.y = .032 + .27 * f + .21 * Math.sin(f * Math.PI);
-            p.label = e.phase === 'treat' ? 'Получает помощь' : 'Упал после ДТП';
-            p.activity = 'still';
-            return;
-        }
-        const r = reactions.get(p);
-        if (!r)
-            return;
-        const e = active;
-        let pace = 0;
-        if (r.type === 'flee' && e) {
-            let dx = p.x - e.x, dz = p.z - e.z;
-            for (const turn of [0, .75, -.75, 1.57, -1.57]) {
-                const ang = Math.atan2(dx, dz) + turn;
-                const x = p.x + Math.sin(ang) * 3.4 * dt, z = p.z + Math.cos(ang) * 3.4 * dt;
-                if (free(x, z)) {
-                    p.x = x;
-                    p.z = z;
-                    p.yaw = ang;
-                    pace = 3.4;
-                    break;
-                }
-            }
-            p.label = 'Убегает от места ДТП';
-        }
-        else {
-            p.yaw = Math.atan2((e?.x || 0) - p.x, (e?.z || 0) - p.z);
-            p.label = 'Вызывает скорую помощь';
-        }
-        a.root.position.set(p.x, .032, p.z);
-        a.root.rotation.set(0, p.yaw, 0);
-        a.animate(dt, t, pace, false, r.type === 'call' ? 'phone' : 'walk');
-        p.activity = r.type === 'call' ? 'phone' : 'walk';
-    }
-    function release(p) { if (base_1.g.trips && p.index != null)
-        base_1.g.trips[p.index] = { x: p.x, z: p.z, yaw: p.yaw, next: p.next, delay: p.delay }; p.emergency = false; p.a.root.rotation.x = 0; p.nav = null; p.calling = 0; }
-    function reset() { if (active)
-        release(active.p); for (const p of reactions.keys())
-        release(p); reactions.clear(); active = null; van.visible = medic.root.visible = false; beacon.intensity = 0; lastDay = base_1.g.day; base_1.state.medicalUnit = null; }
-    function step(dt, t) {
-        if (base_1.g.day !== lastDay) {
-            reset();
-            return;
-        }
-        if (!active)
-            return;
-        const e = active, p = e.p;
-        e.age += dt;
-        e.clock += dt;
-        if (e.phase === 'fall') {
-            const x = p.x + e.vx * dt, z = p.z + e.vz * dt;
-            if (free(x, z)) {
-                p.x = x;
-                p.z = z;
-            }
-            e.vx *= Math.exp(-dt * 6);
-            e.vz *= Math.exp(-dt * 6);
-            if (e.age > .75) {
-                e.phase = 'call';
-                e.clock = 0;
-                e.x = p.x;
-                e.z = p.z;
-            }
-        }
-        for (const [q, r] of reactions) {
-            r.time -= dt;
-            pose(q, dt, t);
-            if (r.time <= 0) {
-                release(q);
-                reactions.delete(q);
-            }
-        }
-        if (e.phase === 'call' && e.clock > 4) {
-            e.phase = 'respond';
-            e.clock = 0;
-            const starts = [{ x: 0, z: 18 }, { x: 48, z: 60 }, { x: -48, z: 102 }, { x: 0, z: 198 }].sort((a, b) => (0, base_1.dist)(b, e) - (0, base_1.dist)(a, e));
-            e.vehicle = { ...starts[0], yaw: 0 };
-            e.route = (0, patrol_1.routeCar)(e.vehicle, e);
-            van.visible = true;
-            base_1.state.medicalUnit = e.vehicle;
-            (0, base_1.toast)('Скорая помощь направляется на место ДТП');
-        }
-        if (e.phase === 'respond') {
-            const v = e.vehicle, q = e.route[0];
-            if (q) {
-                const d = (0, base_1.dist)(v, q), k = Math.min(d, 13 * dt);
-                if (d > .001) {
-                    v.yaw = Math.atan2(q.x - v.x, q.z - v.z);
-                    v.x += (q.x - v.x) * k / d;
-                    v.z += (q.z - v.z) * k / d;
-                }
-                if (d <= k + .01)
-                    e.route.shift();
-            }
-            else {
-                e.phase = 'approach';
-                e.clock = 0;
-                e.medicPos = { x: v.x, z: v.z };
-                e.medicRoute = walkRoute(v.x, v.z, p.x, p.z).reverse();
-                medic.root.visible = true;
-                (0, base_1.toast)('Скорая прибыла · медик идёт к пострадавшему');
-            }
-        }
-        if (e.vehicle) {
-            van.position.set(e.vehicle.x, .025, e.vehicle.z);
-            van.rotation.y = e.vehicle.yaw;
-            lamp.color.setHex(Math.floor(t * 7) % 2 ? 0x85c8ff : 0x123f92);
-            beacon.intensity = Math.floor(t * 7) % 2 ? 7 : 0;
-        }
-        if (e.phase === 'approach') {
-            const m = e.medicPos, q = e.medicRoute[0] || p, d = (0, base_1.dist)(m, q);
-            if (d > .08) {
-                const k = Math.min(d, 2.6 * dt);
-                m.x += (q.x - m.x) * k / d;
-                m.z += (q.z - m.z) * k / d;
-                medic.root.rotation.y = Math.atan2(q.x - m.x, q.z - m.z);
-                if (d <= k + .01)
-                    e.medicRoute.shift();
-            }
-            else if (e.medicRoute.length)
-                e.medicRoute.shift();
-            if (e.clock > .4 && (0, base_1.dist)(m, p) < 1.5) {
-                e.phase = 'treat';
-                e.clock = 0;
-                (0, base_1.toast)('Медик оказывает помощь');
-            }
-            medic.root.position.set(m.x, .032, m.z);
-            medic.animate(dt, t, 2.6, false, 'walk');
-        }
-        if (e.phase === 'treat') {
-            medic.animate(dt, t, 0, false, 'work');
-            medic.torso.rotation.x = .75;
-            if (e.clock > 8) {
-                (0, base_1.log)('Пострадавшему оказана помощь · ' + p.name);
-                (0, base_1.toast)('Пострадавшему оказана помощь');
-                release(p);
-                reset();
-                (0, base_1.save)();
-                return;
-            }
-        }
-        pose(p, dt, t);
-    }
-    return { hit, step, reset, get active() { return active; }, get van() { return van; }, get reactions() { return reactions; } };
-}
 
 },
 "./faceDepth.json":function(require,module,exports){
@@ -9279,50 +8987,15 @@ function impacts(scene, solids) {
     function active(p) {
         return base_1.g.wreckage[p.index] !== base_1.g.day;
     }
-    function damage(shock, n, side, location) {
+    function damage(shock, n, side) {
         if (shock < 2.1 || wait > 0)
             return;
         const data = (0, economy_1.upkeep)();
         data.damage = (0, base_1.clamp)((data.damage || 0) + Math.ceil(shock * 1.27), 0, 100);
-        data.hit = { n: Math.sign(n) || 1, side: (0, base_1.clamp)(side, -0.95, 0.95) };
-        const zones = data.zones ??= {};
-        const loc = location || { x: data.hit.side, z: data.hit.n * 2.18 };
-        const key = (loc.z > 1 ? 'front' : loc.z < -1 ? 'rear' : loc.x < 0 ? 'left' : 'right') + ':' + (loc.x < -.3 ? 'l' : loc.x > .3 ? 'r' : 'c');
-        const old = zones[key];
-        zones[key] = { x: loc.x, z: loc.z, power: (0, base_1.clamp)((old?.power || 0) + shock * .052, 0, 1) };
+        data.hit = { n: Math.sign(n) || 1, side: (0, base_1.clamp)(side, -0.78, 0.78) };
         shake = (0, base_1.clamp)(shock * 0.008, 0.015, 0.155);
         pitch = (0, base_1.clamp)(shock * 0.009, 0.03, 0.13) * data.hit.n;
         wait = 0.28;
-    }
-    // Traffic templates share meshes. Clone only an impacted vehicle's geometry so damage never leaks to its twins.
-    function dentTraffic(other, nx, nz, shock) {
-        if (!other.model || shock < 3)
-            return;
-        const model = other.model, fx = other.fx, fz = other.fz;
-        const x = nx * fz - nz * fx, z = nx * fx + nz * fz;
-        other.crashDamage = (0, base_1.clamp)((other.crashDamage || 0) + shock * .042, 0, 1);
-        for (const mesh of model.children) {
-            if (!mesh.isMesh || !mesh.geometry?.attributes.position)
-                continue;
-            if (!mesh.userData.crumple) {
-                const original = mesh.geometry;
-                mesh.geometry = original.clone();
-                const p = mesh.geometry.attributes.position, base = [];
-                for (let i = 0; i < p.count; i++)
-                    base.push(p.getX(i), p.getY(i), p.getZ(i));
-                mesh.userData.crumple = { original, base };
-            }
-            const p = mesh.geometry.attributes.position, { base } = mesh.userData.crumple;
-            for (let i = 0; i < p.count; i++) {
-                const a = base[i * 3], b = base[i * 3 + 1], c = base[i * 3 + 2];
-                const side = Math.abs(x) > Math.abs(z);
-                const k = other.crashDamage * Math.exp(-((a - (side ? Math.sign(x) * .92 : 0)) ** 2 * 1.9 + (c - (side ? 0 : Math.sign(z) * 2.18)) ** 2 * (side ? .72 : 2.3)));
-                p.setXYZ(i, a - (side ? Math.sign(x) * k * .32 : 0), b + k * .09 * Math.sin(a * 15 + c * 7), c - (side ? 0 : Math.sign(z) * k * .43));
-            }
-            p.needsUpdate = true;
-            mesh.geometry.computeVertexNormals();
-            mesh.geometry.computeBoundingSphere();
-        }
     }
     function crash(speed, blocked, police) {
         const c = base_1.g.car, sign = Math.sign(speed), s = Math.sin(c.yaw), co = Math.cos(c.yaw);
@@ -9345,21 +9018,15 @@ function impacts(scene, solids) {
             nx = -s * sign;
             nz = co * sign;
         }
-        const nlen = Math.hypot(nx, nz) || 1;
-        nx /= nlen;
-        nz /= nlen;
         const v = impulse(s * speed + co * side, -co * speed + s * side, nx, nz, other ? 0.29 : 0.21);
         const lateral = nx * co + nz * s;
         side = v.x * co + v.z * s;
         yawKick = (0, base_1.clamp)(lateral * sign * v.shock * 0.16, -1.85, 1.85);
         if (Math.abs(speed) > 1.5 && wait <= 0)
             (0, base_1.cue)('bump', Math.abs(speed));
-        const localZ = Math.abs(lateral) > .66 ? (0, base_1.clamp)((other ? ((other.x - c.x) * s - (other.z - c.z) * co) : sign * .5), -1.6, 1.6) : sign * 2.18;
-        damage(v.shock, sign, -lateral, { x: Math.abs(lateral) > .66 ? -Math.sign(lateral) * .95 : (0, base_1.clamp)(-lateral, -.8, .8), z: localZ });
+        damage(v.shock, sign, -lateral);
         if (other && v.shock > 2) {
-            const relative = Math.max(0, -((s * speed - other.fx * other.s) * nx + (-co * speed - other.fz * other.s) * nz));
-            dentTraffic(other, -nx, -nz, relative);
-            other.s *= (0, base_1.clamp)(1 - relative * .05, .18, .95);
+            other.s *= 0.29;
             other.brake = true;
             other.recoil = Math.min(0.38, v.shock * 0.022);
         }
@@ -9477,38 +9144,31 @@ function impacts(scene, solids) {
     // Bend the actual bodywork, preserving the source mesh for repairs and car swaps.
     const geometry = new WeakMap();
     function dent(car, d) {
-        const panels = car.children.filter(o => o.isMesh && o.geometry.attributes.position);
-        const hit = d.hit || { n: 1, side: 0 }, zones = d.damage > 0 ? Object.values(d.zones || {}) : [];
-        if (d.damage > 0 && !zones.length)
-            zones.push({ x: hit.side, z: hit.n * 2.2, power: d.damage * .01 });
-        const id = JSON.stringify([d.damage, zones]);
-        for (const panel of panels) {
-            const p = panel.geometry.attributes.position;
-            if (!geometry.has(panel))
-                geometry.set(panel, { base: p.array.slice() });
-            const record = geometry.get(panel);
-            if (record.key === id)
-                continue;
-            record.key = id;
-            const orig = record.base;
-            for (let i = 0; i < p.count; i++) {
-                const x = orig[i * 3], y = orig[i * 3 + 1], z = orig[i * 3 + 2];
-                let dx = 0, dy = 0, dz = 0;
-                for (const h of zones) {
-                    const side = Math.abs(h.z) < 1.7, fall = Math.exp(-((x - h.x) ** 2 * (side ? 1.9 : 2.2) + (z - h.z) ** 2 * (side ? 1.7 : 2.6))) * h.power;
-                    dx += side ? -Math.sign(h.x) * fall * .37 : -x * fall * .10;
-                    dy += fall * .13 * Math.sin(x * 13 + z * 7 + y * 8);
-                    dz += side ? 0 : -Math.sign(h.z) * fall * .49;
-                }
-                p.setXYZ(i, x + dx, y + dy, z + dz);
-            }
-            p.needsUpdate = true;
-            panel.geometry.computeVertexNormals();
-            panel.geometry.computeBoundingSphere();
+        const mat = car.userData.paint;
+        const panel = car.children.find((o) => o.material === mat);
+        if (!panel)
+            return;
+        const p = panel.geometry.attributes.position;
+        if (!geometry.has(panel))
+            geometry.set(panel, { base: p.array.slice() });
+        const record = geometry.get(panel);
+        const hit = d.hit || { n: 1, side: 0 };
+        const id = [d.damage, hit.n, hit.side].join('|');
+        if (record.key === id)
+            return;
+        record.key = id;
+        const orig = record.base;
+        for (let i = 0; i < p.count; i++) {
+            const x = orig[i * 3], y = orig[i * 3 + 1], z = orig[i * 3 + 2];
+            const u = (d.damage || 0) *
+                0.01 *
+                Math.exp(-((x + hit.side) ** 2) * 1.48) *
+                (0, base_1.clamp)((z * hit.n - 1.15) * 0.96, 0, 1);
+            p.setXYZ(i, x, y + u * 0.21 * (0.3 + Math.sin(x * 11 + y * 8)), z - hit.n * u * 0.45);
         }
-        car.userData.damageZones = zones;
+        p.needsUpdate = true;
+        panel.geometry.computeVertexNormals();
     }
-    function hitPerson(speed, p) { const c = base_1.g.car; damage(Math.abs(speed) * .42, Math.sign(speed), (0, base_1.clamp)((p.x - c.x) * Math.cos(c.yaw) + (p.z - c.z) * Math.sin(c.yaw), -.8, .8)); }
     function body(car, dt, speed) {
         dent(car, (0, economy_1.upkeep)());
         car.rotation.order = 'YXZ';
@@ -9526,8 +9186,6 @@ function impacts(scene, solids) {
         test,
         step,
         crash,
-        hitPerson,
-        dentTraffic,
         body,
         dent,
         obstacles,
@@ -10033,8 +9691,6 @@ function cityLife(scene, tex, contact, others, solids) {
         if (version !== base_1.g.trips)
             start();
         for (const p of people) {
-            if (p.emergency)
-                continue;
             const { index: i, role, path, a } = p, m = base_1.g.memory[i], proximity = (0, base_1.dist)(base_1.g, p);
             const [key, tx, tz] = plan(p), tag = key + tx + ',' + tz;
             if (tag !== p.nav) {
@@ -10333,7 +9989,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.optics = optics;
 exports.pavement = pavement;
 const climate_1 = require("./climate");
-const economy_1 = require("./economy");
 const district_1 = require("./district");
 const T = __importStar(require("three"));
 const base_1 = require("./base");
@@ -10479,9 +10134,6 @@ function optics(scene, renderer, cam, rt, screen) {
         time: { value: 0 },
     };
     function weather(t, day, hidden) {
-        const mirrorWidth = base_1.opt.res >= 130 ? 1024 : 512;
-        if (mirror.width !== mirrorWidth)
-            mirror.setSize(mirrorWidth, Math.round(mirrorWidth * .625));
         const weatherNow = (0, climate_1.climate)(base_1.g.day, base_1.g.time, base_1.opt.rain);
         const snowy = weatherNow.snowfall > weatherNow.rain;
         drops.visible = (weatherNow.rain > .05 || weatherNow.snowfall > .05) && !(0, district_1.room)();
@@ -10494,7 +10146,7 @@ function optics(scene, renderer, cam, rt, screen) {
             }
             rainGeo.attributes.position.needsUpdate = true;
         }
-        head.intensity = base_1.g.drive ? (115 * (1 - day) + 12) * (1 - .65 * (0, economy_1.currentDamage)() / 100) : 0;
+        head.intensity = base_1.g.drive ? 115 * (1 - day) + 12 : 0;
         head.position.set(base_1.g.car.x + Math.sin(base_1.g.car.yaw) * 2.32, 0.75, base_1.g.car.z - Math.cos(base_1.g.car.yaw) * 2.32);
         head.target.position.set(base_1.g.car.x + Math.sin(base_1.g.car.yaw) * 10, 0, base_1.g.car.z - Math.cos(base_1.g.car.yaw) * 10);
         reflect.wet.value = weatherNow.wet;
@@ -10560,10 +10212,6 @@ function pavement(map, normal, reflect) {
         shader.fragmentShader =
             'uniform float wet,wetTime;uniform sampler2D mirrorFrame; uniform mat4 reflectionVP; varying vec3 worldP;\n' +
                 shader.fragmentShader.replace('#include <opaque_fragment>', `
- // Detail fades at distance using the actual projected footprint.
- float fineGrain=fract(sin(dot(floor(worldP.xz*vec2(113.,127.)),vec2(127.1,311.7)))*43758.5453);
- float footprint=max(length(dFdx(worldP.xz)),length(dFdy(worldP.xz)));
- outgoingLight*=1.+(fineGrain-.5)*.10*(1.-smoothstep(.008,.025,footprint));
  if(wet>.03){
  vec4 xy=reflectionVP*vec4(worldP,1.);
  vec2 coord=xy.xy/xy.w*.5+.5;
@@ -10649,7 +10297,7 @@ function menu() {
         (0, base_1.button)('new', 'Новая игра', has ? 'Plus' : 'Play', '', !has) +
         (0, base_1.button)('settings', 'Настройки', 'Settings', '') +
         (0, base_1.button)('controls', 'Управление', 'Gamepad2', ''));
-    (0, base_1.html)('#place', (0, base_1.icon)('MapPin') + 'Айсу <i></i> Южный берег · 4.5');
+    (0, base_1.html)('#place', (0, base_1.icon)('MapPin') + 'Айсу <i></i> Южный берег · 4.4');
     (0, base_1.html)('#chapter', (0, base_1.icon)('BookOpen') + ' Живой Айсу ' + (0, base_1.icon)('ChevronRight'));
     tools();
 }
@@ -10779,13 +10427,13 @@ function settings() {
         select('traffic', 'Трафик', ['Редкий', 'Обычный', 'Плотный']) +
         select('crowd', 'Прохожие', ['Мало', 'Обычно', 'Много']) +
         select('water', 'Отражения на воде', ['Выкл.', 'Простые', 'Детальные']) +
-        slide('far', 'Дальность', 65, 520, ' м') +
+        slide('far', 'Дальность', 65, 400, ' м') +
         slide('bright', 'Яркость', 65, 140) +
         slide('fov', 'Угол обзора', 45, 90, '°', 1) +
-        check('aa', 'Сглаживание') + check('hdTextures', 'Детальные карты 2K (после перезагрузки страницы)') +
+        check('aa', 'Сглаживание') +
         check('fps', 'Счётчик FPS') +
         '<h3>Камера и звук</h3>' +
-        slide('sensitivity', 'Чувствительность', 30, 200) + check('followCar', 'Автовозврат камеры за машиной') +
+        slide('sensitivity', 'Чувствительность', 30, 200) +
         check('muted', 'Без звука') +
         slide('volume', 'Общая громкость', 0, 100) +
         slide('music', 'Музыка', 0, 100) +
@@ -10891,7 +10539,7 @@ function back() {
 }
 async function shareGame() {
     if (!window.publicGame) {
-        return (0, base_1.panel)('shareGame', 'Локальная версия 4.5', '<p>Это локальная сборка. Чтобы поделиться обновлением, разместите папку game на хостинге. Прежний публичный адрес относится к версии 4.3.</p>');
+        return (0, base_1.panel)('shareGame', 'Локальная версия 4.4', '<p>Это локальная сборка. Чтобы поделиться обновлением, разместите папку game на хостинге. Прежний публичный адрес относится к версии 4.3.</p>');
     }
     const url = new URL('.', location.href).href;
     if (navigator.share) {
@@ -10987,8 +10635,9 @@ function act(id) {
         case 'close':
         case 'pause':
             {
+                const resume = base_1.state.panel === 'pause' && id === 'close';
                 back();
-                if (!base_1.state.panel && base_1.state.mode === 'play' && matchMedia('(any-pointer:fine)').matches)
+                if (resume && !base_1.touch)
                     base_1.state.world?.lockLook();
             }
             break;
@@ -12281,7 +11930,7 @@ function profile(i) {
                 Math.ceil(m.invite - (0, exports.clock)()) +
                 ' мин.</p>'
             : '') +
-        stack(!p.sleeping && !p.emergency &&
+        stack(!p.sleeping &&
             btn('find:' + i, 'Показать маршрут', 'Navigation', 'primary'), !m.angry &&
             m.trust >= 55 &&
             m.invite <= (0, exports.clock)() &&
@@ -12519,7 +12168,6 @@ const names = {
     red: 'Проезд на красный',
     damage: 'Порча имущества',
     collision: 'Авария',
-    pedestrian: 'ДТП с пешеходом',
     speed: 'Опасное вождение',
 };
 const cost = {
@@ -12529,7 +12177,6 @@ const cost = {
     red: 90,
     damage: 100,
     collision: 140,
-    pedestrian: 320,
     speed: 110,
 };
 const spot = (p) => ({ x: p.x, z: p.z });
@@ -12547,7 +12194,7 @@ function report(event, driver = null, citizen = null) {
     const witness = citizen ||
         (base_1.state.citizens || [])
             .filter((p) => p.a.root.visible &&
-            !p.sleeping && !p.emergency &&
+            !p.sleeping &&
             (0, district_1.room)(p) === (0, district_1.room)() &&
             (0, base_1.dist)(p, base_1.g) < 18)
             .sort((a, b) => (0, base_1.dist)(a, base_1.g) - (0, base_1.dist)(b, base_1.g))[0];
@@ -13488,7 +13135,7 @@ const base_1 = require("./base");
 const district_1 = require("./district");
 // Two targets keep the currently sampled cube independent of the one being updated.
 function makeProbe(env, renderer, scene) {
-    const pair = [0, 1].map(() => new T.WebGLCubeRenderTarget(base_1.opt.res >= 130 ? 256 : 128, { colorSpace: T.SRGBColorSpace }));
+    const pair = [0, 1].map(() => new T.WebGLCubeRenderTarget(128, { colorSpace: T.SRGBColorSpace }));
     const cube = new T.CubeCamera(0.21, 750, pair[0]);
     cube.coordinateSystem = renderer.coordinateSystem;
     cube.updateCoordinateSystem();
@@ -14571,7 +14218,7 @@ function nearby() {
         return [];
     (0, base_1.point)('car');
     const venue = (0, district_1.room)();
-    const walkers = (base_1.state.citizens || []).filter((p) => p.a.root.visible && !p.emergency && (0, district_1.room)(p) === venue && (0, base_1.dist)(base_1.g, p) < 1.95);
+    const walkers = (base_1.state.citizens || []).filter((p) => p.a.root.visible && (0, district_1.room)(p) === venue && (0, base_1.dist)(base_1.g, p) < 1.95);
     const stations = district_1.spots[venue].filter((p) => (0, base_1.dist)(p, base_1.g) < p.r);
     const main = venue
         ? []
@@ -15778,20 +15425,20 @@ function soundtrack({ g, opt, state, asset }) {
         send(scene.gain, playing ? (hardPause ? 0.1 : paused ? 0.34 : 1) : 0, 0.146);
         send(body.gain, playing && !paused ? 1 : 0, 0.067);
         send(wet.gain, lastRoom ? 0.129 : 0.04, 0.18);
-        const medical = state.medicalUnit;
-        const unit = medical || g.incident?.unit;
+        const unit = g.incident?.unit;
         const pos = unit && relative(g, unit);
         const alert = playing &&
             !paused &&
             unit &&
-            (medical || (g.incident?.phase !== 'search' && g.incident?.phase !== 'foot')) &&
+            g.incident.phase !== 'search' &&
+            g.incident.phase !== 'foot' &&
             !heavy;
         send(sirenLevel.gain, alert
             ? 0.071 * near(pos.d, 65) * (lastRoom ? 0.26 : g.drive ? 0.57 : 1)
             : 0, 0.13);
         if (alert) {
             send(sirenPan.pan, pos.pan, 0.1);
-            send(siren.frequency, (medical ? 810 : 690) + 177 * Math.sin(now * (medical ? 4.8 : 6.9)), 0.066);
+            send(siren.frequency, 690 + 177 * Math.sin(now * 6.9), 0.066);
         }
         let s = spatial;
         const style = menu
@@ -18247,17 +17894,6 @@ function traffic(scene, env, contact, parked) {
         curb,
         list,
         reset() {
-            for (const v of [...list, ...curb]) {
-                v.crashDamage = 0;
-                for (const mesh of v.model.children) {
-                    const d = mesh.userData.crumple;
-                    if (d) {
-                        mesh.geometry.dispose();
-                        mesh.geometry = d.original;
-                        delete mesh.userData.crumple;
-                    }
-                }
-            }
             enabled = -1;
         },
         intersects: (q) => parkedBodies.some((v) => overlap(v, q, 0.015)) ||
@@ -18303,8 +17939,6 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.world = world;
-const driving_1 = require("./driving");
-const emergency_1 = require("./emergency");
 const base_1 = require("./base");
 const climate_1 = require("./climate");
 const impact_1 = require("./impact");
@@ -18334,7 +17968,6 @@ async function world(progress) {
         alpha: false,
     });
     const canvas = renderer.domElement;
-    const dynamics = (0, driving_1.newDrive)();
     (0, base_2.$)('#view').replaceChildren(canvas);
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     const res = new T.WebGLRenderTarget(1, 1, {
@@ -18371,18 +18004,9 @@ async function world(progress) {
     const tex = {}, loader = new T.TextureLoader();
     let loaded = 0;
     await Promise.all(pics.map(async (f) => {
-        const hd = /^(asphalt_02|concrete_pavers_02|leafy_grass|brown_planks_03|plastered_wall_02|red_brick)(-n)?\.webp$/.test(f) && base_2.opt.hdTextures && renderer.capabilities.maxTextureSize >= 2048;
-        let t;
-        try {
-            t = await loader.loadAsync((0, base_2.asset)(hd ? f.replace('.webp', '-hd.webp') : f));
-        }
-        catch (err) {
-            if (!hd)
-                throw err;
-            t = await loader.loadAsync((0, base_2.asset)(f));
-        }
+        let t = await loader.loadAsync((0, base_2.asset)(f));
         t.colorSpace = f.endsWith('-n.webp') ? T.NoColorSpace : T.SRGBColorSpace;
-        t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
         if (pics.indexOf(f) >= 5)
             t.wrapS = t.wrapT = T.RepeatWrapping;
         tex[f.split('.')[0]] = t;
@@ -18430,7 +18054,6 @@ async function world(progress) {
         contact(1, 0.72).position.set(p.root.position.x, 0.068, p.root.position.z);
     const drivers = (0, traffic_1.traffic)(scene, env, contact, parked), people = (0, life_1.cityLife)(scene, tex, contact, others, solids);
     const cruise = (0, boat_1.boat)(scene, tex);
-    const rescue = (0, emergency_1.emergency)(scene, env, tex, solids);
     const parcel = new T.Mesh(new T.BoxGeometry(0.66, 0.41, 0.47), new T.MeshStandardMaterial({ color: 0xa47747 }));
     parcel.position.set(17.29, 0.23, 26.57);
     parcel.castShadow = true;
@@ -18468,59 +18091,47 @@ async function world(progress) {
         base_2.g.tilt = (0, base_2.clamp)(base_2.g.tilt + dy * 0.003 * base_2.opt.sensitivity / 100, -0.16, 0.99);
         countdown = 2.5;
     };
-    let pendingLock = false;
     function lockLook() {
         if (!canLook() || document.pointerLockElement === canvas)
             return;
-        if (pendingLock || typeof canvas.requestPointerLock !== 'function')
+        if (typeof canvas.requestPointerLock !== 'function')
             return;
-        pendingLock = true;
         try {
-            Promise.resolve(canvas.requestPointerLock()).catch(() => { }).finally(() => pendingLock = false);
+            Promise.resolve(canvas.requestPointerLock()).catch(() => { });
         }
-        catch {
-            pendingLock = false;
-        }
+        catch { }
     }
     canvas.onpointerdown = (e) => {
         if (!canLook())
             return;
-        if (e.pointerType === 'mouse')
+        if (e.pointerType === 'mouse') {
+            lockLook();
             return;
+        }
         canvas.setPointerCapture(e.pointerId);
         prevX = e.clientX;
         prevY = e.clientY;
     };
     canvas.onpointermove = (e) => {
-        if (e.pointerType === 'mouse')
+        if (e.pointerType === 'mouse') {
+            // Hover fallback for browsers where pointer lock is denied.
+            if (!document.pointerLockElement)
+                look(e.movementX, e.movementY);
             return;
+        }
         if (!canvas.hasPointerCapture(e.pointerId))
             return;
         look(e.clientX - prevX, e.clientY - prevY);
         prevX = e.clientX;
         prevY = e.clientY;
     };
-    // Capture at document level so overlays, canvas and hybrid devices all work.
-    let mouseX = null, mouseY = null;
     document.addEventListener('mousemove', (e) => {
-        const locked = document.pointerLockElement === canvas;
-        const dx = Number.isFinite(e.movementX) && e.movementX !== 0 ? e.movementX : mouseX === null ? 0 : (e.clientX ?? mouseX) - mouseX;
-        const dy = Number.isFinite(e.movementY) && e.movementY !== 0 ? e.movementY : mouseY === null ? 0 : (e.clientY ?? mouseY) - mouseY;
-        mouseX = e.clientX ?? mouseX;
-        mouseY = e.clientY ?? mouseY;
-        if (canLook() && (locked || !document.pointerLockElement))
-            look(dx, dy);
-    }, true);
-    document.addEventListener('pointerdown', e => {
-        if (e.pointerType === 'mouse' && canLook() && !e.target?.closest?.('button,input,select,a'))
-            lockLook();
-    }, true);
-    document.addEventListener('pointerlockerror', () => { if (canLook())
-        (0, base_2.toast)('Свободный обзор активен · для бесконечного поворота разрешите захват мыши', 3000); });
+        if (document.pointerLockElement === canvas)
+            look(e.movementX, e.movementY);
+    });
     let hadLock = false;
     document.addEventListener('pointerlockchange', () => {
         const locked = document.pointerLockElement === canvas;
-        pendingLock = false;
         if (locked && !canLook())
             document.exitPointerLock();
         if (hadLock && !locked && canLook()) {
@@ -18537,8 +18148,7 @@ async function world(progress) {
         base_2.g.cam = (0, base_2.clamp)(base_2.g.cam + e.deltaY * 0.0025, 0.62, 6.2);
     };
     const resize = () => {
-        let ratio = (Math.min(2, devicePixelRatio) * base_2.opt.res) / 100;
-        ratio = Math.min(ratio, renderer.capabilities.maxTextureSize / Math.max(innerWidth, innerHeight), Math.sqrt(16000000 / (innerWidth * innerHeight)));
+        let ratio = (Math.min(1.75, devicePixelRatio) * base_2.opt.res) / 100;
         let w = Math.floor(innerWidth * ratio), h = Math.floor(innerHeight * ratio);
         renderer.setSize(w, h, false);
         res.setSize(w, h);
@@ -18552,7 +18162,7 @@ async function world(progress) {
     };
     window.addEventListener('resize', resize);
     function apply() {
-        let samples = base_2.opt.aa ? Math.min(base_2.opt.res >= 130 ? 8 : 4, renderer.capabilities.maxSamples) : 0;
+        let samples = base_2.opt.aa ? Math.min(4, renderer.capabilities.maxSamples) : 0;
         if (samples !== res.samples) {
             res.dispose();
             res.samples = samples;
@@ -18567,7 +18177,7 @@ async function world(progress) {
         scene.fog.near = base_2.opt.far * 0.33;
         scene.fog.far = base_2.opt.far;
         canvas.style.filter =
-            'brightness(' + base_2.opt.bright + '%)';
+            'brightness(' + base_2.opt.bright + '%) saturate(1.06) contrast(1.045)';
         resize();
     }
     const crashPhysics = (0, impact_1.impacts)(scene, solids);
@@ -18579,7 +18189,7 @@ async function world(progress) {
                 return true;
             if (drivers.hit(x, z, r))
                 return true;
-            const carUnit = base_2.g.incident?.unit || base_2.state.medicalUnit;
+            const carUnit = base_2.g.incident?.unit;
             if (carUnit) {
                 const dx = x - carUnit.x, dz = z - carUnit.z;
                 const sn = Math.sin(carUnit.yaw), cs = Math.cos(carUnit.yaw);
@@ -18596,6 +18206,9 @@ async function world(progress) {
                 base_2.state.citizens?.some((p) => p.a.root.visible &&
                     Math.hypot(x - p.x, z - p.z) < 0.445 &&
                     Math.hypot(x - p.x, z - p.z) < (0, base_2.dist)(base_2.g, p)))
+                return true;
+            if (drive &&
+                base_2.state.citizens?.some((p) => p.a.root.visible && Math.hypot(x - p.x, z - p.z) < r + 0.35))
                 return true;
             if (Math.abs(x) > 100 ||
                 z > 246 ||
@@ -18643,14 +18256,18 @@ async function world(progress) {
             if (base_2.keys.ArrowDown)
                 y = -1;
             let c = base_2.g.car, brake = base_2.keys.Space || base_2.control.run;
-            const model = (0, economy_1.spec)(), grip = (0, climate_1.climate)(base_2.g.day, base_2.g.time, base_2.opt.rain).grip;
-            dynamics.speed = speed;
-            const n = Math.max(1, Math.ceil(dt * 120));
-            for (let j = 0; j < n; j++)
-                (0, driving_1.driveStep)(dynamics, { x, y, brake }, dt / n, model, grip, (0, economy_1.currentDamage)());
-            speed = dynamics.speed;
-            steering = dynamics.steer / .59;
-            let turn = dynamics.yawRate * dt;
+            const model = (0, economy_1.spec)(), wear = 1 - 0.0058 * (0, economy_1.currentDamage)();
+            speed = (0, base_2.clamp)(speed + dt * y * (speed * y < 0 ? 15 : model.acc * wear), -8, (model.top + (base_2.g.quest[2] === 2 ? 5 : 0)) * wear);
+            speed =
+                Math.sign(speed) *
+                    Math.max(0, Math.abs(speed) - (brake ? 25 * (0, climate_1.climate)(base_2.g.day, base_2.g.time, base_2.opt.rain).grip : y === 0 ? 3 : 1) * dt);
+            const grip = (0, climate_1.climate)(base_2.g.day, base_2.g.time, base_2.opt.rain).grip;
+            steering += (x - steering) * Math.min(1, dt * 7 * grip);
+            let turn = steering * grip *
+                Math.sign(speed) *
+                Math.min(1, Math.abs(speed) / 3) *
+                dt *
+                (model.turn - Math.abs(speed) * 0.031);
             let newYaw = c.yaw + turn + crashPhysics.yaw * dt;
             if (!drivers.intersects({
                 x: c.x,
@@ -18659,27 +18276,16 @@ async function world(progress) {
                 fz: -Math.cos(newYaw),
             }))
                 c.yaw = newYaw;
-            if (base_2.opt.followCar && Math.abs(speed) > 0.3 && countdown < 0)
+            if (Math.abs(speed) > 0.3 && countdown < 0)
                 base_2.g.yaw +=
                     Math.atan2(Math.sin(c.yaw - base_2.g.yaw), Math.cos(c.yaw - base_2.g.yaw)) *
                         Math.min(dt * 4.8, 1);
-            let steps = Math.max(1, Math.ceil((Math.hypot(speed, crashPhysics.side + dynamics.lateral) * dt) / 0.23));
+            let steps = Math.max(1, Math.ceil((Math.hypot(speed, crashPhysics.side) * dt) / 0.45));
             for (let i = 0; i < steps; i++) {
-                let s = Math.sin(c.yaw), co = Math.cos(c.yaw), dx = ((s * speed + co * (crashPhysics.side + dynamics.lateral)) * dt) / steps, dz = ((-co * speed + s * (crashPhysics.side + dynamics.lateral)) * dt) / steps;
+                let s = Math.sin(c.yaw), co = Math.cos(c.yaw), dx = ((s * speed + co * crashPhysics.side) * dt) / steps, dz = ((-co * speed + s * crashPhysics.side) * dt) / steps;
                 if (drivers.intersects({ x: c.x + dx, z: c.z + dz, fx: s, fz: -co }) ||
                     [-1.32, 0, 1.32].some((b) => blocked(c.x + dx + s * b, c.z + dz - co * b, 0.98, true))) {
                     speed = crashPhysics.crash(speed, blocked, police);
-                    dynamics.lateral *= .25;
-                    break;
-                }
-                const victim = rescue.hit(c.x + dx, c.z + dz, speed);
-                if (victim) {
-                    crashPhysics.hitPerson(speed, victim);
-                    speed *= .73;
-                    dynamics.speed = speed;
-                }
-                if (!victim && (Math.abs(speed) < 1.15 || rescue.active) && base_2.state.citizens?.some(p => !p.emergency && p.a.root.visible && (0, emergency_1.vehicleContact)(p, c, c.x + dx, c.z + dz) && !(0, emergency_1.vehicleContact)(p, c, c.x, c.z))) {
-                    speed = 0;
                     break;
                 }
                 speed = crashPhysics.test(c.x + dx, c.z + dz, speed, police);
@@ -18694,7 +18300,6 @@ async function world(progress) {
         }
         else {
             speed = 0;
-            Object.assign(dynamics, (0, driving_1.newDrive)());
             walker.update(dt, x, y, sprint);
             walk = walkState.speed;
         }
@@ -18710,7 +18315,6 @@ async function world(progress) {
             move(dt);
         else
             walk = 0;
-        rescue.step(dt, t);
         police.road(dt, origin, speed);
         police.update(dt, speed);
         (0, community_1.mission)(dt);
@@ -18742,12 +18346,8 @@ async function world(progress) {
         const car = cars.draw(dt, t);
         effects.draw(dt, t);
         for (const wheel of car.children)
-            if (wheel.name === 'wheel') {
-                wheel.rotation.order = 'YXZ';
+            if (wheel.name === 'wheel')
                 wheel.rotation.x += (speed * dt) / 0.346;
-                wheel.rotation.y = wheel.position.z > 0 ? dynamics.steer : 0;
-                wheel.position.y = .344 + (0, base_2.clamp)(-dynamics.accel * .002 * Math.sign(wheel.position.z) + dynamics.yawRate * speed * .002 * Math.sign(wheel.position.x), -.065, .065);
-            }
         car.userData.lights(base_2.g.drive &&
             (base_2.keys.Space ||
                 base_2.control.run ||
@@ -18999,7 +18599,6 @@ async function world(progress) {
         tick,
         lockLook,
         crashPhysics,
-        rescue,
         solids,
         simulate(dt) {
             people(dt, t);
@@ -19019,7 +18618,6 @@ async function world(progress) {
         previewCar: (0, showroom_1.showroom)(renderer, env),
         resetFleet() {
             drivers.reset();
-            Object.assign(dynamics, (0, driving_1.newDrive)());
             speed = 0;
             drivers.update(0, t);
         },
@@ -19030,8 +18628,6 @@ async function world(progress) {
         apply,
         leave,
         reset() {
-            rescue.reset();
-            Object.assign(dynamics, (0, driving_1.newDrive)());
             crashPhysics.reset();
             cars.reset();
             police.reset();
