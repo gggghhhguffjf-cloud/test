@@ -1,0 +1,105 @@
+name: Publish Aysu 4.6 preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/aysu-preview46.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply exact verified delta
+        run: |
+          python3 - <<'PY'
+          import zipfile, io, base64, zlib, json, hashlib
+          from pathlib import Path
+          spec=json.loads(zlib.decompress(base64.b64decode(Path('upgrade46.delta').read_text())))
+          src=Path('aysu-452-web-part01.bin').read_bytes()+Path('aysu-452-web-part02.bin').read_bytes()
+          assert hashlib.sha256(src).hexdigest()==spec['archive'], 'Unexpected base archive; no files changed'
+          with zipfile.ZipFile(io.BytesIO(src)) as old:
+            assert old.testzip() is None
+            old.extractall('release')
+            for name,f in spec['files'].items():
+              p=Path('release')/name
+              data=p.read_bytes()
+              assert hashlib.sha256(data).hexdigest()==f['before']
+              lines=data.decode().splitlines(keepends=True)
+              for start,end,replace in reversed(f['ops']):
+                lines[start:end]=replace
+              data=''.join(lines).encode()
+              assert hashlib.sha256(data).hexdigest()==f['after']
+              p.write_bytes(data)
+          PY
+          node --check release/game.js
+      - name: Install image conversion dependency
+        run: python -m pip install Pillow
+      - name: Download original CC0 surface scans
+        run: |
+          python - <<'PY'
+          import concurrent.futures as cf, json, urllib.request, hashlib, io
+          from pathlib import Path
+          from PIL import Image
+          root=Path('release/assets/scans')
+          ids={'asphalt_02':'asphalt_02','concrete_pavers_02':'concrete_pavers_02','leafy_grass':'leafy_grass','brown_planks_03':'brown_planks_03','plastered_wall_02':'plastered_wall_02','red_brick':'red_bricks_04'}
+          def get(url):
+            assert url.startswith('https://')
+            with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'AysuGame/4.6 (CC0 texture preparation)'}),timeout=25) as response:
+              return response.read(60*1024*1024)
+          def process(pair):
+            key,slug=pair
+            records=[]
+            try:
+              spec=json.loads(get('https://api.polyhaven.com/files/'+slug))
+              for size in ('2k','4k'):
+                for mapname in ('diff','nor_gl'):
+                  try:
+                    entry=spec[mapname][size]['jpg']
+                    raw=get(entry['url'])
+                    if entry.get('md5'): assert hashlib.md5(raw).hexdigest()==entry['md5']
+                    im=Image.open(io.BytesIO(raw)).convert('RGB')
+                    expected=2048 if size=='2k' else 4096
+                    assert max(im.size)>=expected, im.size
+                    path=root/size/(key+'_'+mapname+'.webp')
+                    path.parent.mkdir(parents=True,exist_ok=True)
+                    im.save(path,format='WEBP',quality=90 if mapname=='diff' else 94,method=4)
+                    records.append({'material':key,'source':slug,'map':mapname,'resolution':list(im.size),'bytes':path.stat().st_size,'url':entry['url']})
+                  except Exception as e: records.append({'material':key,'size':size,'map':mapname,'error':str(e)})
+            except Exception as e: records.append({'material':key,'error':str(e)})
+            return records
+          with cf.ThreadPoolExecutor(max_workers=3) as pool:
+            records=[r for group in pool.map(process,ids.items()) for r in group]
+          root.mkdir(parents=True,exist_ok=True)
+          (root/'manifest.json').write_text(json.dumps(records,indent=2))
+          print(json.dumps(records,indent=2))
+          with open('release/licenses.txt','a') as f:
+            f.write('\nPowered by Poly Haven — https://polyhaven.com/ — original CC0 scan provenance: assets/scans/manifest.json\n')
+          # Stay within GitHub's 100 MB per-file limit, preferring 2K scans if necessary.
+          if sum(p.stat().st_size for p in root.rglob('*.webp'))>65*1024*1024:
+            for p in (root/'4k').glob('*.webp'):p.unlink()
+          PY
+      - name: Publish preview archive
+        run: |
+          python - <<'PY'
+          import zipfile,io
+          from pathlib import Path
+          root=Path('release')
+          out=io.BytesIO()
+          with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+            for p in sorted(root.rglob('*')):
+              if p.is_file():z.write(p,p.relative_to(root).as_posix())
+          payload=out.getvalue()
+          with zipfile.ZipFile(io.BytesIO(payload)) as test:assert test.testzip() is None
+          split=18*1024*1024
+          assert len(payload)-split<95*1024*1024
+          Path('aysu-452-web-part01.bin').write_bytes(payload[:split])
+          Path('aysu-452-web-part02.bin').write_bytes(payload[split:])
+          PY
+          git config user.name "aysu-release"
+          git config user.email "aysu-release@users.noreply.github.com"
+          git add aysu-452-web-part01.bin aysu-452-web-part02.bin
+          git commit -m "Publish Aysu 4.6.0 preview (visual QA pending)"
+          git push origin HEAD:main
