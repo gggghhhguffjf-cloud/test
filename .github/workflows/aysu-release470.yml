@@ -28,6 +28,12 @@ jobs:
           for name,f in spec['files'].items():
             p=Path('release')/name
             data=p.read_bytes()
+            if name=='index.html':
+              assert hashlib.sha256(data).hexdigest()=='90d750fe08a822d275d15206dab065978d54d43a9479bb4adaa1bb6dd8dcd793', 'Unexpected public HTML'
+              text=data.decode()
+              assert text.count('4.6.1')==2 and 'window.publicGame=true' in text
+              p.write_text(text.replace('4.6.1','4.7.0'))
+              continue
             assert hashlib.sha256(data).hexdigest()==f['before'], 'Unexpected base '+name
             lines=data.decode().splitlines(keepends=True)
             for start,end,replace in reversed(f['ops']):lines[start:end]=replace
