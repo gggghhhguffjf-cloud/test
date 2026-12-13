@@ -1,0 +1,54 @@
+name: Build tested Aysu release
+on:
+  push:
+    branches: [main]
+    paths: [upgrade46.delta]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aysu-release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and apply release delta
+        run: |
+          python3 - <<'PY'
+          import zipfile, io, base64, zlib, json, hashlib
+          from pathlib import Path
+          a=Path('aysu-452-web-part01.bin')
+          b=Path('aysu-452-web-part02.bin')
+          spec=json.loads(zlib.decompress(base64.b64decode(Path('upgrade46.delta').read_text())))
+          src=a.read_bytes()+b.read_bytes()
+          assert hashlib.sha256(src).hexdigest()==spec['archive'], 'Unexpected base archive; no files changed'
+          out=io.BytesIO()
+          with zipfile.ZipFile(io.BytesIO(src)) as old, zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as new:
+            for info in old.infolist():
+              data=old.read(info.filename)
+              if info.filename in spec['files']:
+                f=spec['files'][info.filename]
+                assert hashlib.sha256(data).hexdigest()==f['before']
+                lines=data.decode().splitlines(keepends=True)
+                for start,end,replace in reversed(f['ops']):
+                  lines[start:end]=replace
+                data=''.join(lines).encode()
+                assert hashlib.sha256(data).hexdigest()==f['after']
+              new.writestr(info,data)
+          payload=out.getvalue()
+          with zipfile.ZipFile(io.BytesIO(payload)) as test:
+            assert test.testzip() is None
+          split=18*1024*1024
+          a.write_bytes(payload[:split]); b.write_bytes(payload[split:])
+          PY
+          unzip -p <(cat aysu-452-web-part01.bin aysu-452-web-part02.bin) game.js > /tmp/aysu-game.js || (cat aysu-452-web-part01.bin aysu-452-web-part02.bin >/tmp/aysu.zip; unzip -p /tmp/aysu.zip game.js >/tmp/aysu-game.js)
+          node --check /tmp/aysu-game.js
+      - name: Publish updated game archive
+        run: |
+          git config user.name "aysu-release"
+          git config user.email "aysu-release@users.noreply.github.com"
+          git add aysu-452-web-part01.bin aysu-452-web-part02.bin
+          git commit -m "Publish tested Aysu 4.6.0 visual update"
+          git push origin HEAD:main
