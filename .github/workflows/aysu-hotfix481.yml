@@ -1,0 +1,116 @@
+name: Aysu 4.8.1 vehicle and street hotfix
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/aysu-hotfix481.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aysu-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch geometry and collision code
+        run: |
+          python3 release481/patch.py
+          npm install --no-save --package-lock=false three@0.180.0 esbuild@0.25.12
+          npx --no-install esbuild release48/vehicle481.js --bundle --format=iife --minify --outfile=release/assets/models/vehicle48.js
+          node --check release/game.js
+          node --check release/assets/models/vehicle48.js
+      - name: Browser regression checks
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python3 - <<'PY'
+          import functools,http.server,threading,json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          root=Path('release').resolve();out=Path('qa-results');out.mkdir()
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          bundle=(root/'game.js').read_text()
+          marker='brand();\nmenu();\nrequestAnimationFrame(frame);'
+          assert bundle.count(marker)==1
+          bundle=bundle.replace(marker,'window.__qa={g:base_1.g,state:base_1.state,opt:base_1.opt,presets:base_1.presets,keys:base_1.keys};\n'+marker)
+          with sync_playwright() as pw:
+            browser=pw.chromium.launch(headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
+            p=browser.new_page(viewport={'width':800,'height':450},device_scale_factor=1)
+            errors=[];shaders=[]
+            p.on('pageerror',lambda e:errors.append(str(e)))
+            p.on('console',lambda m:shaders.append(m.text) if 'shader error' in m.text.lower() or 'validate_status' in m.text.lower() else None)
+            p.route('**/game.js*',lambda r:r.fulfill(body=bundle,content_type='application/javascript'))
+            p.goto('http://127.0.0.1:'+str(server.server_port)+'/',timeout=60000)
+            p.evaluate('()=>Object.assign(__qa.opt,__qa.presets[0],{muted:true,trees:1,res:60,shadows:0,water:0,effects:0})')
+            p.locator('[data-do=new]').click(timeout=15000)
+            p.wait_for_selector('#hud',state='visible',timeout=180000)
+            result=p.evaluate("""()=>{
+              const {g,state,keys}=__qa,w=state.world,car=w.cars.draw(0,0);
+              if(!car.userData.importedCar)throw Error('Imported model not active');
+              const panels=car.children.filter(o=>o.isMesh&&o.userData.damageable), protectedMeshes=car.children.filter(o=>o.isMesh&&!o.userData.damageable);
+              const position=m=>Float32Array.from(m.geometry.attributes.position.array);
+              const before=panels.map(position), protectedBefore=protectedMeshes.map(position);
+              const normals=panels.map(m=>Float32Array.from(m.geometry.attributes.normal.array));
+              const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+              w.crashPhysics.dent(car,{damage:0});
+              const pristine=panels.every((m,i)=>same(position(m),before[i]));
+              w.crashPhysics.dent(car,{damage:100,zones:{front:{x:0,z:2.15,power:1},side:{x:.9,z:0,power:1}}});
+              let maximum=0,changed=0;
+              panels.forEach((m,j)=>{const a=position(m),b=before[j];for(let i=0;i<a.length;i++){const d=Math.abs(a[i]-b[i]);maximum=Math.max(maximum,d);if(d>.00001)changed++;}});
+              const protectedUnchanged=protectedMeshes.every((m,i)=>same(position(m),protectedBefore[i]));
+              const normalsUnchanged=panels.every((m,i)=>same(Float32Array.from(m.geometry.attributes.normal.array),normals[i]));
+              w.crashPhysics.dent(car,{damage:0});
+              const repaired=panels.every((m,i)=>same(position(m),before[i]));
+              const wheelPivots=car.children.filter(o=>o.name==='wheel').map(o=>[o.position.y,o.userData.restY,o.children.length]);
+              const curb=w.solids.find(o=>o.step&&o.h<=.22&&Math.abs(o.x-5.6)<.1);
+              if(!curb)throw Error('Expected real curb missing');
+              const curbPass=!w.collisionTest(curb.x,curb.z,.2,true);
+              const wall={x:0,z:220,a:.2,b:.2,h:2};w.solids.push(wall);
+              const wallBlocks=w.collisionTest(0,220,.2,true);w.solids.pop();
+              g.personal=null;g.drive=true;g.x=g.car.x=0;g.z=g.car.z=curb.z;g.car.yaw=Math.PI/2;g.yaw=Math.PI/2;
+              state.traffic=[];for(const citizen of state.citizens||[])citizen.a.root.visible=false;
+              w.resetFleet();state.traffic=[];keys.KeyW=true;
+              for(let i=0;i<130;i++)w.walkTest(.02);
+              keys.KeyW=false;
+              const crossedX=g.x;
+              return {ready:__aysuCar48.status.ready,panels:panels.length,protected:protectedMeshes.length,pristine,changed,maximum,protectedUnchanged,normalsUnchanged,repaired,wheelPivots,curbPass,wallBlocks,crossedX,webgl:!!document.querySelector('#view canvas').getContext('webgl2')};
+            }""")
+            result['errors']=errors;result['shader_errors']=shaders
+            print('Vehicle hotfix result:',json.dumps(result),flush=True)
+            (out/'report.json').write_text(json.dumps(result))
+            assert result['ready'] and result['panels']>0 and result['protected']>0 and result['pristine'] and result['changed']>0 and result['maximum']<.141 and result['protectedUnchanged'] and result['normalsUnchanged'] and result['repaired'] and result['curbPass'] and result['wallBlocks'] and result['crossedX']>6.6 and result['webgl'] and not errors and not shaders,result
+            try:p.screenshot(path=str(out/'street-drive.png'),timeout=45000)
+            except Exception as e:print('Screenshot:',str(e))
+            browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aysu-481-browser
+          path: qa-results/
+          if-no-files-found: ignore
+      - name: Publish verified hotfix
+        run: |
+          python3 - <<'PY'
+          import zipfile,io
+          from pathlib import Path
+          root=Path('release');out=io.BytesIO()
+          with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+            for p in sorted(root.rglob('*')):
+              if p.is_file():z.write(p,p.relative_to(root).as_posix())
+          raw=out.getvalue()
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:assert z.testzip() is None
+          split=len(raw)//2
+          assert max(split,len(raw)-split)<95*1024*1024
+          Path('aysu-452-web-part01.bin').write_bytes(raw[:split])
+          Path('aysu-452-web-part02.bin').write_bytes(raw[split:])
+          PY
+          git config user.name "aysu-release"
+          git config user.email "aysu-release@users.noreply.github.com"
+          git add aysu-452-web-part01.bin aysu-452-web-part02.bin
+          git commit -m "Publish Aysu 4.8.1 safe car deformation and sidewalk driving"
+          git push origin HEAD:main
