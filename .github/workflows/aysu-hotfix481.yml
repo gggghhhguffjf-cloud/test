@@ -1,4 +1,4 @@
-name: Aysu 4.8.1 vehicle and street hotfix
+name: Aysu 4.8.1 vehicle and street hotfix — cleared avenue
 on:
   push:
     branches: [main]
