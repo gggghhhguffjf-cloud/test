@@ -1,0 +1,164 @@
+name: Aysu 4.7.0 world interaction release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/aysu-release470.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aysu-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply exact tested interaction update
+        run: |
+          python3 - <<'PY'
+          import zipfile, io, base64, zlib, json, hashlib
+          from pathlib import Path
+          spec=json.loads(zlib.decompress(base64.b64decode(Path('upgrade470.delta').read_text())))
+          src=Path('aysu-452-web-part01.bin').read_bytes()+Path('aysu-452-web-part02.bin').read_bytes()
+          with zipfile.ZipFile(io.BytesIO(src)) as old:
+            assert old.testzip() is None
+            old.extractall('release')
+          for name,f in spec['files'].items():
+            p=Path('release')/name
+            data=p.read_bytes()
+            assert hashlib.sha256(data).hexdigest()==f['before'], 'Unexpected base '+name
+            lines=data.decode().splitlines(keepends=True)
+            for start,end,replace in reversed(f['ops']):lines[start:end]=replace
+            data=''.join(lines).encode()
+            assert hashlib.sha256(data).hexdigest()==f['after'], name
+            p.write_bytes(data)
+          print('Verified 4.7.0 game and index byte-for-byte')
+          PY
+          node --check release/game.js
+      - name: Fetch original licensed texture maps and fix bark
+        run: |
+          python -m pip install Pillow
+          python3 - <<'PY'
+          import urllib.request, json, io, hashlib, concurrent.futures as cf
+          from pathlib import Path
+          from PIL import Image
+          root=Path('release/assets')
+          records=[]
+          def get(url):
+            req=urllib.request.Request(url,headers={'User-Agent':'AysuGame/4.7 CC0 textures'})
+            with urllib.request.urlopen(req,timeout=25) as r:return r.read(60*1024*1024)
+          def process(args):
+            slug,short,keys=args
+            log=[]
+            try:
+              spec=json.loads(get('https://api.polyhaven.com/files/'+slug))
+              print(slug, 'available maps',list(spec),flush=True)
+              for logical,alias,target,size in keys:
+                try:
+                  name=next(k for k in spec if k.lower() in alias)
+                  variants=spec[name][size]
+                  ext=next(k for k in ('jpg','png') if k in variants)
+                  item=variants[ext]
+                  raw=get(item['url'])
+                  if item.get('md5'):assert hashlib.md5(raw).hexdigest()==item['md5']
+                  im=Image.open(io.BytesIO(raw)).convert('RGB')
+                  assert max(im.size)>=(2048 if size=='2k' else 4096)
+                  dst=root/target;dst.parent.mkdir(parents=True,exist_ok=True)
+                  im.save(dst,format='WEBP',quality=89,method=4)
+                  log.append(dict(file=target,source=item['url'],size=im.size,bytes=dst.stat().st_size,license='CC0'))
+                except Exception as e:log.append(dict(material=slug,map=logical,error=str(e)))
+            except Exception as e:log.append(dict(material=slug,error=str(e)))
+            return log
+          diff=['diff','diffuse','albedo','basecolor','base_color','color']
+          jobs=[('bark_brown_02','bark',[('diff',diff,'vegetation/bark.webp','2k'),('normal',['nor_gl','normal_gl'],'vegetation/bark-normal.webp','2k')])]
+          for slug,short in [('concrete_pavers_02','concrete_pavers_02'),('leafy_grass','leafy_grass'),('brown_planks_03','brown_planks_03'),('plastered_wall_02','plastered_wall_02'),('red_bricks_04','red_brick')]:
+            jobs.append((slug,short,[('diff',diff,'scans/2k/'+short+'_diff.webp','2k'),('diff',diff,'scans/4k/'+short+'_diff.webp','4k')]))
+          # Keep the road material that the player approved; only other diffuse maps change.
+          with cf.ThreadPoolExecutor(max_workers=3) as ex:
+            records=[r for group in ex.map(process,jobs) for r in group]
+          (root/'materials-470.json').write_text(json.dumps(records,indent=2))
+          print(json.dumps(records,indent=2))
+          with open('release/licenses.txt','a') as f:
+            f.write('\n4.7.0: original CC0 Poly Haven textures; Bark Brown 02 by Rob Tuytel. See assets/materials-470.json for actual downloaded maps and source URLs.\n')
+          PY
+      - name: Browser smoke test with WebGL 2
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python - <<'PY'
+          import functools,http.server,threading,json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          root=Path('release').resolve()
+          out=Path('qa-results');out.mkdir()
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          bundle=(root/'game.js').read_text()
+          marker='brand();\nmenu();\nrequestAnimationFrame(frame);'
+          assert bundle.count(marker)==1
+          bundle=bundle.replace(marker,'window.__qa={g:base_1.g,state:base_1.state,opt:base_1.opt,presets:base_1.presets};\n'+marker)
+          with sync_playwright() as pw:
+            b=pw.chromium.launch(headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
+            p=b.new_page(viewport={'width':800,'height':450},device_scale_factor=1)
+            errors=[];logs=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('console',lambda m:logs.append(m.text) if m.type=='error' else None)
+            p.route('**/game.js*',lambda r:r.fulfill(body=bundle,content_type='application/javascript'))
+            p.goto('http://127.0.0.1:'+str(server.server_port)+'/',timeout=60000)
+            p.evaluate('()=>Object.assign(__qa.opt,__qa.presets[1],{muted:true,trees:1,res:65,shadows:0,water:0,effects:0})')
+            p.locator('[data-do=new]').click(timeout=15000)
+            p.wait_for_selector('#hud',state='visible',timeout=180000)
+            p.wait_for_timeout(1500)
+            if p.locator('#mask').is_visible():p.locator('#panel [data-do=close]').click(timeout=10000)
+            p.keyboard.press('KeyC')
+            p.wait_for_timeout(400)
+            assert p.evaluate('__qa.g.cameraMode')==1
+            p.screenshot(path=str(out/'first-person.png'),timeout=60000)
+            p.keyboard.press('KeyC')
+            p.wait_for_timeout(400)
+            assert p.evaluate('__qa.g.cameraMode')==0
+            p.evaluate('()=>{__qa.g.x=-36;__qa.g.z=40}')
+            p.wait_for_timeout(1200)
+            result={'webgl':p.evaluate('()=>{let c=document.querySelector("#view canvas"),g=c.getContext("webgl2");return !!g&&!g.isContextLost()}'),'errors':errors,'shader_errors':[x for x in logs if 'shader error' in x.lower() or 'validate_status' in x.lower()]}
+            assert result['webgl'] and not errors and not result['shader_errors'],result
+            print('Browser result:',json.dumps(result),flush=True)
+            (out/'report.json').write_text(json.dumps(result))
+            try:p.screenshot(path=str(out/'park.png'),timeout=60000)
+            except Exception as e:print('Screenshot:',str(e))
+            b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aysu-470-browser
+          path: qa-results/
+          if-no-files-found: ignore
+      - name: Package and publish tested code
+        run: |
+          python3 - <<'PY'
+          import zipfile,io
+          from pathlib import Path
+          root=Path('release')
+          out=io.BytesIO()
+          with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+            for p in sorted(root.rglob('*')):
+              if p.is_file():z.write(p,p.relative_to(root).as_posix())
+          payload=out.getvalue()
+          with zipfile.ZipFile(io.BytesIO(payload)) as test:assert test.testzip() is None
+          split=18*1024*1024
+          if len(payload)-split>=95*1024*1024:
+            for p in (root/'assets/scans/4k').glob('*_diff.webp'):p.unlink()
+            out=io.BytesIO()
+            with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+              for p in sorted(root.rglob('*')):
+                if p.is_file():z.write(p,p.relative_to(root).as_posix())
+            payload=out.getvalue()
+          assert len(payload)-split<95*1024*1024
+          Path('aysu-452-web-part01.bin').write_bytes(payload[:split])
+          Path('aysu-452-web-part02.bin').write_bytes(payload[split:])
+          PY
+          git config user.name "aysu-release"
+          git config user.email "aysu-release@users.noreply.github.com"
+          git add aysu-452-web-part01.bin aysu-452-web-part02.bin
+          git commit -m "Publish Aysu 4.7.0 first-person controls, residents and material fixes"
+          git push origin HEAD:main
