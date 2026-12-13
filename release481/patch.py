@@ -65,6 +65,9 @@ section('    function dent(car, d) {','    function hitPerson(speed, p) {',"""  
         }
         car.userData.damageZones=zones;
     }""")
+# Old scenery had a full building occupying the northbound avenue. Remove the actual conflicting mesh, not just its collider.
+sub('        building(i * 35, 168, 28, 14, 3 + Math.floor(rand() * 5));','        if(i!==0)building(i * 35, 168, 28, 14, 3 + Math.floor(rand() * 5)); else rand();')
+sub('        tree(x, 154, 7 + rand() * 5, 1, 1);','        if(Math.abs(x)>=9)tree(x, 154, 7 + rand() * 5, 1, 1); else rand();')
 # Lower curb clearance without removing walls, fences or indoor boundaries.
 sub('                !(o.step && feet >= o.h - 0.0001) &&','                !(drive && !checkCamera && o.step && o.h <= .22) &&\n                !(o.step && feet >= o.h - 0.0001) &&')
 # Exact road contact; no imaginary offset into buildings. Existing wall solids still block.
