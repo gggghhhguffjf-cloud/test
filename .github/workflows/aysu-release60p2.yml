@@ -1,4 +1,4 @@
-name: Aysu 6.0.0-preview.2 physical venues and rendering — registered markers
+name: Aysu 6.0.0-preview.2 physical venues and rendering — station diagnostics
 on:
   push:
     branches: [main]
@@ -103,15 +103,21 @@ jobs:
             assert p.evaluate("__aysuLife50.data().completed.guitar")
             assert p.evaluate("__aysuLife50.data().relations.Мадина.trust")==4
             # At each physical workstation, use the original game interaction key.
-            for key,x,z in [('office-order',-24,697.65),('office-docs',-31.8,703.8),('office-meeting',-31.5,701.5)]:
+            for idx,(key,x,z) in enumerate([('office-order',-24,697.65),('office-docs',-31.8,703.8),('office-meeting',-31.5,701.5)]):
               p.evaluate("([x,z])=>{__qa.g.x=x;__qa.g.z=z;__qa.g.drive=false;__aysuRegionActive.update(x,z,1);__aysuPlaces60Active.update(.2,6)}",[x,z])
               assert p.evaluate("(key)=>__aysuPlaces60Active.canUse(key)",key),key
               p.keyboard.press('KeyE')
               p.wait_for_selector('#life50')
               p.locator('#life50 button').first.click()
+              d=p.evaluate('()=>({work:__aysuLife50.data().work,shifts:__aysuLife50.data().shifts,pos:[__qa.g.x,__qa.g.z],dialog:document.querySelector("#life50")?.innerText})')
+              print('Workstation result:',key,json.dumps(d,ensure_ascii=False),flush=True)
+              assert (d['work']['index']==idx+1 if idx<2 else d['shifts']==1),d
             p.locator('#life50 button').last.click()
-            p.evaluate("()=>{__qa.g.x=-24;__qa.g.z=702.4;__aysuPlaces60Active.update(.2,7)}")
+            p.wait_for_selector('#life50',state='hidden')
+            p.evaluate("()=>{__qa.g.x=-24;__qa.g.z=702.4;__qa.state.world.walker.reset();__aysuPlaces60Active.update(.2,7)}")
+            assert p.evaluate("__aysuPlaces60Active.canUse('office-boss')")
             p.keyboard.press('KeyE')
+            p.wait_for_function("document.querySelector('#life50 h3')?.textContent==='Махмуд'",timeout=10000)
             assert 'Махмуд' in p.locator('#life50').inner_text()
             p.locator('#life50 button').last.click()
             assert p.evaluate("__aysuLife50.data().shifts")==1
