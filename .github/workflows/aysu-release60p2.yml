@@ -1,4 +1,4 @@
-name: Aysu 6.0.0-preview.2 physical venues and rendering — dialog casing
+name: Aysu 6.0.0-preview.2 — GPU upload warmup and 240-frame gate
 on:
   push:
     branches: [main]
@@ -67,7 +67,7 @@ jobs:
             p.locator('[data-do=new]').click(timeout=15000)
             p.wait_for_selector('#hud',state='visible',timeout=180000)
             warm=p.evaluate("__aysuWarm51")
-            assert warm['ready'] and warm['passes']==4,warm
+            assert warm['ready'] and warm['passes']==4 and warm['venuePasses']==10,warm
             assert p.evaluate("__qa.opt.dynamicResolution")
             print('Shader warmup report:',json.dumps(warm),flush=True)
             p.keyboard.press('KeyU')
