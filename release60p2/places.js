@@ -72,6 +72,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,toast,save){
  for(const xx of [-4,-2,0,2,4]){add('steel',xx,.35,2.25,.09,.7,.09,cyl);add('red',xx,.73,2.25,.29,.1,.29,cyl);}
  for(const xx of [-5,5]){for(const zz of [-2.9,.0]){add('wood',xx,.76,zz,1.45,.12,.95);add('steel',xx,.35,zz,.17,.7,.17,cyl);solid(pub,xx,zz,1.45,.95,.84);chair(pub,xx,zz+1);chair(pub,xx,zz-1);}}
  add('wood',0,.75,-2.35,2.55,.28,1.45);add('cloth',0,.9,-2.35,2.35,.035,1.25);solid(pub,0,-2.35,2.55,1.45,.95);
+ for(const xx of [-1.12,0,1.12])for(const zz of [-2.94,-1.76])add('dark',xx,.925,zz,.088,.02,.088,cyl);
  const balls=[[-.66,-2.35,0xffffff],[.4,-2.35,0x8d2e35],[.48,-2.48,0xf0b94a],[.48,-2.22,0x3a578e]].map(([x,z,color])=>({x,z,vx:0,vz:0,alive:true,o:mesh(pub.group,mat(color),x,.947,z,.047,.047,.047,sphere)}));
  let billiardMoving=false,billiardScore=0;
  function shoot(){if(billiardMoving)return;if(!balls[0].alive||balls.slice(1).every(b=>!b.alive)){for(let i=0;i<balls.length;i++){const b=balls[i];b.x=i===0?-.66:.4+(i-1)*.06;b.z=-2.35+(i-1)*.12;b.alive=true;b.o.visible=true;b.vx=b.vz=0;b.o.position.set(b.x,.947,b.z);}billiardScore=0;}
@@ -136,9 +137,10 @@ function create(T,scene,tex,solids,g,opt,makeActor,toast,save){
    if(line!==current){current=line;if(!prompt){prompt=document.createElement('div');prompt.style.cssText='position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:8500;color:white;background:#14232ad9;border:1px solid #748991;padding:9px 15px;border-radius:5px;pointer-events:none';document.body.append(prompt)}prompt.textContent=line;prompt.hidden=!line}
   }
  }
+ function roomAt(x,z){return groups.find(v=>v.id!=='home60'&&venueInside(x,z,v))?.id||''}
  function canTalkEvent(){return !g.drive&&!g.cruise&&pairNear&&!!pairEvent&&distance(pairGroup.position.x,pairGroup.position.z)<2.7}
  function reset(){if(prompt){prompt.remove();prompt=null;current=null}pairGroup.visible=false;pairNear=false;pairEvent=null;}
- return {groups,hotspots,actors,canUse,canTalkEvent,interact,update,reset,driveBlocked:(x,z)=>groups.some(v=>v.id!=='home60'&&venueInside(x,z,v)),status:()=>({venueCount:groups.length,actorCount:actors.length,billiardMoving,billiardScore,hotspots:hotspots.length,pair:pairEvent?.[0]||null,wanted,boardCount:billboards.length})};
+ return {groups,hotspots,actors,canUse,roomAt,canTalkEvent,interact,update,reset,driveBlocked:(x,z)=>groups.some(v=>v.id!=='home60'&&venueInside(x,z,v)),status:()=>({venueCount:groups.length,actorCount:actors.length,billiardMoving,billiardScore,hotspots:hotspots.length,pair:pairEvent?.[0]||null,wanted,boardCount:billboards.length})};
 }
 globalThis.__aysuPlaces60={markers,create};
 })();
