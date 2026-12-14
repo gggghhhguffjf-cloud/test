@@ -18,9 +18,9 @@ sub("Object.assign(base_1.g, (0, base_1.initial)(), load ? (0, base_1.read)('sav
 # A static spatial hash reduces repeated full-array solid scans in vehicle substeps.
 # The cached arrays are rebuilt only when a region changes or colliders are added/removed.
 sub("    function blocked(x, z, r, drive = false, checkCamera = false, feet = 0) {",
-"""    let collisionGrid60=new Map(), collisionCount60=-1, collisionRegion60='';
+"""    let collisionGrid60=new Map(), collisionCount60=-1, collisionRegion60=-1;
     function localSolids60(x,z,r){
-        const regionKey=[...region.active.keys()].join(',');
+        const regionKey=region.stats.revision||0;
         if(collisionCount60!==solids.length||collisionRegion60!==regionKey){
             collisionGrid60.clear();collisionCount60=solids.length;collisionRegion60=regionKey;
             for(const o of solids){
@@ -52,6 +52,7 @@ def rs(a,b):
  global region
  assert region.count(a)==1,(a[:100],region.count(a))
  region=region.replace(a,b)
+rs('if(cur!==last){for(const [i,a] of active)', 'if(cur!==last){stats.revision=(stats.revision||0)+1;for(const [i,a] of active)')
 rs('const key=m.uuid+geo.uuid;', "const key=m.uuid+geo.uuid+':'+Math.floor(x/72)+':'+Math.floor(z/72);")
 # Add ordinary infrastructure at known sidewalks and plaza edges, not traffic lanes.
 rs('  for(const b of s.buildings){\n   const {x,z,w,d,h,kind}=b;',"""  // Asset instances: signposts, bins, bollards, benches and planters.
