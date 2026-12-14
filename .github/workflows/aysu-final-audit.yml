@@ -1,0 +1,61 @@
+name: Aysu Final audit and 60-minute candidate soak
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/aysu-final-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Inspect exact published archive
+        run: |
+          git show 975e1a0e642032f6da79d6e662e05528d039594a:aysu-452-web-part01.bin > aysu-452-web-part01.bin
+          git show 975e1a0e642032f6da79d6e662e05528d039594a:aysu-452-web-part02.bin > aysu-452-web-part02.bin
+          python3 release60final/inventory.py
+          node - <<'JS'
+          require('./audit-build/assets/region49.js');
+          const audit=require('./release60final/layout-audit.js'),fs=require('node:fs');
+          const region=globalThis.__aysuRegion;
+          const before=audit(region,false), repair=audit(region,true),after=audit(region,false);
+          fs.writeFileSync('final-audit/placement.json',JSON.stringify({before,repair,after},null,2));
+          console.log('Placement audit:',JSON.stringify({buildings:before.buildings,trees:before.trees,beforeErrors:before.errors.length,repairs:repair.repairs.length,afterErrors:after.errors.length}));
+          if(after.errors.length)console.log(JSON.stringify(after.errors));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-mission-and-layout-audit
+          path: final-audit/
+  soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Prepare pinned P1 base and current candidate
+        run: |
+          git show 975e1a0e642032f6da79d6e662e05528d039594a:aysu-452-web-part01.bin > aysu-452-web-part01.bin
+          git show 975e1a0e642032f6da79d6e662e05528d039594a:aysu-452-web-part02.bin > aysu-452-web-part02.bin
+          python3 release60p2/performance.py
+          python3 release60p2/integrate.py
+          node --check release/game.js
+          node --check release/assets/places60.js
+      - name: Real-time 3600-second active driving test
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python3 release60final/soak.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-driving-soak
+          path: soak-results/
+          if-no-files-found: ignore
