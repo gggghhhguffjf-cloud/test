@@ -6,7 +6,7 @@ with zipfile.ZipFile(io.BytesIO(raw)) as z:
     assert z.testzip() is None
     z.extractall(root)
 p=root/'game.js';s=p.read_text()
-assert '4.8.0' in s
+assert '4.8.1' in s
 def sub(a,b):
     global s
     assert s.count(a)==1, (a[:150],s.count(a))
@@ -31,10 +31,11 @@ sub("let r = c.getBoundingClientRect(), k = Math.min(r.width / 236, r.height / 2
 sub("if ((0, base_2.dist)(p, nearest) < 10) {","if (nearest && (0, base_2.dist)(p, nearest) < (c.regionOverview?22:10)) {")
 # Give direct routes to the new districts along the main road (not arbitrary straight lines through buildings).
 sub("            ctx.lineTo(px(dest.x), pz(dest.z));","            if(dest.z>246||base_2.g.z>246){ctx.lineTo(px(0),pz(base_2.g.z));ctx.lineTo(px(0),pz(dest.z));}\n            ctx.lineTo(px(dest.x), pz(dest.z));")
-p.write_text(s.replace('4.8.0','4.9.0'))
-p=root/'index.html';s=p.read_text();assert '4.8.0' in s
-s=s.replace('4.8.0','4.9.0')
-s,n=re.subn(r'<script src="game\.js[^"]*"></script>','<script src="assets/region49.js?v=4.9.0"></script><script src="game.js?v=4.9.0"></script>',s);assert n==1
+sub("const surfaceRoad = c.z>149 ?", "const surfaceRoad = c.z>=246 ? ([-120,0,120].some(x=>Math.abs(c.x-x)<(x===0?8:5)) || Math.abs(((c.z-246)%144)-4)<5) : c.z>149 ?")
+p.write_text(s.replace('4.8.1','4.9.1'))
+p=root/'index.html';s=p.read_text();assert '4.8.1' in s
+s=s.replace('4.8.1','4.9.1')
+s,n=re.subn(r'<script src="game\.js[^"]*"></script>','<script src="assets/region49.js?v=4.9.1"></script><script src="game.js?v=4.9.1"></script>',s);assert n==1
 p.write_text(s)
 (root/'assets/region49.js').write_bytes(Path('release49/region.js').read_bytes())
 print('Integrated northern region into existing city, map, movement and saves')
