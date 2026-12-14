@@ -9,7 +9,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,toast,save){
  const mat=(c,extra={})=>new T.MeshStandardMaterial({color:c,roughness:.84,...extra});
  const materials={wall:mat(0xe1d5c5,{map:tex.plastered_wall_02||null}),trim:mat(0x39464a),wood:mat(0x8f6344,{map:tex.brown_planks_03||null}),floor:mat(0xbcb4a2,{map:tex.herringbone_parquet||null}),glass:mat(0x86b0bf,{transparent:true,opacity:.35,depthWrite:false,roughness:.12}),cloth:mat(0x406d62),red:mat(0x7c3d31),white:mat(0xf2f0e7),steel:mat(0x68747b,{metalness:.4}),dark:mat(0x21272c),screen:mat(0x88b9d6,{emissive:0x446780,emissiveIntensity:.3}),light:mat(0xffeac7,{emissive:0xffe4b6,emissiveIntensity:.8})};
  const cube=new T.BoxGeometry(1,1,1), sphere=new T.SphereGeometry(1,12,8), cyl=new T.CylinderGeometry(1,1,1,12), matrix=new T.Matrix4(),p=new T.Vector3(),q=new T.Quaternion(),sc=new T.Vector3();
- const groups=[],hotspots=[],actors=[],outside=[];let prompt=null,current=null,lastScan=0;
+ const groups=[],hotspots=[],actors=[],outside=[];let prompt=null,current=null,lastScan=0,visibilityScan=0;
  const distance=(x,z)=>Math.hypot(g.x-x,g.z-z);
  const venueInside=(x,z,v)=>Math.abs(x-v.x)<v.w/2&&Math.abs(z-v.z)<v.d/2;
  function solid(v,x,z,w,d,h=3){solids.push({x:v.x+x,z:v.z+z,a:w/2,b:d/2,h,venue60:v.id})}
@@ -122,8 +122,9 @@ function create(T,scene,tex,solids,g,opt,makeActor,toast,save){
  if(pairNear&&pairEvent&&distance(pairGroup.position.x,pairGroup.position.z)<2.7){__aysuLife50.conflict();return true}return false}
  function update(dt,t){
   billiards(dt);
-  for(const v of groups){const near=distance(v.x,v.z)<145;v.group.visible=near;if(v.roof)v.roof.visible=!venueInside(g.x,g.z,v);}
-  for(const a of actors){const near=a.v.group.visible&&distance(a.v.x,a.v.z)<32;a.a.root.visible=near;if(near){a.clock+=dt;if(a.clock>=.1){a.a.animate(a.clock,t,0,false,a.role);a.clock=0}}}
+  visibilityScan+=dt;
+  if(visibilityScan>=.15||t===0){visibilityScan=0;for(const v of groups){const near=distance(v.x,v.z)<145;v.group.visible=near;if(v.roof)v.roof.visible=!venueInside(g.x,g.z,v);}for(const a of actors)a.a.root.visible=a.v.group.visible&&distance(a.v.x,a.v.z)<32;}
+  for(const a of actors)if(a.a.root.visible){a.clock+=dt;if(a.clock>=.1){a.a.animate(a.clock,t,0,false,a.role);a.clock=0}}
   pairClock+=dt;
   if(pairClock>=.15){const near=hubs.findIndex(([x,z])=>distance(x,z)<36);
    const d=__aysuLife50.data();const e=near<0?null:__aysuLife50.events.find((e,i)=>i%hubs.length===near&&!d.completed[e[0]]);
@@ -139,8 +140,9 @@ function create(T,scene,tex,solids,g,opt,makeActor,toast,save){
  }
  function roomAt(x,z){return groups.find(v=>v.id!=='home60'&&venueInside(x,z,v))?.id||''}
  function canTalkEvent(){return !g.drive&&!g.cruise&&pairNear&&!!pairEvent&&distance(pairGroup.position.x,pairGroup.position.z)<2.7}
+ function warmTargets(){return [...groups.map(v=>({root:v.group,x:v.x,z:v.z})),...billboards.map(b=>({root:b,x:b.position.x,z:b.position.z})),{root:pairGroup,x:pairGroup.position.x,z:pairGroup.position.z}];}
  function reset(){if(prompt){prompt.remove();prompt=null;current=null}pairGroup.visible=false;pairNear=false;pairEvent=null;}
- return {groups,hotspots,actors,canUse,roomAt,canTalkEvent,interact,update,reset,driveBlocked:(x,z)=>groups.some(v=>v.id!=='home60'&&venueInside(x,z,v)),status:()=>({venueCount:groups.length,actorCount:actors.length,billiardMoving,billiardScore,hotspots:hotspots.length,pair:pairEvent?.[0]||null,wanted,boardCount:billboards.length})};
+ return {groups,hotspots,actors,warmTargets,canUse,roomAt,canTalkEvent,interact,update,reset,driveBlocked:(x,z)=>groups.some(v=>v.id!=='home60'&&venueInside(x,z,v)),status:()=>({venueCount:groups.length,actorCount:actors.length,billiardMoving,billiardScore,hotspots:hotspots.length,pair:pairEvent?.[0]||null,wanted,boardCount:billboards.length})};
 }
 globalThis.__aysuPlaces60={markers,create};
 })();
