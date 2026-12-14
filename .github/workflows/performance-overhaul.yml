@@ -1,4 +1,4 @@
-name: Performance overhaul — isolated profiling
+name: Performance overhaul — RAF and startup profiling
 on:
   push:
     branches: [performance-overhaul]
