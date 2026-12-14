@@ -1,0 +1,147 @@
+name: Aysu 4.9.2 combined region and vehicle fix
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/aysu-release492.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aysu-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply regional expansion to latest archived game
+        run: |
+          python -m pip install Pillow
+          python3 release492/patch.py
+          npm install --no-save --package-lock=false three@0.180.0 esbuild@0.25.12
+          npx --no-install esbuild release492/vehicle.js --bundle --format=iife --minify --outfile=release/assets/models/vehicle48.js
+          node --check release/game.js
+          node --check release/assets/region49.js
+          node - <<'JS'
+          require('./release/assets/region49.js')
+          const r=globalThis.__aysuRegion, assert=require('node:assert/strict')
+          assert.equal(r.points.length,6)
+          assert.equal(r.END,1110)
+          assert(r.inside(0,247)&&r.inside(230,1108)&&!r.inside(0,1111))
+          for (const seg of r.layouts) {
+            for (const b of seg.buildings) {
+              assert([-120,0,120].every(x=>Math.abs(x-b.x)>b.w/2+8))
+              assert(b.z-b.d/2>seg.z+9 && b.z+b.d/2<seg.z+r.STEP)
+            }
+          }
+          console.log('Shared layout: 6 sectors; '+r.layouts.reduce((n,s)=>n+s.buildings.length,0)+' buildings; road clearance passed')
+          JS
+      - name: Browser WebGL test, highway crossing, segment unloading and map
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python3 - <<'PY'
+          import functools,http.server,threading,json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          root=Path('release').resolve();out=Path('qa-results');out.mkdir()
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          bundle=(root/'game.js').read_text()
+          marker='brand();\nmenu();\nrequestAnimationFrame(frame);'
+          assert bundle.count(marker)==1
+          bundle=bundle.replace(marker,'window.__qa={g:base_1.g,state:base_1.state,opt:base_1.opt,presets:base_1.presets,keys:base_1.keys};\n'+marker)
+          with sync_playwright() as pw:
+            browser=pw.chromium.launch(headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
+            p=browser.new_page(viewport={'width':800,'height':450},device_scale_factor=1)
+            errors=[];shaders=[]
+            p.on('pageerror',lambda e:errors.append(str(e)))
+            p.on('console',lambda m:shaders.append(m.text) if 'shader error' in m.text.lower() or 'validate_status' in m.text.lower() else None)
+            p.route('**/game.js*',lambda r:r.fulfill(body=bundle,content_type='application/javascript'))
+            p.goto('http://127.0.0.1:'+str(server.server_port)+'/',timeout=60000)
+            p.evaluate('()=>Object.assign(__qa.opt,__qa.presets[0],{muted:true,trees:1,res:60,shadows:0,water:0,effects:0})')
+            p.locator('[data-do=new]').click(timeout=15000)
+            p.wait_for_selector('#hud',state='visible',timeout=180000)
+            result=p.evaluate("""()=>{
+              const {g,state,keys}=__qa,region=__aysuRegionActive;
+              const car=state.world.cars.draw(0,0);
+              const wheels=car.children.filter(o=>o.name==='wheel');
+              const wheelChecks=wheels.map(w=>{
+                const axle=w.children[0],p=w.position.clone();
+                let drift=0;
+                for(let i=0;i<360;i++){axle.rotation.x=i*Math.PI/180;drift=Math.max(drift,w.position.distanceTo(p));}
+                axle.rotation.x=0;
+                return {drift,front:w.userData.front,independent:axle!==w&&w.userData.importedWheel===true};
+              });
+              const wheelOK=wheelChecks.length===4&&wheelChecks.filter(x=>x.front).length===2&&wheelChecks.every(x=>x.drift<1e-8&&x.independent);
+              const panels=car.children.filter(o=>o.isMesh&&o.userData.damageable);
+              const protectedMeshes=car.children.filter(o=>o.isMesh&&!o.userData.damageable);
+              const pos=m=>Float32Array.from(m.geometry.attributes.position.array);
+              const before=panels.map(pos),safe=protectedMeshes.map(pos);
+              const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+              state.world.crashPhysics.dent(car,{damage:100,zones:{front:{x:0,z:2.15,power:1}}});
+              let maxDent=0;panels.forEach((m,j)=>pos(m).forEach((v,i)=>{maxDent=Math.max(maxDent,Math.abs(v-before[j][i]));}));
+              const protectedOK=protectedMeshes.every((m,i)=>same(pos(m),safe[i]));
+              state.world.crashPhysics.dent(car,{damage:0});
+              const repaired=panels.every((m,i)=>same(pos(m),before[i]));
+              const curb=state.world.solids.find(o=>o.step&&o.h<=.22&&Math.abs(o.x-5.6)<.1);
+              const curbPass=!!curb&&!state.world.collisionTest(curb.x,curb.z,.2,true);
+              g.x=g.car.x=0;g.z=g.car.z=242;g.car.yaw=Math.PI;g.yaw=Math.PI;g.drive=true;
+              region.update(g.x,g.z,1);keys.KeyW=true;
+              for(let i=0;i<1200;i++){state.world.walkTest(1/60);if(i%30===0)region.update(g.x,g.z,1);}
+              keys.KeyW=false;
+              const crossed=g.z;g.drive=false;g.x=28;g.z=268;
+              region.update(g.x,g.z,1);const discovered=!!g.regionSeen?.['region-river'];
+              const first=[...region.active.keys()];
+              g.x=28;g.z=988;region.update(g.x,g.z,1);
+              const last=[...region.active.keys()];
+              const col=state.world.solids.filter(o=>Number.isInteger(o.region));
+              return {wheelOK,wheelChecks,maxDent,protectedOK,repaired,curbPass,crossed,discovered,first,last,colliders:col.length,peak:region.stats.peak,car:__aysuCar48.status.ready,webgl:!!document.querySelector('#view canvas').getContext('webgl2')};
+            }""")
+            print('Region browser report:',json.dumps(result),flush=True)
+            result['errors']=errors;result['shader_errors']=shaders
+            (out/'report.json').write_text(json.dumps(result))
+            assert result['wheelOK'] and 0<result['maxDent']<.141 and result['protectedOK'] and result['repaired'] and result['curbPass'] and result['crossed']>300 and result['discovered'] and 0 in result['first'] and 0 not in result['last'] and 5 in result['last'] and result['peak']<=4 and result['car'] and result['webgl'] and not errors and not shaders,result
+            p.evaluate('()=>{__qa.g.x=28;__qa.g.z=412;__qa.g.yaw=0;__aysuRegionActive.update(28,412,1)}')
+            p.wait_for_timeout(1200)
+            try:p.screenshot(path=str(out/'business-district.png'),timeout=45000)
+            except Exception as e:print('Screenshot:',str(e))
+            face=p.evaluate("""async()=>{const img=new Image();img.src='assets/face.webp';await img.decode();return [img.naturalWidth,img.naturalHeight]}""")
+            assert face==[1254,1254],face
+            print('Face texture loaded:',face,flush=True)
+            p.keyboard.press('KeyM')
+            p.wait_for_selector('#map',timeout=15000)
+            assert p.evaluate('document.querySelector("#map").regionOverview===true')
+            try:p.screenshot(path=str(out/'regional-map.png'),timeout=45000)
+            except Exception as e:print('Map screenshot:',str(e))
+            assert not errors and not shaders,(errors,shaders)
+            browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aysu-492-browser
+          path: qa-results/
+          if-no-files-found: ignore
+      - name: Package and publish verified region
+        run: |
+          python3 - <<'PY'
+          import zipfile,io
+          from pathlib import Path
+          root=Path('release');out=io.BytesIO()
+          with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+            for p in sorted(root.rglob('*')):
+              if p.is_file():z.write(p,p.relative_to(root).as_posix())
+          raw=out.getvalue()
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:assert z.testzip() is None
+          split=len(raw)//2
+          assert max(split,len(raw)-split)<95*1024*1024
+          Path('aysu-452-web-part01.bin').write_bytes(raw[:split])
+          Path('aysu-452-web-part02.bin').write_bytes(raw[split:])
+          PY
+          git config user.name "aysu-release"
+          git config user.email "aysu-release@users.noreply.github.com"
+          git add aysu-452-web-part01.bin aysu-452-web-part02.bin
+          git commit -m "Publish Aysu 4.9.2 northern regional expansion"
+          git push origin HEAD:main
