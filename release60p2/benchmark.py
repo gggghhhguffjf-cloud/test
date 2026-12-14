@@ -27,8 +27,8 @@ def run(pw,path,label):
     w.resetFleet();
     const ms=[],tri=[],draw=[],geo=[],textures=[];
     // Same deterministic route through the northern sectors, same scene settings.
-    for(let i=-8;i<80;i++){
-      g.x=g.car.x=0;g.z=g.car.z=380+Math.max(0,i)*6;
+    for(let i=-12;i<240;i++){
+      g.x=g.car.x=0;g.z=g.car.z=380+Math.max(0,i)*2;
       r.update(g.x,g.z,1);
       await new Promise(resolve=>requestAnimationFrame(resolve));
       const t=performance.now();w.tick(1/60);gl.finish();const elapsed=performance.now()-t;
@@ -41,6 +41,7 @@ def run(pw,path,label):
   report={'version':label,'sampleCount':n,'meanFPS':1000/statistics.mean(m),'onePercentLowFPS':1000/statistics.mean(worst),'p95ms':m[math.ceil(n*.95)-1],'maxms':m[-1],'over50ms':sum(x>50 for x in m),'meanTriangles':statistics.mean(result['tri']),'meanDrawCalls':statistics.mean(result['draw']),'maxGeometries':max(result['geo']),'maxTextures':max(result['textures']),'quality':result['quality'],'peakSectors':result['peak'],'mode':'SwiftShader; fixed route; GPU completion synchronized; not a physical RTX benchmark'}
   (out/(label+'.json')).write_text(json.dumps({'summary':report,'raw':result},ensure_ascii=False,indent=2))
   print('Controlled benchmark:',json.dumps(report),flush=True)
+  print('Slowest frame positions:',json.dumps([{'index':i,'z':380+i*2,'ms':v} for i,v in sorted(enumerate(result['ms']),key=lambda q:q[1],reverse=True)[:8]]),flush=True)
   return report
  finally:
   browser.close();server.shutdown()
