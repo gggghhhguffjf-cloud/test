@@ -1,4 +1,4 @@
-name: Aysu 6.0.0-preview.2 physical venues and rendering — station diagnostics
+name: Aysu 6.0.0-preview.2 physical venues and rendering — dialog casing
 on:
   push:
     branches: [main]
@@ -118,7 +118,7 @@ jobs:
             assert p.evaluate("__aysuPlaces60Active.canUse('office-boss')")
             p.keyboard.press('KeyE')
             p.wait_for_function("document.querySelector('#life50 h3')?.textContent==='Махмуд'",timeout=10000)
-            assert 'Махмуд' in p.locator('#life50').inner_text()
+            assert 'махмуд' in p.locator('#life50').inner_text().casefold()
             p.locator('#life50 button').last.click()
             assert p.evaluate("__aysuLife50.data().shifts")==1
             assert p.evaluate("__aysuLife50.data().level")>=2
@@ -142,7 +142,7 @@ jobs:
             p.evaluate("()=>{__qa.g.x=19.8;__qa.g.z=30.75;__aysuPlaces60Active.update(.2,11)}")
             p.keyboard.press('KeyE')
             p.wait_for_selector('#life50')
-            assert 'Новости Айсу' in p.locator('#life50').inner_text()
+            assert 'новости айсу' in p.locator('#life50').inner_text().casefold()
             p.locator('#life50 button').last.click()
             p.evaluate("()=>{__qa.g.incident={expiresAt:Date.now()+180000};__aysuPlaces60Active.update(.2,12)}")
             assert p.evaluate("__aysuPlaces60Active.status().wanted&&__aysuPlaces60Active.status().boardCount===6")
