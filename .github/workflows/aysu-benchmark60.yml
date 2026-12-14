@@ -1,0 +1,37 @@
+name: Aysu 6.0 controlled before-after benchmark
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/aysu-benchmark60.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Prepare exact baseline 5.1.1 and candidate
+        run: |
+          git show c8890ed77cda1ae8ae63ca536fd4a42c94c2fac6:aysu-452-web-part01.bin > aysu-452-web-part01.bin
+          git show c8890ed77cda1ae8ae63ca536fd4a42c94c2fac6:aysu-452-web-part02.bin > aysu-452-web-part02.bin
+          cat aysu-452-web-part01.bin aysu-452-web-part02.bin > /tmp/aysu-baseline.zip
+          mkdir -p baseline
+          unzip -oq /tmp/aysu-baseline.zip -d baseline
+          python3 release60/patch.py
+          node --check release/game.js
+          node --check release/assets/life50.js
+      - name: Run identical software WebGL route
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python3 release60/benchmark.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aysu-60-baseline-comparison
+          path: benchmark-results/
+          if-no-files-found: ignore
