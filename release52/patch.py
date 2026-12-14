@@ -27,6 +27,7 @@ sub('renderer.shadowMap.enabled = sun.castShadow = base_2.opt.shadows > 0;','ren
 sub('        renderer.render(scene, cam);','        if(renderer.shadowMap.enabled && (!globalThis.__aysuShadowFrame52 || ++globalThis.__aysuShadowFrame52%4===0)) {renderer.shadowMap.needsUpdate=true;globalThis.__aysuShadowFrame52||=1;}\n        renderer.render(scene, cam);')
 # Avoid per-frame planar render, retain weather and static reflections.
 sub('        if (reflect.wet.value <= .03 && !reflect.lake.value)','        if (base_1.g.drive) {reflect.wet.value=0;reflect.lake.value=0;return;}\n        if (reflect.wet.value <= .03 && !reflect.lake.value)')
+sub('        walkTest: move,','        walkTest: move,\n        renderStats:()=>({triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,scale:renderScale}),\n        steeringTest:()=>({steer:dynamics.steer,yaw:base_2.g.car.yaw}),')
 # Prevent adaptive resolution from repeatedly reallocating multisampled render targets.
 sub('Math.max(.6, Math.min(1, renderScale + (slowFrames / measuredFrames > .35 ? -.1 : measuredFrames / scaleClock > 57 ? .05 : 0)))','Math.max(.5, Math.min(1, renderScale + (slowFrames / measuredFrames > .35 ? -.15 : 0)))')
 # Warmup has already generated the six region groups. Keep their immutable mesh resources cached.
