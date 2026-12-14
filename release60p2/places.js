@@ -2,7 +2,7 @@
    No teleporting, remote interactions, new save key or changes to existing businesses. */
 (()=>{
 const markers=[
- {id:'region-office60',name:'Мой Склад — офис',sym:'Briefcase',x:-28,z:700,description:'Вход с южной стороны; рабочие места и Махмуд.'},
+ {id:'region-office60',name:'Мой Склад — офис',sym:'BriefcaseBusiness',x:-28,z:700,description:'Вход с южной стороны; рабочие места и Махмуд.'},
  {id:'region-pub60',name:'Паб «Север»',sym:'Coffee',x:-28,z:556,description:'Вход с южной стороны; бар, столики и бильярд.'}
 ];
 function create(T,scene,tex,solids,g,opt,makeActor,toast,save){
