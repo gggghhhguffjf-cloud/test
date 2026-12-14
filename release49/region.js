@@ -151,7 +151,7 @@ function create(T,scene,tex,solids,g,opt,toast,save){
   const cur=Math.floor((z-START)/STEP);
   const wanted=new Set();
   if(z>START-STEP*1.5){for(let i=Math.max(0,cur-1);i<=Math.min(COUNT-1,cur+2);i++)wanted.add(i);}
-  if(cur!==last){for(const i of wanted)load(i);for(const [i,a] of active)if(!wanted.has(i))unload(i,a);last=cur;}
+  if(cur!==last){for(const [i,a] of active)if(!wanted.has(i))unload(i,a);for(const i of wanted)load(i);last=cur;}
   stats.loaded=active.size;stats.buildings=[...active.values()].reduce((n,a)=>n+a.s.buildings.length,0);
   for(const a of active.values())a.glow.emissiveIntensity=.12+(1-day)*1.6;
   if(!g.drive&&!g.cruise&&!g.regionSeen)g.regionSeen={};
