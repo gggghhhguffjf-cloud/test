@@ -56,9 +56,10 @@ sub('    c.lastOffense = c.elapsed;','    c.lastOffense = c.elapsed;\n    c.expi
 sub('    function update(dt, speed) {\n        const c = base_1.g.incident;','    function update(dt, speed) {\n        const c = base_1.g.incident;\n        if(c){c.expiresAt??=Date.now()+180000;if(Date.now()>=c.expiresAt){escape(c);return;}}')
 sub('                if (c.remaining <= 0)\n                    escape(c);','                c.remaining=Math.max(0,(c.expiresAt-Date.now())/1000);')
 # Existing mission XP and new storyline XP both count toward the profile.
-sub('function xp(amount) {\n    base_2.g.xp += amount;','function xp(amount) {\n    globalThis.__aysuLife50?.xp(amount,"cunning");\n    base_2.g.xp += amount;')
+sub('function xp(amount) {\n    base_2.g.xp += amount;','function xp(amount) {\n    if(globalThis.__aysuLife50)return globalThis.__aysuLife50.xp(amount,"cunning");\n    base_2.g.xp += amount;')
 # Expose existing police report for regression tests via the public police API only.
 # API already exposes road/update/offense; report may be called by collision rescue.
+sub('attach({g:()=>base_1.g,state:base_1.state,opt:base_1.opt});','attach({g:()=>base_1.g,state:base_1.state,opt:base_1.opt,save:base_1.save});')
 p.write_text(s.replace('5.0.0','5.1.0'))
 p=root/'index.html';s=p.read_text();assert '5.0.0' in s;p.write_text(s.replace('5.0.0','5.1.0'))
 (root/'assets/life50.js').write_bytes(Path('release51/life.js').read_bytes())
