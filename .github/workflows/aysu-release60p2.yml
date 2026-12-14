@@ -1,4 +1,4 @@
-name: Aysu 6.0.0-preview.2 physical venues and rendering
+name: Aysu 6.0.0-preview.2 physical venues and rendering — registered markers
 on:
   push:
     branches: [main]
