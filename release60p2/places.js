@@ -72,14 +72,36 @@ function create(T,scene,tex,solids,g,opt,makeActor,toast,save){
  for(const xx of [-4,-2,0,2,4]){add('steel',xx,.35,2.25,.09,.7,.09,cyl);add('red',xx,.73,2.25,.29,.1,.29,cyl);}
  for(const xx of [-5,5]){for(const zz of [-2.9,.0]){add('wood',xx,.76,zz,1.45,.12,.95);add('steel',xx,.35,zz,.17,.7,.17,cyl);solid(pub,xx,zz,1.45,.95,.84);chair(pub,xx,zz+1);chair(pub,xx,zz-1);}}
  add('wood',0,.75,-2.35,2.55,.28,1.45);add('cloth',0,.9,-2.35,2.35,.035,1.25);solid(pub,0,-2.35,2.55,1.45,.95);
- for(const [xx,zz] of [[-.5,-2.5],[.35,-2.4],[.12,-2.1]])add('white',xx,.95,zz,.045,.045,.045,sphere);
+ const balls=[[-.66,-2.35,0xffffff],[.4,-2.35,0x8d2e35],[.48,-2.48,0xf0b94a],[.48,-2.22,0x3a578e]].map(([x,z,color])=>({x,z,vx:0,vz:0,alive:true,o:mesh(pub.group,mat(color),x,.947,z,.047,.047,.047,sphere)}));
+ let billiardMoving=false,billiardScore=0;
+ function shoot(){if(billiardMoving)return;if(!balls[0].alive||balls.slice(1).every(b=>!b.alive)){for(let i=0;i<balls.length;i++){const b=balls[i];b.x=i===0?-.66:.4+(i-1)*.06;b.z=-2.35+(i-1)*.12;b.alive=true;b.o.visible=true;b.vx=b.vz=0;b.o.position.set(b.x,.947,b.z);}billiardScore=0;}
+   const b=balls[0],angle=Math.atan2(Math.sin(g.yaw),-Math.cos(g.yaw));b.vx=Math.sin(angle)*1.8;b.vz=Math.cos(angle)*1.8;billiardMoving=true;
+ }
+ function billiards(dt){if(!billiardMoving)return;const count=Math.min(5,Math.max(1,Math.ceil(dt/.012))),step=dt/count;
+   for(let n=0;n<count;n++){for(const b of balls){if(!b.alive)continue;b.x+=b.vx*step;b.z+=b.vz*step;const f=Math.exp(-step*1.65);b.vx*=f;b.vz*=f;
+     if(Math.abs(b.x)>1.12){b.x=Math.sign(b.x)*1.12;b.vx*=-.8}if(Math.abs(b.z+2.35)>.59){b.z=-2.35+Math.sign(b.z+2.35)*.59;b.vz*=-.8}
+     if((Math.abs(b.x)>1.02||Math.abs(b.x)<.09)&&Math.abs(b.z+2.35)>.5){b.alive=false;b.o.visible=false;b.vx=b.vz=0;if(b!==balls[0]){billiardScore++;__aysuLife50.xp(4);toast('Шар в лузе · '+billiardScore)}}
+   }for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){const a=balls[i],b=balls[j];if(!a.alive||!b.alive)continue;const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len>.0001&&len<.094){const nx=dx/len,nz=dz/len,over=(.094-len)/2;a.x-=nx*over;a.z-=nz*over;b.x+=nx*over;b.z+=nz*over;const v=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;if(v>0){a.vx-=v*nx;a.vz-=v*nz;b.vx+=v*nx;b.vz+=v*nz;}}}}
+   for(const b of balls)b.o.position.set(b.x,.947,b.z);
+   billiardMoving=balls.some(b=>b.alive&&Math.hypot(b.vx,b.vz)>.018);
+ }
  add('dark',-5.5,2.3,5.82,2.2,1.2,.08);add('screen',-5.5,2.3,5.76,2.05,1.05,.015);
  character(pub,'Бармен',0,4.6,3,2,Math.PI,'work');
  character(pub,'Посетитель',-5,-1.9,2,4,0,'sit');
  character(pub,'Посетительница',5,-1.9,1,7,Math.PI,'sit');
  prop(pub,'pub-bar','Заказать напиток',0,2.1,()=>__aysuLife50.bar(),1.9);
- prop(pub,'pub-billiard','Сыграть в бильярд',1.75,-2.35,()=>{g.energy=Math.max(0,g.energy-3);g.mood=Math.min(100,g.mood+6);__aysuLife50.xp(4);toast('Партия в бильярд завершена.');save()},1.6);
+ prop(pub,'pub-billiard','Сыграть в бильярд',1.75,-2.35,shoot,1.6);
  pub.flush();
+ // Upgrade the existing, walk-in home rather than moving or replacing it.
+ const home={id:'home60',name:'Дом Отабека',x:16,z:34,w:14,d:12,group:new T.Group()};home.group.position.set(16,0,34);scene.add(home.group);groups.push(home);
+ mesh(home.group,'dark',3.1,1.55,-5.72,2.2,1.23,.1);
+ const tv=mesh(home.group,'screen',3.1,1.55,-5.64,2.05,1.08,.04);tv.visible=false;
+ mesh(home.group,'wood',3.8,.75,-4.15,1.55,.12,.7);mesh(home.group,'steel',3.17,.36,-4.15,.09,.72,.65);mesh(home.group,'steel',4.43,.36,-4.15,.09,.72,.65);solid(home,3.8,-4.15,1.55,.7,.8);
+ mesh(home.group,'dark',3.8,1.06,-4.32,.54,.34,.06);mesh(home.group,'screen',3.8,1.06,-4.28,.48,.28,.02);mesh(home.group,'dark',3.8,.835,-3.96,.47,.025,.17);
+ mesh(home.group,'white',-.65,1.05,5.13,.87,2.1,.76);mesh(home.group,'steel',-.32,1.34,4.72,.055,.3,.07);solid(home,-.65,5.13,.87,.76,2.1);
+ prop(home,'home-pc','Компьютер · проверить сообщения',3.8,-3.25,()=>{__aysuLife50.homeNews()},1.45);
+ prop(home,'home-tv','Включить / выключить телевизор',3.1,-4.9,()=>{tv.visible=!tv.visible;toast(tv.visible?'Телевизор включён':'Телевизор выключен');if(tv.visible)__aysuLife50.homeNews()},1.65);
+ prop(home,'home-fridge','Холодильник',-.65,4.15,()=>__aysuLife50.fridge(),1.45);
  // Autonomous scene at each regional plaza. Reuse two actor rigs and update at 10 Hz only nearby.
  const pairGroup=new T.Group();pairGroup.name='social60';scene.add(pairGroup);
  const pair=[makeActor(2,4),makeActor(1,6)];for(const a of pair)pairGroup.add(a.root);
@@ -98,7 +120,8 @@ function create(T,scene,tex,solids,g,opt,makeActor,toast,save){
  function interact(){if(g.drive||g.cruise)return false;const h=hotspots.filter(h=>canUse(h.key)).sort((a,b)=>distance(a.x,a.z)-distance(b.x,b.z))[0];if(h){h.fn();return true}
  if(pairNear&&pairEvent&&distance(pairGroup.position.x,pairGroup.position.z)<2.7){__aysuLife50.conflict();return true}return false}
  function update(dt,t){
-  for(const v of groups){const near=distance(v.x,v.z)<145;v.group.visible=near;v.roof.visible=!venueInside(g.x,g.z,v);}
+  billiards(dt);
+  for(const v of groups){const near=distance(v.x,v.z)<145;v.group.visible=near;if(v.roof)v.roof.visible=!venueInside(g.x,g.z,v);}
   for(const a of actors){const near=a.v.group.visible&&distance(a.v.x,a.v.z)<32;a.a.root.visible=near;if(near){a.clock+=dt;if(a.clock>=.1){a.a.animate(a.clock,t,0,false,a.role);a.clock=0}}}
   pairClock+=dt;
   if(pairClock>=.15){const near=hubs.findIndex(([x,z])=>distance(x,z)<36);
@@ -113,8 +136,9 @@ function create(T,scene,tex,solids,g,opt,makeActor,toast,save){
    if(line!==current){current=line;if(!prompt){prompt=document.createElement('div');prompt.style.cssText='position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:8500;color:white;background:#14232ad9;border:1px solid #748991;padding:9px 15px;border-radius:5px;pointer-events:none';document.body.append(prompt)}prompt.textContent=line;prompt.hidden=!line}
   }
  }
+ function canTalkEvent(){return !g.drive&&!g.cruise&&pairNear&&!!pairEvent&&distance(pairGroup.position.x,pairGroup.position.z)<2.7}
  function reset(){if(prompt){prompt.remove();prompt=null;current=null}pairGroup.visible=false;pairNear=false;pairEvent=null;}
- return {groups,hotspots,actors,canUse,interact,update,reset,driveBlocked:(x,z)=>groups.some(v=>venueInside(x,z,v)),status:()=>({venueCount:groups.length,actorCount:actors.length,hotspots:hotspots.length,pair:pairEvent?.[0]||null,wanted,boardCount:billboards.length})};
+ return {groups,hotspots,actors,canUse,canTalkEvent,interact,update,reset,driveBlocked:(x,z)=>groups.some(v=>v.id!=='home60'&&venueInside(x,z,v)),status:()=>({venueCount:groups.length,actorCount:actors.length,billiardMoving,billiardScore,hotspots:hotspots.length,pair:pairEvent?.[0]||null,wanted,boardCount:billboards.length})};
 }
 globalThis.__aysuPlaces60={markers,create};
 })();
