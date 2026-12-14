@@ -20,7 +20,8 @@ for family,names in families.items():
  for name in names:
   found=name in s or name in life
   rows.append({'family':family,'name':name,'declarationFound':found,'fullPlaythrough':'NOT_RUN','branches':'NOT_RUN','recovery':'NOT_RUN'})
-for m in re.finditer(r"\['([a-z]+)','([^']+)','([^']+)','([^']+)'",life):
+event_source=life.split('const events=[',1)[1].split('const hubs=',1)[0]
+for m in re.finditer(r"\['([a-z]+)','([^']+)','([^']+)','([^']+)'",event_source):
  code,a,b,description=m.groups()
  if code in ('cunning','strength','charm','intelligence','endurance','agility','driving','luck','eloquence','composure','resilience','enterprise'):continue
  rows.append({'family':'social','id':code,'name':a+' / '+b,'description':description,'declarationFound':True,'fullPlaythrough':'NOT_RUN','branches':'NOT_RUN','recovery':'NOT_RUN'})
