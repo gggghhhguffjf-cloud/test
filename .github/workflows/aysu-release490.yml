@@ -1,4 +1,4 @@
-name: Aysu 4.9 northern region
+name: Aysu 4.9.1 combined region and vehicle fix
 on:
   push:
     branches: [main]
@@ -62,6 +62,19 @@ jobs:
             p.wait_for_selector('#hud',state='visible',timeout=180000)
             result=p.evaluate("""()=>{
               const {g,state,keys}=__qa,region=__aysuRegionActive;
+              const car=state.world.cars.draw(0,0);
+              const panels=car.children.filter(o=>o.isMesh&&o.userData.damageable);
+              const protectedMeshes=car.children.filter(o=>o.isMesh&&!o.userData.damageable);
+              const pos=m=>Float32Array.from(m.geometry.attributes.position.array);
+              const before=panels.map(pos),safe=protectedMeshes.map(pos);
+              const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+              state.world.crashPhysics.dent(car,{damage:100,zones:{front:{x:0,z:2.15,power:1}}});
+              let maxDent=0;panels.forEach((m,j)=>pos(m).forEach((v,i)=>{maxDent=Math.max(maxDent,Math.abs(v-before[j][i]));}));
+              const protectedOK=protectedMeshes.every((m,i)=>same(pos(m),safe[i]));
+              state.world.crashPhysics.dent(car,{damage:0});
+              const repaired=panels.every((m,i)=>same(pos(m),before[i]));
+              const curb=state.world.solids.find(o=>o.step&&o.h<=.22&&Math.abs(o.x-5.6)<.1);
+              const curbPass=!!curb&&!state.world.collisionTest(curb.x,curb.z,.2,true);
               g.x=g.car.x=0;g.z=g.car.z=242;g.car.yaw=Math.PI;g.yaw=Math.PI;g.drive=true;
               region.update(g.x,g.z,1);keys.KeyW=true;
               for(let i=0;i<1200;i++){state.world.walkTest(1/60);if(i%30===0)region.update(g.x,g.z,1);}
@@ -72,12 +85,12 @@ jobs:
               g.x=28;g.z=988;region.update(g.x,g.z,1);
               const last=[...region.active.keys()];
               const col=state.world.solids.filter(o=>Number.isInteger(o.region));
-              return {crossed,discovered,first,last,colliders:col.length,peak:region.stats.peak,car:__aysuCar48.status.ready,webgl:!!document.querySelector('#view canvas').getContext('webgl2')};
+              return {maxDent,protectedOK,repaired,curbPass,crossed,discovered,first,last,colliders:col.length,peak:region.stats.peak,car:__aysuCar48.status.ready,webgl:!!document.querySelector('#view canvas').getContext('webgl2')};
             }""")
             print('Region browser report:',json.dumps(result),flush=True)
             result['errors']=errors;result['shader_errors']=shaders
             (out/'report.json').write_text(json.dumps(result))
-            assert result['crossed']>300 and result['discovered'] and 0 in result['first'] and 0 not in result['last'] and 5 in result['last'] and result['peak']<=4 and result['car'] and result['webgl'] and not errors and not shaders,result
+            assert 0<result['maxDent']<.141 and result['protectedOK'] and result['repaired'] and result['curbPass'] and result['crossed']>300 and result['discovered'] and 0 in result['first'] and 0 not in result['last'] and 5 in result['last'] and result['peak']<=4 and result['car'] and result['webgl'] and not errors and not shaders,result
             p.evaluate('()=>{__qa.g.x=28;__qa.g.z=412;__qa.g.yaw=0;__aysuRegionActive.update(28,412,1)}')
             p.wait_for_timeout(1200)
             try:p.screenshot(path=str(out/'business-district.png'),timeout=45000)
@@ -93,7 +106,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: aysu-490-browser
+          name: aysu-491-browser
           path: qa-results/
           if-no-files-found: ignore
       - name: Package and publish verified region
@@ -115,5 +128,5 @@ jobs:
           git config user.name "aysu-release"
           git config user.email "aysu-release@users.noreply.github.com"
           git add aysu-452-web-part01.bin aysu-452-web-part02.bin
-          git commit -m "Publish Aysu 4.9.0 northern regional expansion"
+          git commit -m "Publish Aysu 4.9.1 northern regional expansion"
           git push origin HEAD:main
