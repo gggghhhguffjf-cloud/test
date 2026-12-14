@@ -11,6 +11,7 @@ sub('globalThis.__aysuRegionActive=region;',
 """globalThis.__aysuRegionActive=region;
     const places60=globalThis.__aysuPlaces60.create(T,scene,tex,solids,base_2.g,base_2.opt,(id,variant)=>(0,actor_1.actor)(tex.neighbors,id,variant),base_2.toast,base_2.save);
     globalThis.__aysuPlaces60Active=places60;""")
+sub('        const inside = (0, district_1.room)();\n        const weather =','        const inside = (0, district_1.room)() || places60.roomAt(base_2.g.x,base_2.g.z);\n        const weather =')
 sub('        region.update(base_2.g.x,base_2.g.z,day);','        region.update(base_2.g.x,base_2.g.z,day);\n        places60.update(dt,t);')
 sub('if (drive && (0, district_1.room)({ x, z }))','if (drive && ((0, district_1.room)({ x, z }) || places60.driveBlocked(x,z)))')
 sub("    (0, base_2.point)('car');\n    let p = selected || (0, rp_1.nearest)();","    if(!selected && globalThis.__aysuPlaces60Active?.interact())return;\n    (0, base_2.point)('car');\n    let p = selected || (0, rp_1.nearest)();")
