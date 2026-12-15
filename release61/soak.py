@@ -26,7 +26,7 @@ with sync_playwright() as pw:
   assert not failure.count(),failure.inner_text() if failure.count() else ''
   assert p.locator('#hud').is_visible(),errors
   p.evaluate("""([axis,start,fixed])=>{const {g,state,opt}=__qa;opt.dynamicResolution=false;state.world.apply();g.drive=true;g.x=g.car.x=axis==='z'?fixed:start;g.z=g.car.z=axis==='z'?start:fixed;g.yaw=g.car.yaw=axis==='z'?Math.PI:Math.PI/2;__aysuRegionActive.update(g.x,g.z,1);state.world.resetFleet();window.__soak61={active:0,last:null,frames:0,long50:0,long100:0,max:0,lost:false};document.querySelector('#view canvas').addEventListener('webglcontextlost',()=>__soak61.lost=true);function frame(t){const s=__soak61,a=__qa.state.mode==='play'&&!__qa.state.panel&&!document.hidden;if(a&&s.last!==null){const d=t-s.last;s.active+=d;s.frames++;s.long50+=d>50;s.long100+=d>100;s.max=Math.max(d,s.max)}s.last=a?t:null;requestAnimationFrame(frame)}requestAnimationFrame(frame)}""",[axis,startcoord,fixed])
-  direction='KeyW';p.keyboard.down(direction);turns=0;start=time.monotonic();lastz=startcoord;lastprogress=start;nextlog=0;distance=0
+  direction='w';p.keyboard.down(direction);turns=0;start=time.monotonic();lastz=startcoord;lastprogress=start;nextlog=0;distance=0
   while True:
    p.wait_for_timeout(3000)
    m=p.evaluate("""()=>({x:__qa.g.x,z:__qa.g.z,drive:__qa.g.drive,mode:__qa.state.mode,panel:__qa.state.panel||null,stats:{...__aysuWorld61Active.stats},render:__qa.state.world.renderStats(),heap:performance.memory?.usedJSHeapSize??null,soak:{...__soak61}})""")
@@ -45,13 +45,13 @@ with sync_playwright() as pw:
    if now-start>4500:raise AssertionError('3600 active seconds not reached')
    if now-lastprogress>180:raise AssertionError('No vehicle progress in 180 s')
    if not m['drive'] or m['mode']!='play':raise AssertionError('Drive interrupted')
-   target='KeyS' if m[axis]>=targetcoord else 'KeyW' if m[axis]<=startcoord+2 else direction
+   target='s' if m[axis]>=targetcoord else 'w' if m[axis]<=startcoord+2 else direction
    if target!=direction:
     p.keyboard.up(direction);direction=target;p.keyboard.down(direction);turns+=1;lastprogress=now
     print('TURN61:',json.dumps({'axis':axis,'position':m[axis],'direction':direction,'turns':turns}),flush=True)
    reject=p.locator('#life50 button').filter(has_text='Сбросить / игнорировать')
    if reject.count():reject.first.click(timeout=15000)
-  p.keyboard.up(direction);report.update({'activeSeconds':m['soak']['active']/1000,'wallSeconds':now-start,'distance':distance,'frames':m['soak']['frames'],'meanFPS':m['soak']['frames']*1000/m['soak']['active'],'over50':m['soak']['long50'],'over100':m['soak']['long100'],'maxFrameMs':m['soak']['max'],'turns':turns,'passed':report['routeCompleted'] and (axis=='x' or turns>0)})
+  p.keyboard.up(direction);report.update({'activeSeconds':m['soak']['active']/1000,'wallSeconds':now-start,'distance':distance,'frames':m['soak']['frames'],'meanFPS':m['soak']['frames']*1000/m['soak']['active'],'over50':m['soak']['long50'],'over100':m['soak']['long100'],'maxFrameMs':m['soak']['max'],'turns':turns,'passed':report['routeCompleted'] and report['routeSeconds']<=300 and (axis=='x' or (turns>0 and m['soak']['active']>=3600000))})
   assert report['passed'],'Full route not completed'
  except Exception as e:report['failure']=str(e);raise
  finally:
