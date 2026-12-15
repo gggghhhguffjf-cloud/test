@@ -1,4 +1,4 @@
-name: Performance overhaul — runtime and F3 test
+name: Performance overhaul — runtime and F3 shadow scheduler test
 on:
   push:
     branches: [performance-overhaul]
