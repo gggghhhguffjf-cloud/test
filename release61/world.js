@@ -1,10 +1,10 @@
-/* 6.1 stage A: deterministic, streamed northern corridor; existing city remains intact.
+/* 6.1 stage B: deterministic, streamed 2D world; existing city remains intact.
    Metres, stable district identities, shared mesh/material resources. */
 (()=>{
 const grid=globalThis.__aysuGrid61;
 const {layouts,districts,inside,position,population,map,STEP,MINX,MAXX,MINZ,MAXZ}=grid;
 const START=MINZ,END=MAXZ,WIDTH=MAXX-MINX,COUNT=layouts.length;
-function create(T,scene,tex,solids,g,opt,makeActor){
+function create(T,scene,tex,solids,g,opt,makeActor,makeCar){
  const root=new T.Group();root.name='world61';scene.add(root);
  const box=new T.BoxGeometry(1,1,1),cyl=new T.CylinderGeometry(1,1,1,8),crown=new T.IcosahedronGeometry(1,1),roof=new T.CylinderGeometry(0,1,1,4);
  const neutral=new T.MeshStandardMaterial({color:0xffffff,roughness:.88}),glass=new T.MeshStandardMaterial({color:0x536d78,roughness:.3,metalness:.25}),glow=new T.MeshStandardMaterial({color:0xf0cc90,emissive:0xf0cc90,emissiveIntensity:.3});
@@ -52,6 +52,32 @@ function create(T,scene,tex,solids,g,opt,makeActor){
  function deactivate(i,a){a.group.visible=false;for(const o of a.colliders){const j=solids.indexOf(o);if(j>=0)solids.splice(j,1)}active.delete(i);stats.revision++}
  function evict(i,a){root.remove(a.group);for(const o of a.group.children)if(o.isInstancedMesh)o.dispose();for(const geo of a.owned)geo.dispose();if(cache.get(i)===a)cache.delete(i)}
  const pool=Array.from({length:24},(_,i)=>{const a=makeActor(i%4,(i*3)%8);a.root.visible=false;scene.add(a.root);return {a,id:null,clock:0}});
+ // Traffic uses the existing vehicle factory, with a bounded pool and deterministic lane circuits.
+ const traffic=Array.from({length:8},(_,i)=>{const a=makeCar([0x526978,0x977a63,0x52595d,0xbcbab0][i%4],['sedan','hatch','van','suv'][i%4]);scene.add(a);a.visible=false;return {a,id:null}});
+ function trafficPose(s,i,clock){
+  const lane=2.6,loX=s.x+lane,hiX=s.x+STEP-lane,loZ=s.z+lane,hiZ=s.z+STEP-lane,L=hiX-loX;
+  const k=((clock*(8+i%3*2)+(s.i*79+i*173))%(4*L)+4*L)%(4*L);
+  if(k<L)return {x:loX+k,z:loZ,yaw:Math.PI/2};
+  if(k<2*L)return {x:hiX,z:loZ+k-L,yaw:Math.PI};
+  if(k<3*L)return {x:hiX-(k-2*L),z:hiZ,yaw:-Math.PI/2};
+  return {x:loX,z:hiZ-(k-3*L),yaw:0};
+ }
+ function updateTraffic(dt){
+  const clock=(Math.max(0,g.day-1)*1440+g.time)/.68;
+  const candidates=[];
+  for(const a of active.values()){
+   const s=a.s,n=['business','retail','residential','leisure'].includes(s.theme[0])?3:1;
+   for(let i=0;i<n;i++){const pose=trafficPose(s,i,clock),dist=Math.hypot(pose.x-g.x,pose.z-g.z);if(dist<210)candidates.push({id:s.i+':'+i,pose,dist})}
+  }
+  candidates.sort((a,b)=>a.dist-b.dist);const max=opt.traffic===0?0:opt.traffic===1?4:8;
+  for(const slot of traffic){const c=candidates.find(x=>x.id===slot.id);if(!c||c.dist>210){slot.id=null;slot.a.visible=false}}
+  for(const c of candidates.slice(0,max)){
+   let slot=traffic.find(s=>s.id===c.id);if(!slot){if(c.dist<65)continue;slot=traffic.find(s=>!s.id);if(!slot)continue;slot.id=c.id;slot.a.position.set(c.pose.x,0,c.pose.z)}
+   slot.a.visible=true;slot.a.position.set(c.pose.x,0,c.pose.z);slot.a.rotation.y=c.pose.yaw;
+  }
+  stats.activeTraffic=traffic.filter(s=>s.id&&s.a.visible).length;
+ }
+ function trafficBlocked(x,z,r){return traffic.some(s=>s.id&&s.a.visible&&Math.abs(x-s.a.position.x)<r+1.4&&Math.abs(z-s.a.position.z)<r+2.4)}
  let last=-999,queue=[],scan=0;const desired=new Set();
  function update(dt,t){
   const current=grid.cell(g.x,g.z),cur=current?.i??-1;
@@ -69,9 +95,10 @@ function create(T,scene,tex,solids,g,opt,makeActor){
    for(const s of layouts){const n=population(s,g.time,opt.rain);stats.logicalNPCs+=n;if(!active.has(s.i))continue;for(let i=0;i<n;i++){const p=s.people[i],v=position(s,p,g.time,g.day),dist=Math.hypot(v.x-g.x,v.z-g.z);if(dist<150)candidates.push({p,v,dist})}}
    candidates.sort((a,b)=>a.dist-b.dist);const capacity=opt.crowd===0?6:opt.crowd===1?12:24;const selected=candidates.slice(0,capacity);
    for(const slot of pool){const match=selected.find(o=>o.p.id===slot.id);if(!match){slot.id=null;slot.a.root.visible=false}}
-   for(const item of selected){let slot=pool.find(p=>p.id===item.p.id);if(!slot){slot=pool.find(p=>!p.id);if(!slot)continue;slot.id=item.p.id;slot.a.root.position.set(item.v.x,0,item.v.z)}slot.target=item.v;slot.dist=item.dist;slot.a.root.visible=true;slot.a.root.rotation.y=item.v.yaw;slot.a.root.name=item.p.role}
-   stats.activeNPCs=selected.length;
+   for(const item of selected){let slot=pool.find(p=>p.id===item.p.id);if(!slot){if(item.dist<40)continue;slot=pool.find(p=>!p.id);if(!slot)continue;slot.id=item.p.id;slot.a.root.position.set(item.v.x,0,item.v.z)}slot.target=item.v;slot.dist=item.dist;slot.a.root.visible=true;slot.a.root.rotation.y=item.v.yaw;slot.a.root.name=item.p.role}
+   stats.activeNPCs=pool.filter(s=>s.id&&s.a.root.visible).length;
   }
+  updateTraffic(dt);
   for(const slot of pool)if(slot.id){const p=slot.a.root.position,v=slot.target,f=Math.min(1,dt*3);p.x+=(v.x-p.x)*f;p.z+=(v.z-p.z)*f;slot.clock+=dt;if(slot.clock>=(slot.dist<25?.05:.2)){slot.a.animate(slot.clock,t,1,false,'walk');slot.clock=0}}
  }
  async function warm(renderer,camera,progress){
@@ -92,7 +119,7 @@ function create(T,scene,tex,solids,g,opt,makeActor){
   }finally{for(const slot of changed)slot.a.root.visible=false;renderer.setRenderTarget(previous);}
   return passes;
  }
- return {update,stats,active,cache,pool,warm};
+ return {update,stats,active,cache,pool,traffic,warm,trafficBlocked};
 }
 const old=globalThis.__aysuRegion;
 if(old){const insideOld=old.inside,mapOld=old.map;old.inside=(x,z)=>insideOld(x,z)||inside(x,z);old.map=(...args)=>{mapOld(...args);map(...args)};for(const s of districts){old.points.push(s.point);old.publicRows.push([s.point.id,s.point.name,s.point.sym,s.point.x,s.point.z])}}
