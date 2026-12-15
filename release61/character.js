@@ -18,11 +18,11 @@ function inspect(bytes){
  return {data,triangles,names,missingOptional:optional.filter(n=>!names.includes(n))};
 }
 function create(T,player,g,state,toast,renderer,scene,cam){
- const oldChildren=player.root.children.slice(),originalAnimate=player.animate;
+ const oldChildren=player.root.children.slice(),originalVisible=oldChildren.map(o=>o.visible),originalAnimate=player.animate;
  let current=null,walk=0,air=false,loading=false;
  player.animate=function(dt,t,w,fish,action,walkState){walk=Number(w)||0;air=!!walkState&&walkState.height>.08;return originalAnimate.call(this,dt,t,w,fish,action,walkState)};
  function dispose(root){const seen=new Set();root.traverse(o=>{for(const m of [o.geometry,...(Array.isArray(o.material)?o.material:[o.material])])if(m&&!seen.has(m)){seen.add(m);if(m.isMaterial)for(const v of Object.values(m))if(v?.isTexture&&!seen.has(v)){seen.add(v);v.dispose()}m.dispose?.()}})}
- function restore(){if(current){current.mixer.stopAllAction();current.mixer.uncacheRoot(current.model);player.root.remove(current.model);dispose(current.model);current=null}for(const o of oldChildren)o.visible=true}
+ function restore(){if(current){current.mixer.stopAllAction();current.mixer.uncacheRoot(current.model);player.root.remove(current.model);dispose(current.model);current=null}oldChildren.forEach((o,i)=>o.visible=originalVisible[i])}
  async function load(bytes){
   if(loading)throw Error('Импорт уже выполняется');loading=true;let model=null;
   try{
@@ -44,7 +44,7 @@ function create(T,player,g,state,toast,renderer,scene,cam){
   }catch(e){if(model){player.root.remove(model);dispose(model)}throw e}finally{loading=false}
  }
  function tick(dt){if(!current)return;const {actions,mixer}=current;
-  const name=g.drive?'drive':air?'jump':Math.abs(walk)>.8?'run':Math.abs(walk)>.05?'walk':'idle';
+  const name=g.drive?'drive':air?'jump':Math.abs(walk)>2?'run':Math.abs(walk)>.05?'walk':'idle';
   const next=actions.get(name);if(next&&next!==current.action){next.reset().play();current.action.crossFadeTo(next,.18,true);current.action=next}
   mixer.update(Math.min(dt,.1));
  }
