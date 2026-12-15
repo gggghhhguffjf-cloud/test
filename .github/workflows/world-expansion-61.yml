@@ -1,4 +1,4 @@
-name: World expansion 6.1 — 2D startup fix, graph, shop and continuous drives
+name: World expansion 6.1 — 2D seam, wheel contact and continuous drives
 on:
   push:
     branches: [world-expansion-6.1]
@@ -15,7 +15,9 @@ jobs:
         with:
           fetch-depth: 0
       - name: Audit deterministic world layouts
-        run: node release61/layout.test.js
+        run: |
+          node release61/layout.test.js
+          node release61/character.test.js
       - name: Build from pinned P1 and inherited performance patches
         run: |
           git show 975e1a0e642032f6da79d6e662e05528d039594a:aysu-452-web-part01.bin > aysu-452-web-part01.bin
@@ -25,6 +27,8 @@ jobs:
           python3 performance/warmup.py
           python3 performance/runtime.py
           python3 release61/integrate.py
+          python3 release61/character-integrate.py
+          python3 release61/vendor_character.py
           python3 performance/instrument.py
           python3 -m py_compile release61/playtest.py release61/soak.py
           node --check release/game.js
