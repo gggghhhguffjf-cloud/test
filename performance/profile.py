@@ -50,7 +50,7 @@ with sync_playwright() as pw:
   t=performance.now();w.tick(1/60);f.stages.worldTick=performance.now()-t;
   if(q){gl.endQuery(ext.TIME_ELAPSED_EXT);trace.pending.push({q,i});}
   // No forced GPU synchronization in the sampled route. Optional timer results are asynchronous.
-  f.ms=performance.now()-f.start;f.render=w.renderStats();f.heap=performance.memory?.usedJSHeapSize??null;trace.frame=null;
+  f.ms=performance.now()-f.start;f.render=w.renderStats();f.heap=i%30===0?(performance.memory?.usedJSHeapSize??null):null;trace.frame=null;
   for(let j=trace.pending.length-1;j>=0;j--){const a=trace.pending[j];if(gl.getQueryParameter(a.q,gl.QUERY_RESULT_AVAILABLE)){if(!gl.getParameter(ext.GPU_DISJOINT_EXT))trace.gpu.push({i:a.i,ms:gl.getQueryParameter(a.q,gl.QUERY_RESULT)/1e6});gl.deleteQuery(a.q);trace.pending.splice(j,1)}}
   if(i>=0)trace.records.push(f);
  }
@@ -66,5 +66,16 @@ with sync_playwright() as pw:
  nodes={x['id']:x for x in profile['nodes']};counts={}
  for n in profile.get('samples',[]):counts[n]=counts.get(n,0)+1
  print('PROFILE CPU HOTSPOTS:',json.dumps([{'function':nodes[n]['callFrame']['functionName'],'url':nodes[n]['callFrame']['url'],'line':nodes[n]['callFrame']['lineNumber'],'samples':v} for n,v in sorted(counts.items(),key=lambda x:x[1],reverse=True)[:20]]),flush=True)
+ # Preserve sampled parent chains, excluding idle, to attribute geometry/driver costs.
+ parents={child:n['id'] for n in profile['nodes'] for child in n.get('children',[])}
+ def stack(n):
+  path=[]
+  while n in nodes and len(path)<30:
+   f=nodes[n]['callFrame'];path.append({'function':f['functionName'],'url':f['url'],'line':f['lineNumber']+1,'column':f['columnNumber']+1})
+   n=parents.get(n)
+  return path
+ stacks=[{'samples':v,'stack':stack(n)} for n,v in sorted(counts.items(),key=lambda x:x[1],reverse=True) if nodes[n]['callFrame']['functionName'] not in ('(idle)','(program)')][:40]
+ (out/'cpu-hotspots.json').write_text(json.dumps(stacks,indent=2))
+ print('PROFILE PARENT CHAINS:',json.dumps(stacks[:8]),flush=True)
  assert not errors,errors
  browser.close()
