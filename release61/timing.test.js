@@ -31,3 +31,9 @@ c.reset();assert.equal(c.run(90000,true,()=>{}),0)
 assert(Math.abs(clock.mixAngle(Math.PI-.2,-Math.PI+.2,.5)-Math.PI)<1e-8)
 console.log('Timing on game driveStep',reports)
 fs.mkdirSync('world61-results',{recursive:true});fs.writeFileSync('world61-results/timing.json',JSON.stringify(reports,null,2))
+
+const old={expiresAt:Date.now()+63000,duration:180,remaining:120}
+assert(Math.abs(clock.remaining(old,1)-62)<.1)
+assert(!('expiresAt' in old))
+assert.equal(clock.remaining({expiresAt:Date.now()-1000},0),0)
+assert.equal(clock.remaining({remaining:42,duration:180},2),40)

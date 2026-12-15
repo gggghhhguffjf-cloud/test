@@ -33,7 +33,16 @@ const roles={residential:['пенсионер','спортсмен','курье�
 const id=(ix,iz)=>iz*NX+ix;
 const valid=(ix,iz)=>ix>=0&&ix<NX&&iz>=0&&iz<NZ;
 const coreInterior=(x,z)=>x>core.minX&&x<core.maxX&&z>core.minZ&&z<core.maxZ;
-const roadWidth=(v,vertical)=>Math.abs(v-(vertical?0:1110))<.01||((vertical?(v-MINX):(v-MINZ))/STEP)%5===0?18:10;
+function laneCount(v,vertical){
+ const n=Math.round((v-(vertical?MINX:MINZ))/STEP)
+ if(vertical&&v===-600||!vertical&&v===1710)return 8
+ if(n%5===0||!vertical&&(v===1410||v===2010))return 6
+ if(n%2===0||vertical&&v===900||!vertical&&v===810)return 4
+ return 2
+}
+const roadWidth=(v,vertical)=>laneCount(v,vertical)*3.5+2
+const streetsX='Заповедная|Мельничная|Почтовая|Дачная|Садовое шоссе|Солнечный проспект|Элеваторная|Фестивальная|Западная магистраль|Парковая|Озёрный проспект|Стекольная|Тополиная|Аллея мастеров|Облачная|Восточный проспект|Станционная|Бульвар Зари|Аэродромная|Лесная|Перевальная'.split('|')
+const streetsZ='Южная|Ивовая|Медовая|Сиреневая|Серебряная|Полевой проспект|Родниковая|Тихая|Торговая|Мраморная|Объездной проспект|Новая|Кольцевая магистраль|Ратушная|Сосновая|Индустриальный проспект|Сливовая|Портовая|Высотная|Пекарская|Проспект Весны|Малая Речная|Рыбацкая|Мостовая|Долинная|Проспект Севера|Земляничная|Кедровая|Скальная|Янтарная|Вершинная'.split('|')
 const X=Array.from({length:NX+1},(_,i)=>MINX+i*STEP),Z=Array.from({length:NZ+1},(_,i)=>MINZ+i*STEP);
 const nodes=[],adj=[],edges=[];
 const nid=(ix,iz)=>iz*(NX+1)+ix;
@@ -91,15 +100,109 @@ function route(from,to){
  if(a.e===b.e){const length=Math.hypot(a.x-b.x,a.z-b.z);return {points:[{x:a.x,z:a.z},{x:b.x,z:b.z}],length,etaSeconds:length/20,accessOffset:a.offset+b.offset}}
  const dist=new Float64Array(nodes.length);dist.fill(Infinity);const parent=new Int32Array(nodes.length);parent.fill(-1);const seen=new Uint8Array(nodes.length);
  dist[a.e.a]=a.t*a.e.length;dist[a.e.b]=(1-a.t)*a.e.length;
- for(let i=0;i<nodes.length;i++){let u=-1,best=Infinity;for(let k=0;k<nodes.length;k++)if(!seen[k]&&dist[k]<best){u=k;best=dist[k]}if(u<0)break;seen[u]=1;for(const [v,w] of adj[u])if(dist[u]+w<dist[v]){dist[v]=dist[u]+w;parent[v]=u}}
+ // A* with an admissible straight-line bound to the projected destination.
+ const heap=[]
+ function push(u){
+   const key=dist[u]+Math.hypot(nodes[u].x-b.x,nodes[u].z-b.z)
+   let j=heap.length
+   while(j){const k=(j-1)>>1;if(heap[k].key<=key)break;heap[j]=heap[k];j=k}
+   heap[j]={key,u}
+ }
+ push(a.e.a);push(a.e.b)
+ while(heap.length){
+   const {u}=heap[0],tail=heap.pop()
+   if(heap.length){
+     let j=0
+     while(2*j+1<heap.length){
+       let k=2*j+1;if(k+1<heap.length&&heap[k+1].key<heap[k].key)k++
+       if(heap[k].key>=tail.key)break
+       heap[j]=heap[k];j=k
+     }
+     heap[j]=tail
+   }
+   if(seen[u])continue
+   seen[u]=1
+   if(u===b.e.a||u===b.e.b)break
+   for(const [v,w] of adj[u])if(!seen[v]&&dist[u]+w<dist[v]){dist[v]=dist[u]+w;parent[v]=u;push(v)}
+ }
  const da=dist[b.e.a]+b.t*b.e.length,db=dist[b.e.b]+(1-b.t)*b.e.length;let end=da<=db?b.e.a:b.e.b,length=Math.min(da,db);if(!Number.isFinite(length))return null;
  const chain=[];for(let u=end;u>=0;u=parent[u])chain.push(nodes[u]);chain.reverse();return {points:[{x:a.x,z:a.z},...chain,{x:b.x,z:b.z}],length,etaSeconds:length/20,accessOffset:a.offset+b.offset}
 }
 let cached=null;
 function cachedRoute(from,to){if(cached&&Math.hypot(cached.x-from.x,cached.z-from.z)<20&&cached.tx===to.x&&cached.tz===to.z)return cached.result;const result=route(from,to);cached={x:from.x,z:from.z,tx:to.x,tz:to.z,result};return result}
-function map(ctx,rect,px,pz,mini,k,g){for(const s of layouts){if(s.excluded||mini&&(Math.abs(g.x-s.x-150)>250||Math.abs(g.z-s.z-150)>250))continue;rect(s.x,s.z,STEP,STEP,'#53674f');if(mini||k>.08)for(const b of [...s.buildings,...s.venues])rect(b.x-b.w/2,b.z-b.d/2,b.w,b.d,'#39454a');for(const f of s.features)if(f.kind==='lake')rect(f.x-f.w/2,f.z-f.d/2,f.w,f.d,'#397c90')}
- for(const e of edges){if(e.legacy)continue;const a=nodes[e.a],b=nodes[e.b];if(mini&&Math.abs(g.x-(a.x+b.x)/2)>300||mini&&Math.abs(g.z-(a.z+b.z)/2)>300)continue;rect(Math.min(a.x,b.x)-e.w/2,Math.min(a.z,b.z)-e.w/2,Math.abs(b.x-a.x)+e.w,Math.abs(b.z-a.z)+e.w,'#a5a69e')}
+// Spatial index for the minimap. Each segment belongs to its starting vertex.
+const roadCells=Array.from({length:(NX+1)*(NZ+1)},()=>[])
+for(const e of edges)if(!e.legacy)roadCells[e.a].push(e)
+function map(ctx,rect,px,pz,mini,k,g){
+ const w=ctx.canvas.width,h=ctx.canvas.height
+ const x0=Math.max(0,Math.floor((-px(MINX)-20)/k/STEP)-1),x1=Math.min(NX,Math.ceil((w-px(MINX)+20)/k/STEP))
+ const z0=Math.max(0,Math.floor((-pz(MINZ)-20)/k/STEP)-1),z1=Math.min(NZ,Math.ceil((h-pz(MINZ)+20)/k/STEP))
+ for(let iz=z0;iz<=z1&&iz<NZ;iz++)for(let ix=x0;ix<=x1&&ix<NX;ix++){
+   const s=layouts[id(ix,iz)]
+   if(s.excluded)continue
+   rect(s.x,s.z,STEP,STEP,['#53674f','#526554','#576c59','#586b53'][s.district%4])
+   if(k>.13)for(const set of [s.buildings,s.venues])for(const b of set)rect(b.x-b.w/2,b.z-b.d/2,b.w,b.d,'#39454a')
+   for(const f of s.features)if(f.kind==='lake')rect(f.x-f.w/2,f.z-f.d/2,f.w,f.d,'#397c90')
+ }
+ ctx.save()
+ ctx.textAlign='center';ctx.font='bold 14px Arial'
+ for(let iz=z0;iz<=z1;iz++)for(let ix=x0;ix<=x1;ix++){
+   for(const e of roadCells[nid(ix,iz)]){
+    const a=nodes[e.a],b=nodes[e.b],t=Math.max(e.w,1/k)
+    rect(a.x-t/2,a.z-t/2,b.x-a.x+t,b.z-a.z+t,e.w>=23?'#d3c298':'#a5a69e')
+    if(!mini&&k>.7){
+      ctx.save()
+      ctx.translate(px((a.x+b.x)/2),pz((a.z+b.z)/2))
+      if(a.x===b.x)ctx.rotate(-Math.PI/2)
+      ctx.fillStyle='#182726';ctx.fillText(a.x===b.x?streetsX[ix]:streetsZ[iz],0,5)
+      ctx.restore()
+    }
+   }
+ }
+ if(!mini&&k<.65){
+   ctx.font='bold 12px Arial';ctx.strokeStyle='#152a25';ctx.lineWidth=3;ctx.fillStyle='#fff6de'
+   for(const d of districts){
+    const x=px(d.point.x+110),z=pz(d.point.z+60)+19
+    const txt=d.name.replace(' район','').replace('деловой центр','центр')
+    ctx.strokeText(txt,x,z,Math.min(200,1410*k));ctx.fillText(txt,x,z,Math.min(200,1410*k))
+   }
+ }
+ ctx.restore()
 }
-const api={MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior,northConnector};
+// Distances in metres. Stop order is also used by the map, curb and route signs.
+const transitLines=[
+ {id:7,name:'Автобус 7',z:1410,price:12,limit:15,stops:[[-825,'Старый сад'],[-355,'Отель'],[65,'Озёрный проспект'],[235,'Витрины'],[520,'Стекольная'],[835,'Парк'],[1160,'Сквер'],[1570,'Ночной рынок']]},
+ {id:2,name:'Трамвай 2',z:2010,price:10,limit:17,stops:[[-1580,'Виллы'],[-830,'Старый сад'],[-345,'Отель'],[65,'Проспект'],[225,'Ратуша'],[530,'Галерея'],[1055,'Мастерские'],[1580,'Клубы']]}
+]
+function serviceState(line){
+ const index=line.stops.findIndex(s=>s[0]===65)
+ return {index,x:65,dir:1,speed:0,dwell:10,turn:0,door:1,angle:0,z:line.z+8.75,arrivals:0}
+}
+function serviceStep(v,line,dt,obstacle=Infinity){
+ const radius=8.75
+ if(v.dwell>0){
+   v.dwell=Math.max(0,v.dwell-dt)
+   v.door=Math.min(1,v.dwell*1.6,v.door+dt*2)
+   return
+ }
+ const next=v.index+v.dir
+ if(next<0||next>=line.stops.length){
+   v.turn=Math.min(Math.PI,v.turn+dt*.56)
+   v.angle=(v.dir===1?0:Math.PI)+v.turn
+   v.x=line.stops[v.index][0]+Math.sin(v.angle)*radius
+   v.z=line.z+Math.cos(v.angle)*radius
+   if(v.turn===Math.PI){v.dir*=-1;v.turn=0;v.dwell=9;v.arrivals++}
+   return
+ }
+ const stop=line.stops[next][0],left=Math.abs(stop-v.x)
+ v.speed=Math.min(line.limit,v.speed+dt*3.2,Math.sqrt(7*left),Math.sqrt(10*Math.max(0,obstacle)))
+ v.x+=Math.min(left,v.speed*dt)*v.dir
+ if(Math.abs(stop-v.x)<.01){
+   v.index=next;v.x=stop;v.speed=0;v.dwell=9;v.arrivals++
+ }
+}
+const stops61=transitLines.flatMap(l=>l.stops.map(([x,name],i)=>({x,z:l.z+12.7,name:l.name+' · '+name,id:'stop-'+l.id+'-'+i,sym:'Bus'})))
+
+const api={serviceState,serviceStep,transitLines,stops61,laneCount,streetsX,streetsZ,MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior,northConnector};
 globalThis.__aysuGrid61=api;if(typeof module!=='undefined')module.exports=api;
 })();

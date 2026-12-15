@@ -23,7 +23,11 @@ function create({step=1/60,limit=12,cap=.4,budgetMs=7,now=()=>performance.now()}
 }
 function mixAngle(a,b,u){return a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*u}
 function remaining(c,dt){
- if(!Number.isFinite(c.activeRemaining))c.activeRemaining=Number.isFinite(c.remaining)&&c.duration===180?c.remaining:180
+ if(!Number.isFinite(c.activeRemaining)){
+   const seconds=Number.isFinite(c.expiresAt)?(c.expiresAt-Date.now())/1000
+       :Number.isFinite(c.remaining)&&c.duration===180?c.remaining:180
+   c.activeRemaining=Math.max(0,Math.min(180,seconds))
+ }
  c.duration=180;c.activeRemaining=c.remaining=Math.max(0,c.activeRemaining-dt)
  if(c.remaining<1e-7)c.activeRemaining=c.remaining=0
  delete c.expiresAt

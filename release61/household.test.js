@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict'),home=require('./household.js')
+const p={day:1,money:3,bag:{water:2,apple:1,keys:1,buns:1,camera:1,parcel:1},fish:2,vehicles:{4:{color:1}}}
+assert(!home.transfer(p,'__proto__',false))
+assert(home.transfer(p,'water',false))
+assert(home.transfer(p,'fish',false))
+assert(!home.transfer(p,'bread',true))
+const g=JSON.parse(JSON.stringify(p))
+const receipt=home.arrest(g)
+assert.deepEqual(receipt.forfeit,{water:1,apple:1,fish:1})
+assert.deepEqual(receipt.returned,{keys:1,buns:1,camera:1,parcel:1})
+assert.deepEqual(g.bag,{})
+assert.equal(g.fish,0)
+assert.deepEqual(g.vehicles,p.vehicles)
+for(const id of ['parcel','keys','buns','water','fish','camera']){
+ assert.equal(home.count(g,id,true),1)
+ assert(home.transfer(g,id,true))
+ assert(!home.transfer(g,id,true))
+ assert.equal(home.count(g,id,false),1)
+}
+let called=false
+home.vault(g,()=>called=true,()=>false)
+assert(!called)
+console.log('Storage, save roundtrip, seizure, protected jobs and duplicate transfer checks passed')

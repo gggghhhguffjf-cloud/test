@@ -59,6 +59,7 @@ with sync_playwright() as pw:
   assert p.evaluate('typeof __aysuGrid61.route({x:-600,z:-1888},{x:-600,z:7108}).length')=='number'
   with p.expect_download() as dl:p.get_by_text('Экспорт JSON',exact=True).click()
   dl.value.save_as(out/'f3.json')
+  p.keyboard.press('F3')
   p.screenshot(path=str(out/'road.png'))
   # Separate walk-in purchase scenario; not part of driving distance.
   v=p.evaluate('()=>__aysuGrid61.layouts.flatMap(c=>c.venues).find(v=>v.kind==="grocery")')
@@ -73,6 +74,65 @@ with sync_playwright() as pw:
   assert before['money']-after['money']==8 and after['apple']==before['apple']+1,(before,after)
   p.screenshot(path=str(out/'shop.png'))
   print('SHOP61:',json.dumps({'venue':v['name'],'before':before,'after':after}),flush=True)
+  # Exercise the actual map and input bindings, including the non-POI path.
+  p.keyboard.press('KeyM')
+  c=p.locator('#map');c.wait_for(state='visible',timeout=10000)
+  p.get_by_role('button',name='Весь мир',exact=True).click()
+  assert c.evaluate('c=>c.regionOverview && c.mapTransform.k<.08')
+  p.locator('.mapbar61 select').select_option('area')
+  assert c.evaluate('c=>c.pins.length')>=23
+  c.screenshot(path=str(out/'map.png'))
+  p.get_by_role('button',name='Увеличить',exact=True).click()
+  assert c.evaluate('c=>c.mapTransform.k>.1')
+  rect=c.bounding_box()
+  c.click(position={'x':rect['width']*.42,'y':rect['height']*.48})
+  pin=p.evaluate('()=>__qa.g.pin61')
+  assert pin and p.evaluate("()=>__qa.g.target==='pin61'"),pin
+  (out/'navigation.json').write_text(json.dumps({'pin':pin,'visibility':p.evaluate('()=>__aysuVisibility61')},indent=2))
+  # Independent scenarios at a scheduled stop, then keyboard/touch and normal RAF only.
+  journeys=[]
+  for i in [0,1]:
+   entry=p.evaluate("""i=>{
+      const g=__qa.g,grid=__aysuGrid61,l=grid.transitLines[i]
+      g.drive=false;g.services61[i]=grid.serviceState(l);g.x=65;g.z=l.z+12.7;g.yaw=0;g.tilt=.19
+      __qa.state.world.walker.reset()
+      return {x:g.x,z:g.z,money:g.money,price:l.price}
+    }""",i)
+   p.wait_for_function("i=>__aysuTransit61.models[i].visible&&__qa.g.services61[i].door>.7",arg=i,timeout=12000)
+   p.wait_for_timeout(1250)
+   p.screenshot(path=str(out/('stop-%d.png'%i)))
+   if not i:p.keyboard.press('KeyE')
+   else:p.locator('#hud button').filter(has_text='сесть за').first.click(timeout=5000)
+   assert p.evaluate("i=>__qa.g.passenger61===i",i),p.evaluate("()=>__qa.g.services61")
+   p.wait_for_function("i=>__qa.g.services61[i].x>80",arg=i,timeout=40000)
+   p.screenshot(path=str(out/('ride-%d.png'%i)))
+   p.keyboard.press('KeyE')
+   p.wait_for_function("()=>__qa.g.passenger61===undefined",timeout=65000)
+   exit=p.evaluate("()=>({x:__qa.g.x,z:__qa.g.z,money:__qa.g.money})")
+   assert exit['x']>entry['x']+140 and abs(exit['z']-entry['z'])<.5
+   assert entry['money']-exit['money']==entry['price']
+   journeys.append({'lineIndex':i,'from':entry,'to':exit})
+   (out/'rides.json').write_text(json.dumps(journeys,indent=2))
+   print('PASSENGER',journeys[-1],flush=True)
+  assert not errors,errors
+  # Keep money, items and ownership isolated. Only the incident is seeded.
+  p.evaluate("""()=>{const g=__qa.g;g.x=13.2;g.z=29.95;g.yaw=0;g.bag.parcel=1;g.money=5;__qa.state.world.walker.reset()}""")
+  p.wait_for_timeout(1400)
+  assert p.evaluate("()=>__aysuPlaces60Active.canUse('home-safe') && !__qa.state.world.collisionTest(13.2,29.95,.28)")
+  p.keyboard.press('KeyE')
+  vault=p.locator('#life50')
+  vault.get_by_text('Оставить · Вода',exact=False).click(timeout=5000)
+  vault.get_by_text('Закрыть',exact=True).click()
+  p.screenshot(path=str(out/'home.png'))
+  p.evaluate("""()=>{const {g,state}=__qa;g.incident={cost:200,events:['Проверка штрафа'],caller:'Город',activeRemaining:180};state.world.police.resolve(false)}""")
+  inventory=p.evaluate("""()=>{const g=__qa.g;return {bag:g.bag,vault:g.vault61,receipt:g.lastArrest61,money:g.money,saved:JSON.parse(localStorage.getItem('aysu61-test:save')).vault61}}""")
+  assert inventory['money']==0 and inventory['vault']['water']==1 and inventory['vault']['parcel']==1 and inventory['saved']==inventory['vault'] and not inventory['bag'],inventory
+  p.locator('#panel [data-do="close"]').last.click()
+  p.keyboard.press('KeyE')
+  vault.get_by_text('Взять · Посылка',exact=False).click(timeout=5000)
+  vault.get_by_text('Закрыть',exact=True).click()
+  assert p.evaluate("()=>__qa.g.bag.parcel===1&&!__qa.g.vault61.parcel")
+  (out/'arrest.json').write_text(json.dumps(inventory,indent=2))
   # Actual GLTFLoader, WebGL compilation, attached skinned mesh and advancing mixer.
   rig=p.evaluate("""async encoded=>{const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));return await __aysuCharacter61Active.load(bytes.buffer)}""",rig_fixture())
   assert rig['bones']>=15 and rig['skins']>=1 and 'walk' in rig['clips'],rig

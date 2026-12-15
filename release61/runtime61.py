@@ -82,6 +82,8 @@ sub("c.remaining=Math.max(0,(c.expiresAt-Date.now())/1000);","")
 for name in ['places60','life50']:
  f=p.parent/'assets'/(name+'.js')
  d=f.read_text().replace('g.incident.expiresAt>Date.now()','g.incident.activeRemaining>0').replace('c.expiresAt>now','c.activeRemaining>0').replace('(c.expiresAt-now)/1000','c.activeRemaining')
+ d=d.replace('(g.incident.expiresAt-Date.now())','(g.incident.activeRemaining*1000)')
+ assert 'expiresAt' not in d,name
  f.write_text(d)
 sub("    dynamicResolution: false,","    frameCap:0,dynamicResolution: false,")
 sub("['Низкое', 'Среднее', 'Высокое', 'Ультра', 'Экстремальное', 'Вручную']","['Минимальное','Низкое','Среднее','Высокое','Ультра','Пользовательское']")
@@ -205,4 +207,90 @@ sub("return collisionGrid60.get(x0+','+z0)||[];", """{
             return local&&extra?local.concat(extra):local||extra||[]
         }""")
 sub("const b=collisionGrid60.get(i+','+j);if(b)a.push(...b);","const k=i+','+j,b=collisionGrid60.get(k),extra=world61.spatial.get(k);if(b)a.push(...b);if(extra)a.push(...extra);")
+p.write_text(s)
+sub('        if (!sectionId && geo === cube && arr.length > 56) {',"""        m.userData.static61 = !sectionId
+        if (!sectionId && geo === cube && arr.length > 56) {""")
+sub('    const places60=globalThis.__aysuPlaces60.create',(src/'visibility.js').read_text()+"""
+    globalThis.__aysuVisibility61=cityVisibility(skin61,scene,cam)
+    const places60=globalThis.__aysuPlaces60.create""")
+p.write_text(s)
+
+sub("const point = (id) => id === 'car' ?", "const point = (id) => id==='pin61'?exports.g.pin61:id === 'car' ?")
+sub("function draw(c, mini) {",(src/'navigation.js').read_text()+"\nfunction draw(c, mini) {")
+span('mini ? 3.18 : c.regionOverview ?', '    c.mapTransform=',"""mini ? 3.18 : c.view.k;
+    const a=venue?venue.x:mini?base_2.g.x:c.view.a,b=venue?venue.z:mini?base_2.g.z:c.view.b;
+""")
+span('    c.regionOverview=base_2.g.z>246;', '\n}\nlet old = {};','    mapControls61(c);')
+span("            if (!mini && c.regionOverview && !p.id.startsWith","                // Keep symbols","""            if (px(mx)<-26||pz(mz)<-26||px(mx)>W+26||pz(mz)>H+26)return;
+            if(!mini&&c.filter&&mapKind61(p)!==c.filter&&p.id!==base_2.g.target)return
+            if(!mini&&c.regionOverview&&!c.filter&&mapKind61(p)!=='area'&&p.id!=='car'&&p.id!==base_2.g.target)return
+            if (!mini) {
+""")
+sub("                for (let j = 0; j < 96; j++) {","                for (let j = 0; k>1 && Math.abs(p.x)<115 && p.z>-25 && p.z<155 && j < 96; j++) {")
+sub("        if (dest && (!mini ||", """        if(dest&&dest.id==='pin61')circle(dest.x,dest.z,mini?8:12,'#ffc05a')
+        if (dest && (!mini ||""")
+sub("        ctx.fillText('О З Е Р О   А Й С У', W * 0.24, 73);","""        ctx.textAlign='left'
+        const routeText=routeLabel61(base_2.g,destination())
+        ctx.fillStyle='#102126ef'
+        ctx.fillRect(12,H-47,ctx.measureText(routeText).width+32,36)
+        ctx.fillStyle='#ffd082'
+        ctx.fillText(routeText,28,H-22)""")
+sub("                Math.round((0, base_2.dist)(goal, base_2.g)) +\n                ' м');","                routeLabel61(base_2.g,goal));")
+p.write_text(s)
+with (p.parent/'style.css').open('a') as css:
+ css.write('\n.mapbar61{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 8px}.mapbar61 button,.mapbar61 select{background:#223435;color:#ffe3ae;border:1px solid #87978965;border-radius:9px;padding:8px 11px;min-height:38px;font:600 14px system-ui}.mapbar61 button:hover{background:#315154}.mapbody{align-items:start}.mapbody .spots{max-height:60vh;overflow:auto}.mapbody #map{cursor:crosshair;display:block;width:min(100%,66vh);max-height:none;height:auto;margin:auto}.mapbody .spot{padding-block:7px}\n')
+sub("    globalThis.__aysuWorld61Active=world61;","    globalThis.__aysuWorld61Active=world61;\n"+(src/'transit.js').read_text()+"""
+    const transit61=transitFactory(skin61,merge61,actor_1.actor,scene,tex,base_2.g,base_2.toast,base_2.save,world61.traffic)
+    globalThis.__aysuTransit61=transit61
+""")
+sub('if(!selected && (globalThis.__aysuWorld61Active?.interact()', 'if(!selected && (globalThis.__aysuTransit61?.interact()||globalThis.__aysuWorld61Active?.interact()')
+sub('if(!checkCamera&&world61.trafficBlocked(x,z,r))','if(!checkCamera&&(transit61.blocked(x,z,r)||world61.trafficBlocked(x,z,r)))')
+sub('        world61.present(dt,t);','        world61.present(dt,t);transit61.render(t);')
+sub("        player.animate(dt, t, walk, !!base_2.state.fish, '', walkState);","""        player.animate(dt,t,walk,!!base_2.state.fish,transit61.riding()?'sit':'',walkState);
+        if(transit61.riding())player.root.position.y=.57
+""")
+sub('        const desired = radius;','        if(transit61.riding()){height=2;radius=9}\n        const desired = radius;')
+sub('            cam.position.set(eye.x, eye.y, eye.z);','            if(transit61.riding()){eye.y+=.28;eye.ty+=.28}\n            cam.position.set(eye.x, eye.y, eye.z);')
+sub('function soundtrack({ g, opt, state, asset }) {','function soundtrack({ g, opt, state, asset }) {\n    const skyVoices=[]')
+sub('        siren.start();',"""        siren.start();
+        for(const type of ['sawtooth','triangle']){
+            const level=gain(bus.vehicles,0),balance=pan(level),filter=ctx.createBiquadFilter(),o=ctx.createOscillator()
+            filter.frequency.value=240;o.type=type;o.connect(filter);filter.connect(balance);o.start()
+            skyVoices.push({level,balance,o})
+        }
+""")
+sub('        if (inside !== lastRoom && lastRoom !== null)',"""        skyVoices.forEach(({level,balance,o},i)=>{
+           const info=globalThis.__aysuTransit61?.audio[i]
+           if(!info)return
+           send(level.gain,info.volume*(inside?.009:.056),.32)
+           send(balance.pan,info.pan,.2)
+           send(o.frequency,info.frequency,.2)
+        })
+        if (inside !== lastRoom && lastRoom !== null)""")
+p.write_text(s)
+
+# Physical storage. All transfers re-check position, including callbacks on an already open panel.
+house=(src/'household.js').read_text()
+q=p.parent/'assets'/'life50.js'
+d=q.read_text()
+assert d.count('homeNews,fridge,')==1
+q.write_text(house+'\n'+d.replace('homeNews,fridge,',"""homeNews,fridge,
+vault(){__aysuHome61.vault(api.g(),menu,()=>globalThis.__aysuPlaces60Active?.canUse('home-safe'))},"""))
+q=p.parent/'assets'/'places60.js'
+d=q.read_text()
+assert d.count("prop(home,'home-fridge'")==1
+q.write_text(d.replace("prop(home,'home-fridge'", """mesh(home.group,'dark',-2.8,.56,-5.3,1.07,1.12,.8)
+ mesh(home.group,'steel',-2.8,.56,-4.885,.94,.99,.04)
+ mesh(home.group,'dark',-2.61,.69,-4.85,.29,.17,.057)
+ mesh(home.group,'white',-3.06,.58,-4.825,.07,.32,.09)
+ solid(home,-2.8,-5.3,1.07,.83,1.12)
+ prop(home,'home-safe','Домашний сейф',-2.8,-4.1,()=>__aysuLife50.vault(),1.24)
+ prop(home,'home-fridge'"""))
+sub('        if (shortfall)\n            base_1.g.energy = Math.max(0, base_1.g.energy - Math.ceil(shortfall / 25));',"""        if(shortfall){
+            __aysuHome61.arrest(base_1.g)
+            base_1.g.energy=Math.max(0,base_1.g.energy-Math.ceil(shortfall/25))
+        }""")
+sub("const result = voluntary ? 'Заявление принято' : 'Патруль остановил Отабека';","const result = shortfall ? 'Отабек арестован' : voluntary ? 'Заявление принято' : 'Патруль остановил Отабека';")
+sub('Остаток штрафа заменили общественными работами. Отабек потратил силы.', 'После задержания вещи из рюкзака и улов конфискованы. Ключи, камеру и предметы для поручений можно забрать из сейфа дома, слева от входа. Содержимое сейфа сохранено.')
+sub('Если денег не хватит, остаток заменят общественными работами.', 'Если денег не хватит, Отабека арестуют и конфискуют вещи из рюкзака. Содержимое домашнего сейфа сохранится.')
 p.write_text(s)

@@ -1,0 +1,56 @@
+// Character-owned property is kept separate from the portable inventory.
+(()=>{
+ const names={apple:'Яблоко',water:'Вода',coffee:'Кофе',bread:'Хлеб',cheese:'Сыр',sandwich:'Сэндвич',dinner:'Ужин',camera:'Фотоаппарат',keys:'Ключи',parcel:'Посылка',float:'Поплавок',buns:'Лепёшки',fish:'Улов'}
+ const protectedItems=new Set(['keys','buns','parcel','camera'])
+ function count(g,id,home){
+   if(!Object.hasOwn(names,id))return 0
+   const n=home?g.vault61?.[id]:id==='fish'?g.fish:g.bag?.[id]
+   return Number.isSafeInteger(n)&&n>0?n:0
+ }
+ function set(g,id,n,home){
+   if(!home&&id==='fish')g.fish=n
+   else{
+     const target=home?(g.vault61??={}):(g.bag??={})
+     if(n===0)delete target[id]
+     else target[id]=n
+   }
+ }
+ function transfer(g,id,fromHome){
+   const stock=count(g,id,fromHome),to=count(g,id,!fromHome)
+   if(!stock||to>=Number.MAX_SAFE_INTEGER)return false
+   set(g,id,stock-1,fromHome);set(g,id,to+1,!fromHome)
+   return true
+ }
+ function arrest(g){
+   const receipt={day:g.day,forfeit:{},returned:{}}
+   for(const id of Object.keys(names)){
+     const n=count(g,id,false)
+     if(!n)continue
+     if(protectedItems.has(id)){
+       set(g,id,count(g,id,true)+n,true)
+       receipt.returned[id]=n
+     }else receipt.forfeit[id]=n
+     set(g,id,0,false)
+   }
+   delete g.passenger61;delete g.stopRequest61
+   g.lastArrest61=receipt
+   g.arrests61=(g.arrests61||0)+1
+   return receipt
+ }
+ function vault(g,menu,near){
+   if(!near())return
+   const choices=[]
+   for(const id of Object.keys(names))for(const atHome of [false,true]){
+     const n=count(g,id,atHome)
+     if(n)choices.push([(atHome?'Взять':'Оставить')+' · '+names[id]+' × '+n,()=>{
+       if(!near())return
+       transfer(g,id,atHome);vault(g,menu,near)
+     }])
+   }
+   choices.push(['Закрыть',()=>{}])
+   menu('Домашний сейф','За одно нажатие перемещается один предмет. Здесь же можно забрать вещи для поручений после ареста.',choices)
+ }
+ const api={names,count,transfer,arrest,vault}
+ globalThis.__aysuHome61=api
+ if(typeof module!=='undefined')module.exports=api
+})();
