@@ -1,0 +1,28 @@
+from pathlib import Path
+import re
+p=Path('release/game.js');s=p.read_text()
+def sub(a,b):
+ global s
+ assert s.count(a)==1,(a[:150],s.count(a))
+ s=s.replace(a,b)
+# Retain previous world, UI and all save keys.
+sub('globalThis.__aysuPlaces60Active=places60;','''globalThis.__aysuPlaces60Active=places60;
+    const world61=globalThis.__aysuWorld61.create(T,scene,tex,solids,base_2.g,base_2.opt,(id,variant)=>(0,actor_1.actor)(tex.neighbors,id,variant));
+    globalThis.__aysuWorld61Active=world61;''')
+sub('const regionKey=region.stats.revision||0;','const regionKey=(region.stats.revision||0)+":"+world61.stats.revision;')
+sub('        places60.update(dt,t);','        places60.update(dt,t);\n        world61.update(dt,t);')
+sub('        region.update(origin.x,origin.z,.7);','        region.update(origin.x,origin.z,.7);\n        world61.update(.2,0);')
+sub('const surfaceRoad = c.z>=246 ?', 'const surfaceRoad = c.z>=1110 ? ([-240,-120,0,120,240].some(x=>Math.abs(c.x-x)<(x===0?8:5)) || Math.abs(((c.z-1110)%330)-12)<5) : c.z>=246 ?')
+sub('Math.min(W / 550,H / 1180)','Math.min(W / 780,H / 9100)')
+sub('c.regionOverview ? 550 :','c.regionOverview ? 4500 :')
+sub('const site=[...globalThis.__aysuRegion.points,...globalThis.__aysuPlaces60.markers].find(q=>q.id===p.id);','const site=[...globalThis.__aysuRegion.points,...globalThis.__aysuPlaces60.markers].find(q=>q.id===p.id);')
+# Update exploration denominator from actual marker count.
+s=s.replace("+' / 6</p>'","+' / '+globalThis.__aysuRegion.points.length+'</p>'")
+# Separate candidate identity, unchanged localStorage save key.
+s=s.replace('6.0.0-preview.2','6.1.0-world-preview.1')
+p.write_text(s)
+p=Path('release/index.html');s=p.read_text().replace('6.0.0-preview.2','6.1.0-world-preview.1')
+s,n=re.subn(r'(<script src="game\.js[^"]*"></script>)',r'<script src="assets/world61.js?v=6.1.0-world-preview.1"></script>\1',s);assert n==1
+p.write_text(s)
+Path('release/assets/world61.js').write_bytes(Path('release61/world.js').read_bytes())
+print('Integrated expansion into existing map, driving road classification, collision revision and runtime')
