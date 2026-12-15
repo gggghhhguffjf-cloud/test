@@ -1,0 +1,48 @@
+"""Real input northbound road traversal and 60-minute active-play soak.
+Initial scenario starts at the existing northern road entrance, not at world origin.
+No position or speed assignments after initial setup. No gl.finish or forced world.tick.
+"""
+import functools,http.server,threading,json,time
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+root=Path('release').resolve();out=Path('world61-results');out.mkdir(exist_ok=True)
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+with sync_playwright() as pw:
+ b=pw.chromium.launch(headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+ p=b.new_page(viewport={'width':800,'height':450},accept_downloads=True)
+ errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+ report={'passed':False,'routeCompleted':False,'startZ':248,'targetZ':8980,'renderer':'SwiftShader, not hardware'}
+ records=[]
+ try:
+  p.goto('http://127.0.0.1:'+str(server.server_port)+'/',timeout=60000)
+  p.evaluate('()=>Object.assign(__qa.opt,__qa.presets[0],{muted:true,trees:1,res:60,shadows:0,water:0,effects:0,aa:false,traffic:1,crowd:1,rain:0})')
+  p.locator('[data-do=new]').click(timeout=15000);p.wait_for_selector('#hud',state='visible',timeout=240000)
+  p.evaluate("""()=>{const {g,state,opt}=__qa;opt.dynamicResolution=false;state.world.apply();g.drive=true;g.x=g.car.x=0;g.z=g.car.z=248;g.yaw=g.car.yaw=Math.PI;__aysuRegionActive.update(0,248,1);state.world.resetFleet();window.__soak61={active:0,last:null,frames:0,long50:0,long100:0,max:0,lost:false};document.querySelector('#view canvas').addEventListener('webglcontextlost',()=>__soak61.lost=true);function frame(t){const s=__soak61,a=__qa.state.mode==='play'&&!__qa.state.panel&&!document.hidden;if(a&&s.last!==null){const d=t-s.last;s.active+=d;s.frames++;s.long50+=d>50;s.long100+=d>100;s.max=Math.max(d,s.max)}s.last=a?t:null;requestAnimationFrame(frame)}requestAnimationFrame(frame)}""")
+  direction='KeyW';p.keyboard.down(direction);start=time.monotonic();lastz=248;lastprogress=start;nextlog=0;distance=0
+  while True:
+   p.wait_for_timeout(3000)
+   m=p.evaluate("""()=>({x:__qa.g.x,z:__qa.g.z,drive:__qa.g.drive,mode:__qa.state.mode,panel:__qa.state.panel||null,stats:{...__aysuWorld61Active.stats},render:__qa.state.world.renderStats(),heap:performance.memory?.usedJSHeapSize??null,soak:{...__soak61}})""")
+   now=time.monotonic();distance+=abs(m['z']-lastz)
+   if abs(m['z']-lastz)>.25:lastprogress=now
+   lastz=m['z'];m['seconds']=now-start;m['distance']=distance
+   if now-start>=nextlog:
+    records.append(m);(out/'soak-snapshots.json').write_text(json.dumps(records,indent=2));print('SOAK61:',json.dumps(m),flush=True);nextlog+=60
+   assert not errors and not m['soak']['lost'],errors
+   assert m['stats']['loaded']<=4,m
+   if not report['routeCompleted'] and m['z']>=8980:
+    report['routeCompleted']=True;report['routeSeconds']=now-start;report['routeDistance']=m['z']-248;report['meanRealKmh']=report['routeDistance']/report['routeSeconds']*3.6
+    print('ROUTE61:',json.dumps(report),flush=True)
+   if m['soak']['active']>=3600000:break
+   if now-start>4500:raise AssertionError('3600 active seconds not reached')
+   if now-lastprogress>180:raise AssertionError('No vehicle progress in 180 s')
+   if not m['drive'] or m['mode']!='play':raise AssertionError('Drive interrupted')
+   target='KeyS' if m['z']>=8980 else 'KeyW' if m['z']<=250 else direction
+   if target!=direction:p.keyboard.up(direction);direction=target;p.keyboard.down(direction)
+   reject=p.locator('#life50 button').filter(has_text='Сбросить / игнорировать')
+   if reject.count():reject.first.click(timeout=15000)
+  p.keyboard.up(direction);report.update({'activeSeconds':m['soak']['active']/1000,'wallSeconds':now-start,'distance':distance,'frames':m['soak']['frames'],'meanFPS':m['soak']['frames']*1000/m['soak']['active'],'over50':m['soak']['long50'],'over100':m['soak']['long100'],'maxFrameMs':m['soak']['max'],'passed':report['routeCompleted']})
+  assert report['passed'],'Full route not completed'
+ except Exception as e:report['failure']=str(e);raise
+ finally:
+  report['errors']=errors;(out/'soak-summary.json').write_text(json.dumps(report,indent=2));print('SOAK61 FINAL:',json.dumps(report),flush=True);b.close();server.shutdown()
