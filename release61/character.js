@@ -28,19 +28,20 @@ function create(T,player,g,state,toast,renderer,scene,cam){
   try{
    const info=inspect(bytes),{GLTFLoader}=await import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),vendor=await import('./vendor/three/build/three.module.js');
    const loader=new GLTFLoader();const gltf=await loader.parseAsync(bytes,'');model=gltf.scene;
-   let skins=0;model.traverse(o=>{if(o.isSkinnedMesh)skins++;if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
-   if(!skins)throw Error('Загруженный GLB не содержит работающих skinned meshes');
+   let skins=0,bones=0;model.traverse(o=>{if(o.isSkinnedMesh){const j=o.geometry?.getAttribute('skinIndex'),w=o.geometry?.getAttribute('skinWeight');if(!j||!w||!o.skeleton?.bones?.length)throw Error('Некорректный skinning');skins++;bones=Math.max(bones,o.skeleton.bones.length)}if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+   if(!skins||bones<15)throw Error('Загруженный GLB не содержит работающего скелета из 15 костей');
    const bounds=new vendor.Box3().setFromObject(model,true),size=bounds.getSize(new vendor.Vector3());
    if(!Number.isFinite(size.y)||size.y<.2||size.y>10)throw Error('Неверный масштаб модели');
    const scale=1.78/size.y;model.scale.multiplyScalar(scale);model.position.y=-bounds.min.y*scale;model.position.x=-(bounds.min.x+bounds.max.x)*scale/2;model.position.z=-(bounds.min.z+bounds.max.z)*scale/2;
    const mixer=new vendor.AnimationMixer(model),actions=new Map();
-   for(const clip of gltf.animations){actions.set(clip.name.toLowerCase(),mixer.clipAction(clip))}
+   for(const clip of gltf.animations){if(clip.tracks.length&&Number.isFinite(clip.duration)&&clip.duration>0)actions.set(clip.name.toLowerCase(),mixer.clipAction(clip))}
+   const absent=required.filter(name=>!actions.has(name));if(absent.length)throw Error('Пустые или отсутствующие анимации: '+absent.join(', '));
    // Validate actual animation binding and precompile the asset before swapping.
    actions.get('idle').play();mixer.update(.01);
    player.root.add(model);model.updateMatrixWorld(true);
    try{if(renderer.compileAsync)await renderer.compileAsync(scene,cam);else renderer.compile(scene,cam)}catch(e){player.root.remove(model);throw e}
-   restore();for(const o of oldChildren)o.visible=false;current={model,mixer,actions,action:actions.get('idle'),info};model.visible=true;
-   return {triangles:info.triangles,clips:info.names,missingOptional:info.missingOptional};
+   restore();for(const o of oldChildren)o.visible=false;current={model,mixer,actions,action:actions.get('idle'),info,bones,skins};model.visible=true;
+   return {triangles:info.triangles,clips:[...actions.keys()],missingOptional:optional.filter(n=>!actions.has(n)),bones,skins};
   }catch(e){if(model){player.root.remove(model);dispose(model)}throw e}finally{loading=false}
  }
  function tick(dt){if(!current)return;const {actions,mixer}=current;
@@ -51,7 +52,7 @@ function create(T,player,g,state,toast,renderer,scene,cam){
  const choose=()=>{const input=document.createElement('input');input.type='file';input.accept='.glb';input.onchange=async()=>{const f=input.files?.[0];if(!f)return;try{const r=await load(await f.arrayBuffer());toast('GLB загружен · '+r.triangles+' треугольников')}catch(e){toast('Импорт отклонён: '+e.message,6500)}};input.click()};
  function key(e){if(state.mode!=='play'||e.repeat||state.panel)return;if(e.code==='F7'){e.preventDefault();choose()}if(e.code==='F8'&&current){e.preventDefault();restore();toast('Восстановлена исходная модель')}}
  window.addEventListener('keydown',key);
- return {tick,load,restore,dispose(){window.removeEventListener('keydown',key);restore();player.animate=originalAnimate},status:()=>current?{active:true,triangles:current.info.triangles,clips:current.info.names,missingOptional:current.info.missingOptional}:{active:false}};
+ return {tick,load,restore,dispose(){window.removeEventListener('keydown',key);restore();player.animate=originalAnimate},status:()=>current?{active:true,triangles:current.info.triangles,clips:[...current.actions.keys()],missingOptional:optional.filter(n=>!current.actions.has(n)),bones:current.bones,skins:current.skins,action:current.action.getClip().name,animationTime:current.action.time}:{active:false}};
 }
 const api={inspect,create,required,optional};globalThis.__aysuCharacter61=api;if(typeof module!=='undefined')module.exports=api;
 })();
