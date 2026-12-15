@@ -82,7 +82,8 @@ function cell(x,z){const ix=Math.floor((x-MINX)/STEP),iz=Math.floor((z-MINZ)/STE
 function northConnector(x,z){return Math.abs(x)<8&&z>=core.maxZ-8&&z<=core.maxZ+8}
 function inside(x,z){return northConnector(x,z)||(x>MINX+1&&x<MAXX-1&&z>MINZ+1&&z<MAXZ-1&&!coreInterior(x,z))}
 function road(x,z){if(!inside(x,z))return false;const dx=MINX+Math.round((x-MINX)/STEP)*STEP,dz=MINZ+Math.round((z-MINZ)/STEP)*STEP;return Math.abs(x-dx)<roadWidth(dx,true)/2||Math.abs(z-dz)<roadWidth(dz,false)/2}
-function position(s,p,time,day){const len=STEP-48,q=((p.phase*len*2+((Math.max(0,day-1)*1440+time)/.68)*p.speed)%(len*2)+len*2)%(len*2),u=q<len?q:len*2-q;return p.axis==='x'?{x:s.x+24+u,z:s.z+(p.side?STEP-12:12),yaw:q<len?Math.PI/2:-Math.PI/2}:{x:s.x+(p.side?STEP-12:12),z:s.z+24+u,yaw:q<len?Math.PI:0}}
+function gridSidewalk(v,vertical){return roadWidth(v,vertical)/2+1.4}
+function position(s,p,time,day){const len=STEP-48,q=((p.phase*len*2+((Math.max(0,day-1)*1440+time)/.68)*p.speed)%(len*2)+len*2)%(len*2),u=q<len?q:len*2-q;return p.axis==='x'?{x:s.x+24+u,z:s.z+(p.side?STEP-gridSidewalk(s.z+STEP,false):gridSidewalk(s.z,false)),yaw:q<len?Math.PI/2:-Math.PI/2}:{x:s.x+(p.side?STEP-gridSidewalk(s.x+STEP,true):gridSidewalk(s.x,true)),z:s.z+24+u,yaw:q<len?Math.PI:0}}
 function population(s,time,rain=0){if(s.excluded)return 0;const day=time>=420&&time<1200,night=s.theme[0]==='leisure';return Math.max(1,Math.round(s.people.length*(night?(day?.5:1):(day?1:.45))*(rain===2?.65:1)))}
 function nearest(p){let best=null,dist=Infinity;for(const e of edges){const a=nodes[e.a],b=nodes[e.b],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(e.length*e.length))),x=a.x+t*dx,z=a.z+t*dz,d=(p.x-x)**2+(p.z-z)**2;if(d<dist){dist=d;best={e,x,z,t,offset:Math.sqrt(d)}}}return best}
 function route(from,to){
