@@ -2,6 +2,7 @@
 import functools,http.server,threading,json,time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+import os
 def rig_fixture():
  # Synthetic CI fixture only: no likeness or production character asset.
  import struct,base64
@@ -28,7 +29,7 @@ root=Path('release').resolve();out=Path('world61-results');out.mkdir(exist_ok=Tr
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
- b=pw.chromium.launch(headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+ b=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_BIN"),headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  p=b.new_page(viewport={'width':800,'height':450},accept_downloads=True)
  p.on('console',lambda m: print('BROWSER CONSOLE:',m.text,flush=True) if m.type=='error' else None)
  errors=[];p.on('pageerror',lambda e:(errors.append(e.stack or str(e)),print('BROWSER ERROR:',str(e),flush=True)))

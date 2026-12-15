@@ -5,16 +5,16 @@ No position or speed assignments after initial setup. No gl.finish or forced wor
 import functools,http.server,threading,json,time,os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-root=Path('release').resolve();out=Path('world61-results');out.mkdir(exist_ok=True)
+root=Path('release').resolve();out=Path(os.getenv('RESULTS_DIR','world61-results'));out.mkdir(exist_ok=True)
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
- b=pw.chromium.launch(headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+ b=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_BIN"),headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  p=b.new_page(viewport={'width':800,'height':450},accept_downloads=True)
  p.on('console',lambda m: print('BROWSER CONSOLE:',m.text,flush=True) if m.type=='error' else None)
  errors=[];p.on('pageerror',lambda e:errors.append(e.stack or str(e)))
  axis=os.getenv('ROUTE_AXIS','z');startcoord=-1870 if axis=='z' else -2980;targetcoord=7090 if axis=='z' else 2980;fixed=-600 if axis=='z' else 1710
- report={'passed':False,'routeCompleted':False,'axis':axis,'start':startcoord,'target':targetcoord,'renderer':'SwiftShader, not hardware'}
+ report={'passed':False,'routeCompleted':False,'axis':axis,'start':startcoord,'target':targetcoord,'renderer':'SwiftShader, not hardware','vehicle':'Амбра LX','topKmh':122.4}
  records=[]
  try:
   p.goto('http://127.0.0.1:'+str(server.server_port)+'/',timeout=60000)
@@ -25,22 +25,22 @@ with sync_playwright() as pw:
   failure=p.locator('#startupError')
   assert not failure.count(),failure.inner_text() if failure.count() else ''
   assert p.locator('#hud').is_visible(),errors
-  p.evaluate("""([axis,start,fixed])=>{const {g,state,opt}=__qa;opt.dynamicResolution=false;state.world.apply();g.drive=true;g.x=g.car.x=axis==='z'?fixed:start;g.z=g.car.z=axis==='z'?start:fixed;g.yaw=g.car.yaw=axis==='z'?Math.PI:Math.PI/2;__aysuRegionActive.update(g.x,g.z,1);state.world.resetFleet();window.__soak61={active:0,last:null,frames:0,long50:0,long100:0,max:0,lost:false};document.querySelector('#view canvas').addEventListener('webglcontextlost',()=>__soak61.lost=true);function frame(t){const s=__soak61,a=__qa.state.mode==='play'&&!__qa.state.panel&&!document.hidden;if(a&&s.last!==null){const d=t-s.last;s.active+=d;s.frames++;s.long50+=d>50;s.long100+=d>100;s.max=Math.max(d,s.max)}s.last=a?t:null;requestAnimationFrame(frame)}requestAnimationFrame(frame)}""",[axis,startcoord,fixed])
+  p.evaluate("""([axis,start,fixed])=>{const {g,state,opt}=__qa;opt.dynamicResolution=false;state.world.apply();g.vehicles[10]={color:3,damage:0};g.activeModel=10;g.car.kind=10;g.drive=true;g.x=g.car.x=axis==='z'?fixed:start;g.z=g.car.z=axis==='z'?start:fixed;g.yaw=g.car.yaw=axis==='z'?Math.PI:Math.PI/2;__aysuRegionActive.update(g.x,g.z,1);state.world.resetFleet();window.__soak61={active:0,last:null,frames:0,long50:0,long100:0,max:0,lost:false};document.querySelector('#view canvas').addEventListener('webglcontextlost',()=>__soak61.lost=true);function frame(t){const s=__soak61,a=__qa.state.mode==='play'&&!__qa.state.panel&&!document.hidden;if(a&&s.last!==null){const d=t-s.last;s.active+=d;s.frames++;s.long50+=d>50;s.long100+=d>100;s.max=Math.max(d,s.max)}s.last=a?t:null;requestAnimationFrame(frame)}requestAnimationFrame(frame)}""",[axis,startcoord,fixed])
   direction='w';p.keyboard.down(direction);turns=0;start=time.monotonic();lastz=startcoord;lastprogress=start;nextlog=0;distance=0
   while True:
-   p.wait_for_timeout(3000)
-   m=p.evaluate("""()=>({x:__qa.g.x,z:__qa.g.z,drive:__qa.g.drive,mode:__qa.state.mode,panel:__qa.state.panel||null,stats:{...__aysuWorld61Active.stats},render:__qa.state.world.renderStats(),heap:performance.memory?.usedJSHeapSize??null,soak:{...__soak61}})""")
+   p.wait_for_timeout(350 if abs(lastz-targetcoord)<190 or abs(lastz-startcoord)<100 else 2100)
+   m=p.evaluate("""()=>({movement:globalThis.__aysuMovementStats,x:__qa.g.x,z:__qa.g.z,drive:__qa.g.drive,mode:__qa.state.mode,panel:__qa.state.panel||null,stats:{...__aysuWorld61Active.stats},render:__qa.state.world.renderStats(),heap:performance.memory?.usedJSHeapSize??null,soak:{...__soak61}})""")
    now=time.monotonic();distance+=abs(m[axis]-lastz)
    if abs(m[axis]-lastz)>.25:lastprogress=now
    lastz=m[axis];m['seconds']=now-start;m['distance']=distance
    if now-start>=nextlog:
-    records.append(m);(out/'soak-snapshots.json').write_text(json.dumps(records,indent=2));print('SOAK61:',json.dumps(m),flush=True);nextlog+=60
+    records.append(m);(out/'soak-snapshots.json').write_text(json.dumps(records,indent=2));print('SOAK61:',json.dumps(m),flush=True);nextlog+=20
    assert not errors and not m['soak']['lost'],errors
    assert m['stats']['loaded']<=9,m
    if not report['routeCompleted'] and m[axis]>=targetcoord:
     report['routeCompleted']=True;report['routeSeconds']=now-start;report['routeDistance']=m[axis]-startcoord;report['meanRealKmh']=report['routeDistance']/report['routeSeconds']*3.6
     print('ROUTE61:',json.dumps(report),flush=True)
-   if axis=='x' and report['routeCompleted']:break
+   if report['routeCompleted'] and (axis=='x' or os.getenv('CROSS_ONLY')=='1'):break
    if m['soak']['active']>=3600000:break
    if now-start>4500:raise AssertionError('3600 active seconds not reached')
    if now-lastprogress>180:raise AssertionError('No vehicle progress in 180 s')
@@ -51,7 +51,7 @@ with sync_playwright() as pw:
     print('TURN61:',json.dumps({'axis':axis,'position':m[axis],'direction':direction,'turns':turns}),flush=True)
    reject=p.locator('#life50 button').filter(has_text='Сбросить / игнорировать')
    if reject.count():reject.first.click(timeout=15000)
-  p.keyboard.up(direction);report.update({'activeSeconds':m['soak']['active']/1000,'wallSeconds':now-start,'distance':distance,'frames':m['soak']['frames'],'meanFPS':m['soak']['frames']*1000/m['soak']['active'],'over50':m['soak']['long50'],'over100':m['soak']['long100'],'maxFrameMs':m['soak']['max'],'turns':turns,'passed':report['routeCompleted'] and report['routeSeconds']<=300 and (axis=='x' or (turns>0 and m['soak']['active']>=3600000))})
+  p.keyboard.up(direction);report.update({'activeSeconds':m['soak']['active']/1000,'wallSeconds':now-start,'distance':distance,'frames':m['soak']['frames'],'meanFPS':m['soak']['frames']*1000/m['soak']['active'],'over50':m['soak']['long50'],'over100':m['soak']['long100'],'maxFrameMs':m['soak']['max'],'turns':turns,'crossingOnly':os.getenv('CROSS_ONLY')=='1','passed':report['routeCompleted'] and report['routeSeconds']<=300 and (axis=='x' or os.getenv('CROSS_ONLY')=='1' or (turns>0 and m['soak']['active']>=3600000))})
   assert report['passed'],'Full route not completed'
  except Exception as e:report['failure']=str(e);raise
  finally:
