@@ -11,6 +11,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
  b=pw.chromium.launch(headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  p=b.new_page(viewport={'width':800,'height':450},accept_downloads=True)
+ p.on('console',lambda m: print('BROWSER CONSOLE:',m.text,flush=True) if m.type=='error' else None)
  errors=[];p.on('pageerror',lambda e:errors.append(e.stack or str(e)))
  axis=os.getenv('ROUTE_AXIS','z');startcoord=-1870 if axis=='z' else -2980;targetcoord=7090 if axis=='z' else 2980;fixed=-600 if axis=='z' else 1710
  report={'passed':False,'routeCompleted':False,'axis':axis,'start':startcoord,'target':targetcoord,'renderer':'SwiftShader, not hardware'}
@@ -19,7 +20,11 @@ with sync_playwright() as pw:
   p.goto('http://127.0.0.1:'+str(server.server_port)+'/',timeout=60000)
   assert p.evaluate('typeof window.__qa==="object" && typeof window.__aysuGrid61==="object" && typeof window.__aysuWorld61==="object"'),errors
   p.evaluate('()=>Object.assign(__qa.opt,__qa.presets[0],{muted:true,trees:1,res:60,shadows:0,water:0,effects:0,aa:false,traffic:1,crowd:1,rain:0})')
-  p.locator('[data-do=new]').click(timeout=15000);p.wait_for_selector('#hud',state='visible',timeout=240000)
+  p.locator('[data-do=new]').click(timeout=15000)
+  p.wait_for_function("()=>!document.querySelector('#hud').hidden||!!document.querySelector('#startupError')",timeout=240000)
+  failure=p.locator('#startupError')
+  assert not failure.count(),failure.inner_text() if failure.count() else ''
+  assert p.locator('#hud').is_visible(),errors
   p.evaluate("""([axis,start,fixed])=>{const {g,state,opt}=__qa;opt.dynamicResolution=false;state.world.apply();g.drive=true;g.x=g.car.x=axis==='z'?fixed:start;g.z=g.car.z=axis==='z'?start:fixed;g.yaw=g.car.yaw=axis==='z'?Math.PI:Math.PI/2;__aysuRegionActive.update(g.x,g.z,1);state.world.resetFleet();window.__soak61={active:0,last:null,frames:0,long50:0,long100:0,max:0,lost:false};document.querySelector('#view canvas').addEventListener('webglcontextlost',()=>__soak61.lost=true);function frame(t){const s=__soak61,a=__qa.state.mode==='play'&&!__qa.state.panel&&!document.hidden;if(a&&s.last!==null){const d=t-s.last;s.active+=d;s.frames++;s.long50+=d>50;s.long100+=d>100;s.max=Math.max(d,s.max)}s.last=a?t:null;requestAnimationFrame(frame)}requestAnimationFrame(frame)}""",[axis,startcoord,fixed])
   direction='KeyW';p.keyboard.down(direction);start=time.monotonic();lastz=startcoord;lastprogress=start;nextlog=0;distance=0
   while True:
