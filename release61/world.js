@@ -70,10 +70,11 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
  // Traffic uses the existing vehicle factory, with a bounded pool and deterministic lane circuits.
  const traffic=Array.from({length:8},(_,i)=>{
   const a=makeCar([0x526978,0x977a63,0x52595d,0xbcbab0][i%4],['sedan','hatch','van','suv'][i%4]);
-  const wheels=a.children.filter(o=>o.name==='wheel'),bounds=new T.Box3();a.updateMatrixWorld(true);
+  const wheels=a.children.filter(o=>o.name==='wheel'),corner=new T.Vector3();a.updateMatrixWorld(true);
   let bottom=Infinity;
-  for(const wheel of wheels){bounds.setFromObject(wheel);bottom=Math.min(bottom,bounds.min.y);wheel.rotation.order='YXZ'}
-  if(!Number.isFinite(bottom)){bounds.setFromObject(a);bottom=bounds.min.y}
+  function measure(root){root.traverse(o=>{if(!o.geometry)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;if(!b)return;for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){corner.set(x,y,z).applyMatrix4(o.matrixWorld);bottom=Math.min(bottom,corner.y)}})}
+  for(const wheel of wheels){measure(wheel);wheel.rotation.order='YXZ'}
+  if(!Number.isFinite(bottom))measure(a)
   const groundOffset=Number.isFinite(bottom)?-.0-bottom:0;
   scene.add(a);a.visible=false;return {a,id:null,wheels,groundOffset,lastX:null,lastZ:null};
  });
