@@ -1,4 +1,4 @@
-name: Performance overhaul — RAF and startup profiling
+name: Performance overhaul — runtime and F3 test
 on:
   push:
     branches: [performance-overhaul]
@@ -23,11 +23,14 @@ jobs:
           python3 performance/instrument.py
           cp -a release baseline
           python3 performance/warmup.py
+          python3 performance/runtime.py
+          node --check release/assets/perf-diagnostics.js
           node --check release/game.js
       - name: Capture CPU and WebGL traces on matched highway route
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps chromium
+          python3 performance/playtest.py
           python3 performance/profile.py
           python3 performance/compare.py
       - uses: actions/upload-artifact@v4
