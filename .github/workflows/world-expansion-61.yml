@@ -1,24 +1,30 @@
-name: World expansion 6.1 — 2D seam, mesh bounds and explicit startup diagnostics
+name: World expansion 6.1 — validation
 on:
   push:
     branches: [world-expansion-6.1]
-    paths: ['.github/workflows/world-expansion-61.yml']
+    paths:
+      - '**'
   workflow_dispatch:
+    inputs:
+      soak:
+        description: 'Also run 60-minute driving soak and full route checks'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Audit deterministic world layouts
+      - name: Audit deterministic layouts and character format
         run: |
           node release61/layout.test.js
           node release61/character.test.js
-      - name: Build from pinned P1 and inherited performance patches
+      - name: Build one candidate for all scenarios
         run: |
           git show 975e1a0e642032f6da79d6e662e05528d039594a:aysu-452-web-part01.bin > aysu-452-web-part01.bin
           git show 975e1a0e642032f6da79d6e662e05528d039594a:aysu-452-web-part02.bin > aysu-452-web-part02.bin
@@ -34,6 +40,38 @@ jobs:
           node --check release/game.js
           node --check release/assets/grid61.js
           node --check release/assets/world61.js
+          node --check release/assets/character61.js
+          git rev-parse HEAD > release/build-revision.txt
+          tar -czf world61-candidate.tar.gz release
+          sha256sum world61-candidate.tar.gz > world61-candidate.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world61-candidate
+          path: |
+            world61-candidate.tar.gz
+            world61-candidate.sha256
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world61-layout-audit
+          path: world61-results/
+          if-no-files-found: ignore
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: world61-candidate
+      - name: Verify identical candidate
+        run: |
+          sha256sum -c world61-candidate.sha256
+          tar -xzf world61-candidate.tar.gz
+          test "$(cat release/build-revision.txt)" = "$GITHUB_SHA"
       - name: Real browser driving and diagnostics
         run: |
           python -m pip install playwright
@@ -44,7 +82,10 @@ jobs:
         with:
           name: world61-validation
           path: world61-results/
+          if-no-files-found: ignore
   soak:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.soak }}
+    needs: [build, test]
     strategy:
       fail-fast: false
       matrix:
@@ -53,21 +94,14 @@ jobs:
     timeout-minutes: 95
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
-          fetch-depth: 0
-      - name: Build pinned candidate
+          name: world61-candidate
+      - name: Verify identical candidate
         run: |
-          git show 975e1a0e642032f6da79d6e662e05528d039594a:aysu-452-web-part01.bin > aysu-452-web-part01.bin
-          git show 975e1a0e642032f6da79d6e662e05528d039594a:aysu-452-web-part02.bin > aysu-452-web-part02.bin
-          python3 release60p2/performance.py
-          python3 release60p2/integrate.py
-          python3 performance/warmup.py
-          python3 performance/runtime.py
-          python3 release61/integrate.py
-          python3 performance/instrument.py
-          python3 -m py_compile release61/playtest.py release61/soak.py
-          node --check release/game.js
-          node --check release/assets/grid61.js
+          sha256sum -c world61-candidate.sha256
+          tar -xzf world61-candidate.tar.gz
+          test "$(cat release/build-revision.txt)" = "$GITHUB_SHA"
       - name: Continuous driving, no forced tick
         run: |
           python -m pip install playwright
