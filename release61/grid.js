@@ -38,8 +38,21 @@ const X=Array.from({length:NX+1},(_,i)=>MINX+i*STEP),Z=Array.from({length:NZ+1},
 const nodes=[],adj=[],edges=[];
 const nid=(ix,iz)=>iz*(NX+1)+ix;
 for(let iz=0;iz<=NZ;iz++)for(let ix=0;ix<=NX;ix++){nodes.push({x:X[ix],z:Z[iz]});adj.push([])}
-function edge(a,b,w){const p=nodes[a],q=nodes[b];if(coreInterior((p.x+q.x)/2,(p.z+q.z)/2))return;const length=Math.hypot(q.x-p.x,q.z-p.z),e={a,b,length,w};edges.push(e);adj[a].push([b,length]);adj[b].push([a,length])}
+function edge(a,b,w,legacy=false){const p=nodes[a],q=nodes[b];if(!legacy&&coreInterior((p.x+q.x)/2,(p.z+q.z)/2))return;const length=Math.hypot(q.x-p.x,q.z-p.z),e={a,b,length,w,legacy};edges.push(e);adj[a].push([b,length]);adj[b].push([a,length])}
 for(let iz=0;iz<=NZ;iz++)for(let ix=0;ix<=NX;ix++){if(ix<NX)edge(nid(ix,iz),nid(ix+1,iz),roadWidth(Z[iz],false));if(iz<NZ)edge(nid(ix,iz),nid(ix,iz+1),roadWidth(X[ix],true))}
+// Actual inherited streets from map.js and region49.js. Connect at (0,1110).
+const lookup=new Map(nodes.map((p,i)=>[p.x+','+p.z,i]));
+function nodeAt(x,z){const key=x+','+z;if(lookup.has(key))return lookup.get(key);const i=nodes.length;nodes.push({x,z});adj.push([]);lookup.set(key,i);return i}
+function segment(x,z,xx,zz,w=10){edge(nodeAt(x,z),nodeAt(xx,zz),w,true)}
+const oldX=[-96,-48,0,48,81,96],oldZ=[18,60,102,144];
+for(const z of oldZ)for(let i=1;i<oldX.length;i++)segment(oldX[i-1],z,oldX[i],z);
+for(const x of [-96,-48,0,48,96])for(let i=1;i<oldZ.length;i++)segment(x,oldZ[i-1],x,oldZ[i]);
+segment(0,144,0,198);segment(0,198,81,198,8);segment(81,144,81,198,8);
+segment(0,198,0,246);segment(0,246,0,250);
+const regionalZ=[250,394,538,682,826,970,1110];
+for(let i=0;i<regionalZ.length-1;i++){const z=regionalZ[i];segment(-120,z,0,z);segment(0,z,120,z);
+ for(const x of [-120,0,120]){if(x!==0&&i===regionalZ.length-2)continue;segment(x,z,x,regionalZ[i+1],x===0?16:10);}
+}
 const districts=theme.map((t,i)=>({id:i,theme:t,name:t[1],point:{id:'region-61-'+i,name:t[1],sym:'MapPin',x:MINX+(i%4*5+2)*STEP+28,z:MINZ+(Math.floor(i/4)*5+2)*STEP+30,description:'Район расширения 6.1'}}));
 function rand(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
 const layouts=[];
@@ -73,7 +86,6 @@ function position(s,p,time,day){const len=STEP-48,q=((p.phase*len*2+((Math.max(0
 function population(s,time,rain=0){if(s.excluded)return 0;const day=time>=420&&time<1200,night=s.theme[0]==='leisure';return Math.max(1,Math.round(s.people.length*(night?(day?.5:1):(day?1:.45))*(rain===2?.65:1)))}
 function nearest(p){let best=null,dist=Infinity;for(const e of edges){const a=nodes[e.a],b=nodes[e.b],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(e.length*e.length))),x=a.x+t*dx,z=a.z+t*dz,d=(p.x-x)**2+(p.z-z)**2;if(d<dist){dist=d;best={e,x,z,t,offset:Math.sqrt(d)}}}return best}
 function route(from,to){
- if(coreInterior(from.x,from.z)||coreInterior(to.x,to.z))return null; // old core routing remains handled by original map until its own graph is integrated
  const a=nearest(from),b=nearest(to);if(!a||!b)return null;
  if(a.e===b.e){const length=Math.hypot(a.x-b.x,a.z-b.z);return {points:[{x:a.x,z:a.z},{x:b.x,z:b.z}],length,etaSeconds:length/20,accessOffset:a.offset+b.offset}}
  const dist=new Float64Array(nodes.length);dist.fill(Infinity);const parent=new Int32Array(nodes.length);parent.fill(-1);const seen=new Uint8Array(nodes.length);
@@ -85,7 +97,7 @@ function route(from,to){
 let cached=null;
 function cachedRoute(from,to){if(cached&&Math.hypot(cached.x-from.x,cached.z-from.z)<20&&cached.tx===to.x&&cached.tz===to.z)return cached.result;const result=route(from,to);cached={x:from.x,z:from.z,tx:to.x,tz:to.z,result};return result}
 function map(ctx,rect,px,pz,mini,k,g){for(const s of layouts){if(s.excluded||mini&&(Math.abs(g.x-s.x-150)>250||Math.abs(g.z-s.z-150)>250))continue;rect(s.x,s.z,STEP,STEP,'#53674f');if(mini||k>.08)for(const b of [...s.buildings,...s.venues])rect(b.x-b.w/2,b.z-b.d/2,b.w,b.d,'#39454a');for(const f of s.features)if(f.kind==='lake')rect(f.x-f.w/2,f.z-f.d/2,f.w,f.d,'#397c90')}
- for(const e of edges){const a=nodes[e.a],b=nodes[e.b];if(mini&&Math.abs(g.x-(a.x+b.x)/2)>300||mini&&Math.abs(g.z-(a.z+b.z)/2)>300)continue;rect(Math.min(a.x,b.x)-e.w/2,Math.min(a.z,b.z)-e.w/2,Math.abs(b.x-a.x)+e.w,Math.abs(b.z-a.z)+e.w,'#a5a69e')}
+ for(const e of edges){if(e.legacy)continue;const a=nodes[e.a],b=nodes[e.b];if(mini&&Math.abs(g.x-(a.x+b.x)/2)>300||mini&&Math.abs(g.z-(a.z+b.z)/2)>300)continue;rect(Math.min(a.x,b.x)-e.w/2,Math.min(a.z,b.z)-e.w/2,Math.abs(b.x-a.x)+e.w,Math.abs(b.z-a.z)+e.w,'#a5a69e')}
 }
 const api={MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior,northConnector};
 globalThis.__aysuGrid61=api;if(typeof module!=='undefined')module.exports=api;
