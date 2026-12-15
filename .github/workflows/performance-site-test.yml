@@ -1,0 +1,75 @@
+name: Performance test site — live smoke and shader variants
+on:
+  push:
+    branches: [performance-overhaul]
+    paths: ['.github/workflows/performance-site-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check live test deployment and F3 export
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python3 - <<'PY'
+          import json
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+            b=pw.chromium.launch(headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+            p=b.new_page(viewport={'width':800,'height':450},accept_downloads=True)
+            errors=[]
+            p.on('pageerror',lambda e:(errors.append(str(e)),print('LIVE ERROR:',str(e),flush=True)))
+            response=p.goto('https://tihiy-bereg-performance-test.onrender.com/',timeout=120000)
+            assert response.ok,response.status
+            assert p.evaluate('typeof __aysuPerf==="object"'),errors
+            p.locator('[data-do=new]').click(timeout=15000)
+            p.wait_for_selector('#hud',state='visible',timeout=240000)
+            p.keyboard.press('F3')
+            p.wait_for_timeout(3000)
+            assert p.get_by_text('Экспорт JSON',exact=True).is_visible()
+            p.keyboard.down('KeyW');p.wait_for_timeout(4000);p.keyboard.up('KeyW')
+            with p.expect_download() as d:p.get_by_text('Экспорт JSON',exact=True).click()
+            d.value.save_as('live-f3.json')
+            report=json.load(open('live-f3.json'))
+            assert len(report['frames'])>2 and report['hardware']['api']=='WebGL2',report
+            assert not errors,errors
+            print('LIVE SMOKE:',json.dumps({'http':response.status,'frames':len(report['frames']),'hardware':report['hardware'],'summary':report['summary']}),flush=True)
+            b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-f3-diagnostic
+          path: live-f3.json
+          if-no-files-found: ignore
+  shader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Prepare candidate
+        run: |
+          python3 release60p2/performance.py
+          python3 release60p2/integrate.py
+          python3 performance/warmup.py
+          python3 performance/runtime.py
+          python3 performance/instrument.py
+          node --check release/game.js
+          node --check release/assets/perf-diagnostics.js
+      - name: Audit graphics variants
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python3 performance/shader_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shader-audit
+          path: profile-results/
+          if-no-files-found: ignore
