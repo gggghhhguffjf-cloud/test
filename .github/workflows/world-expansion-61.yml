@@ -1,4 +1,4 @@
-name: World expansion 6.1 — 2D seam, wheel contact and continuous drives
+name: World expansion 6.1 — 2D seam, mesh bounds and explicit startup diagnostics
 on:
   push:
     branches: [world-expansion-6.1]
