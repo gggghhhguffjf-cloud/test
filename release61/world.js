@@ -30,6 +30,8 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
    const width=grid.roadWidth(v,axis==='x');
    const xx=axis==='x'?s.x+width/2+1.4:s.x+STEP/2,zz=axis==='x'?s.z+STEP/2:s.z+width/2+1.4;
    owned.push(surface(group,'concrete_pavers_02',xx,zz,axis==='x'?2.8:STEP-24,axis==='x'?STEP-24:2.8,.025,0xd4cbb9).geometry);
+   const far=axis==='x'?s.x+STEP:s.z+STEP,offset=grid.roadWidth(far,axis==='x')/2+1.4;
+   owned.push(surface(group,'concrete_pavers_02',axis==='x'?far-offset:xx,axis==='z'?far-offset:zz,axis==='x'?2.8:STEP-24,axis==='x'?STEP-24:2.8,.025,0xd4cbb9).geometry);
    for(let k=24;k<STEP-12;k+=18){const x=axis==='x'?s.x:s.x+k,z=axis==='x'?s.z+k:s.z;put(box,neutral,0xe7e3d6,x,.035,z,axis==='x'?.13:5,.015,axis==='x'?5:.13);
     if(k%36===24){const lx=x+(axis==='x'?width/2+4:0),lz=z+(axis==='z'?width/2+4:0);put(cyl,neutral,0x424c4e,lx,2.65,lz,.15,5.3,.15);block(lx,lz,.30,.30,5.3);put(box,glow,0xffffff,lx,5.3,lz,1.4,.15,.4)}
    }
