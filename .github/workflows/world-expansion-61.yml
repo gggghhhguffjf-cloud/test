@@ -2,8 +2,8 @@ name: World expansion 6.1 — validation
 on:
   push:
     branches: [world-expansion-6.1]
-    paths:
-      - '**'
+  pull_request:
+    branches: [world-expansion-6.1]
   workflow_dispatch:
     inputs:
       soak:
@@ -26,22 +26,11 @@ jobs:
           node release61/character.test.js
       - name: Build one candidate for all scenarios
         run: |
-          git show 975e1a0e642032f6da79d6e662e05528d039594a:aysu-452-web-part01.bin > aysu-452-web-part01.bin
-          git show 975e1a0e642032f6da79d6e662e05528d039594a:aysu-452-web-part02.bin > aysu-452-web-part02.bin
-          python3 release60p2/performance.py
-          python3 release60p2/integrate.py
-          python3 performance/warmup.py
-          python3 performance/runtime.py
-          python3 release61/integrate.py
-          python3 release61/character-integrate.py
-          python3 release61/vendor_character.py
-          python3 performance/instrument.py
-          python3 -m py_compile release61/playtest.py release61/soak.py
+          python3 release61/build.py
+          python3 release61/verify.py
+          python3 -m py_compile release61/*.py
           node --check release/game.js
-          node --check release/assets/grid61.js
-          node --check release/assets/world61.js
-          node --check release/assets/character61.js
-          git rev-parse HEAD > release/build-revision.txt
+          for script in release/assets/*.js; do node --check "$script"; done
           tar -czf world61-candidate.tar.gz release
           sha256sum world61-candidate.tar.gz > world61-candidate.sha256
       - uses: actions/upload-artifact@v4
@@ -58,6 +47,25 @@ jobs:
           name: world61-layout-audit
           path: world61-results/
           if-no-files-found: ignore
+  unit:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: world61-candidate
+      - run: |
+          sha256sum -c world61-candidate.sha256
+          tar -xzf world61-candidate.tar.gz
+          python3 release61/verify.py
+          node release61/timing.test.js
+          node release61/vehicle.test.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timing-and-vehicle
+          path: world61-results/
   test:
     needs: build
     runs-on: ubuntu-latest
@@ -83,9 +91,31 @@ jobs:
           name: world61-validation
           path: world61-results/
           if-no-files-found: ignore
+  performance:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: world61-candidate
+      - run: |
+          sha256sum -c world61-candidate.sha256
+          tar -xzf world61-candidate.tar.gz
+          python3 release61/verify.py
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python3 release61/frames.py
+          python3 release61/report.py world61-results/stationary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world61-stationary
+          path: world61-results/
+          if-no-files-found: error
   soak:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.soak }}
-    needs: [build, test]
+    needs: [build, unit, test, performance]
     strategy:
       fail-fast: false
       matrix:
