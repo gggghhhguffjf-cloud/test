@@ -17,7 +17,7 @@ sub('Math.min(W / 550,H / 1180)','Math.min(W / 6200,H / 9200)')
 sub('c.regionOverview ? 550 :','c.regionOverview ? 2610 :')
 sub('const site=[...globalThis.__aysuRegion.points,...globalThis.__aysuPlaces60.markers].find(q=>q.id===p.id);','const site=[...globalThis.__aysuRegion.points,...globalThis.__aysuPlaces60.markers].find(q=>q.id===p.id);')
 # GPS draws shortest graph path in the new area; retain old map route as fallback.
-sub("            if(dest.z>246||base_2.g.z>246){ctx.lineTo(px(0),pz(base_2.g.z));ctx.lineTo(px(0),pz(dest.z));}", """            const graph61=globalThis.__aysuGrid61.route(base_2.g,dest);
+sub("            if(dest.z>246||base_2.g.z>246){ctx.lineTo(px(0),pz(base_2.g.z));ctx.lineTo(px(0),pz(dest.z));}", """            const graph61=globalThis.__aysuGrid61.cachedRoute(base_2.g,dest);
             if(graph61){for(const q of graph61.points)ctx.lineTo(px(q.x),pz(q.z));c.route61=graph61;}
             else if(dest.z>246||base_2.g.z>246){ctx.lineTo(px(0),pz(base_2.g.z));ctx.lineTo(px(0),pz(dest.z));c.route61=null;}""")
 # Update exploration denominator from actual marker count.
