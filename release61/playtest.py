@@ -2,6 +2,28 @@
 import functools,http.server,threading,json,time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+def rig_fixture():
+ # Synthetic CI fixture only: no likeness or production character asset.
+ import struct,base64
+ blob=bytearray();views=[];accessors=[]
+ def acc(fmt,vals,kind,count,typ,**extra):
+  while len(blob)%4:blob.append(0)
+  offset=len(blob);raw=struct.pack('<'+fmt,*vals);blob.extend(raw)
+  views.append({'buffer':0,'byteOffset':offset,'byteLength':len(raw)})
+  accessors.append({'bufferView':len(views)-1,'componentType':kind,'count':count,'type':typ,**extra})
+  return len(accessors)-1
+ pos=acc('9f',[-.2,0,0,.2,0,0,0,1.7,0],5126,3,'VEC3',min=[-.2,0,0],max=[.2,1.7,0])
+ joints=acc('12H',[0,0,0,0,0,0,0,0,1,0,0,0],5123,3,'VEC4')
+ weights=acc('12f',[1,0,0,0]*3,5126,3,'VEC4')
+ ibm=acc('240f',[1 if i%5==0 else 0 for i in range(16)]*15,5126,15,'MAT4')
+ times=acc('2f',[0,1],5126,2,'SCALAR',min=[0],max=[1])
+ motion=acc('6f',[0,0,0,0,.15,0],5126,2,'VEC3')
+ names=['idle','walk','run','jump','drive','punch','kick','aim','fire','enter','exit']
+ nodes=[{'name':'Joint0','children':list(range(1,15))}]+[{'name':'Joint'+str(i)} for i in range(1,15)]+[{'name':'TestMesh','mesh':0,'skin':0}]
+ doc={'asset':{'version':'2.0'},'scene':0,'scenes':[{'nodes':[0,15]}],'nodes':nodes,'skins':[{'joints':list(range(15)),'skeleton':0,'inverseBindMatrices':ibm}],'meshes':[{'primitives':[{'attributes':{'POSITION':pos,'JOINTS_0':joints,'WEIGHTS_0':weights},'material':0}]}],'materials':[{'doubleSided':True,'pbrMetallicRoughness':{'baseColorFactor':[.2,.5,.7,1]}}],'animations':[{'name':n,'samplers':[{'input':times,'output':motion,'interpolation':'LINEAR'}],'channels':[{'sampler':0,'target':{'node':1,'path':'translation'}}]} for n in names],'bufferViews':views,'accessors':accessors,'buffers':[{'byteLength':len(blob)}]}
+ data=json.dumps(doc,separators=(',',':')).encode();data+=b' '*((-len(data))%4);blob+=b'\x00'*((-len(blob))%4)
+ glb=struct.pack('<III',0x46546c67,2,12+8+len(data)+8+len(blob))+struct.pack('<II',len(data),0x4e4f534a)+data+struct.pack('<II',len(blob),0x004e4942)+blob
+ return base64.b64encode(glb).decode()
 root=Path('release').resolve();out=Path('world61-results');out.mkdir(exist_ok=True)
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -50,6 +72,17 @@ with sync_playwright() as pw:
   assert before['money']-after['money']==8 and after['apple']==before['apple']+1,(before,after)
   p.screenshot(path=str(out/'shop.png'))
   print('SHOP61:',json.dumps({'venue':v['name'],'before':before,'after':after}),flush=True)
+  # Actual GLTFLoader, WebGL compilation, attached skinned mesh and advancing mixer.
+  rig=p.evaluate("""async encoded=>{const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));return await __aysuCharacter61Active.load(bytes.buffer)}""",rig_fixture())
+  assert rig['bones']>=15 and rig['skins']>=1 and 'walk' in rig['clips'],rig
+  p.wait_for_timeout(1000)
+  status=p.evaluate('()=>__aysuCharacter61Active.status()')
+  assert status['active'] and status['animationTime']>0,status
+  p.screenshot(path=str(out/'rig-fixture.png'))
+  p.evaluate('()=>__aysuCharacter61Active.restore()')
+  assert not p.evaluate('()=>__aysuCharacter61Active.status().active')
+  (out/'rig-runtime.json').write_text(json.dumps({'fixture':'synthetic CI rig, NOT Otabek','loaded':rig,'runtime':status,'restored':True},indent=2))
+  assert not errors,errors
   (out/'drive.json').write_text(json.dumps(records,indent=2))
   print('DRIVE61 FINAL:',json.dumps({'distance':records[-1]['z']-1090,'seconds':records[-1]['elapsed'],'stats':records[-1]['stats'],'pageErrors':errors}),flush=True)
  finally:b.close();server.shutdown()
