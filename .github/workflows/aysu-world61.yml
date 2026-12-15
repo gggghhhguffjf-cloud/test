@@ -1,4 +1,4 @@
-name: Aysu 6.1 — world geometry and streaming
+name: Aysu 6.1 — world geometry and streaming validation
 on:
   push:
     branches: [world-expansion-61]
