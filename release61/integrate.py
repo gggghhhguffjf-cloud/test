@@ -18,6 +18,7 @@ sub('c.regionOverview ? 550 :','c.regionOverview ? 4500 :')
 sub('const site=[...globalThis.__aysuRegion.points,...globalThis.__aysuPlaces60.markers].find(q=>q.id===p.id);','const site=[...globalThis.__aysuRegion.points,...globalThis.__aysuPlaces60.markers].find(q=>q.id===p.id);')
 # Update exploration denominator from actual marker count.
 s=s.replace("+' / 6</p>'","+' / '+globalThis.__aysuRegion.points.length+'</p>'")
+sub("    progress(1, 'Город готов');", """    progress(.997,'Подготовка расширенных районов');\n    globalThis.__aysuWarm51.world61Passes=await world61.warm(renderer,cam);\n    world61.update(.2,0);\n    progress(1, 'Город готов');""")
 # Separate candidate identity, unchanged localStorage save key.
 s=s.replace('6.0.0-preview.2','6.1.0-world-preview.1')
 p.write_text(s)
@@ -26,3 +27,6 @@ s,n=re.subn(r'(<script src="game\.js[^"]*"></script>)',r'<script src="assets/wor
 p.write_text(s)
 Path('release/assets/world61.js').write_bytes(Path('release61/world.js').read_bytes())
 print('Integrated expansion into existing map, driving road classification, collision revision and runtime')
+
+# Report extension metrics in the existing F3 export without replacing diagnostics.
+f=Path('release/assets/perf-diagnostics.js');d=f.read_text();needle='frame.sectors=globalThis.__aysuRegionActive?.stats.loaded??null;';assert d.count(needle)==1;d=d.replace(needle,needle+'frame.world61=globalThis.__aysuWorld61Active?{...globalThis.__aysuWorld61Active.stats}:null;');f.write_text(d)
