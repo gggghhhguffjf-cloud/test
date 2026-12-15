@@ -17,14 +17,14 @@ def run(pw,folder):
   data=p.evaluate("""async()=>{
    const {g,state,opt}=__qa,w=state.world,r=__aysuRegionActive;
    state.mode='benchmark';opt.dynamicResolution=false;w.apply();g.drive=true;g.time=720;g.yaw=g.car.yaw=Math.PI;w.resetFleet();
-   const rows=[];let prev=null;
+   const rows=[];let prev=null,lastCPU=null;
    for(let i=-12;i<=240;i++){
     const t=await new Promise(requestAnimationFrame);
-    if(i>0)rows.push({z:380+(i-1)*2,ms:t-prev});
+    if(i>0)rows.push({z:380+(i-1)*2,ms:t-prev,cpuMs:lastCPU});
     prev=t;if(i===240)break;
     g.x=g.car.x=0;g.z=g.car.z=380+Math.max(0,i)*2;r.update(g.x,g.z,1);
     const start=performance.now();w.tick(1/60);
-    if(i>=0)rows.lastCPU=performance.now()-start;
+    lastCPU=performance.now()-start;
    }
    return {rows,warm:__aysuWarm51,quality:{...opt}};
   }""")
