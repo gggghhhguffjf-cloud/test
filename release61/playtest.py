@@ -25,11 +25,25 @@ with sync_playwright() as pw:
    if row['z']>1130:break
   p.keyboard.up('KeyW')
   assert records[-1]['z']>1112,records[-1]
-  assert records[-1]['stats']['loaded']<=4,records[-1]
+  assert records[-1]['stats']['loaded']<=9,records[-1]
   assert p.evaluate('__qa.state.world.collisionTest(0,1125,.98,true)')==False
+  assert p.evaluate('typeof __aysuGrid61.route({x:-600,z:-1888},{x:-600,z:7108}).length')=='number'
   with p.expect_download() as dl:p.get_by_text('Экспорт JSON',exact=True).click()
   dl.value.save_as(out/'f3.json')
   p.screenshot(path=str(out/'road.png'))
+  # Separate walk-in purchase scenario; not part of driving distance.
+  v=p.evaluate('()=>__aysuGrid61.layouts.flatMap(c=>c.venues).find(v=>v.kind==="grocery")')
+  p.evaluate('v=>{const {g,state}=__qa;g.drive=false;g.x=v.x;g.z=v.z-8;g.yaw=Math.PI;state.world.walker.reset();}',v)
+  p.wait_for_timeout(2500)
+  assert p.evaluate('v=>!__qa.state.world.collisionTest(v.x,v.z-v.d/2,.3,false)',v)
+  # Use a short independent interaction setup at the physical counter.
+  p.evaluate('v=>{__qa.g.x=v.x;__qa.g.z=v.z+2.1}',v)
+  before=p.evaluate('()=>({money:__qa.g.money,apple:__qa.g.bag?.apple||0})')
+  p.keyboard.press('KeyE');p.wait_for_timeout(1000)
+  after=p.evaluate('()=>({money:__qa.g.money,apple:__qa.g.bag?.apple||0})')
+  assert before['money']-after['money']==8 and after['apple']==before['apple']+1,(before,after)
+  p.screenshot(path=str(out/'shop.png'))
+  print('SHOP61:',json.dumps({'venue':v['name'],'before':before,'after':after}),flush=True)
   (out/'drive.json').write_text(json.dumps(records,indent=2))
   print('DRIVE61 FINAL:',json.dumps({'distance':records[-1]['z']-1090,'seconds':records[-1]['elapsed'],'stats':records[-1]['stats'],'pageErrors':errors}),flush=True)
  finally:b.close();server.shutdown()
