@@ -1,4 +1,4 @@
-name: World expansion 6.1 — layout, warmup, actual road crossing and soak
+name: World expansion 6.1 — 2D map, road graph, shop and continuous drives
 on:
   push:
     branches: [world-expansion-6.1]
@@ -39,6 +39,10 @@ jobs:
           name: world61-validation
           path: world61-results/
   soak:
+    strategy:
+      fail-fast: false
+      matrix:
+        axis: [z, x]
     runs-on: ubuntu-latest
     timeout-minutes: 95
     steps:
@@ -60,10 +64,10 @@ jobs:
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps chromium
-          python3 release61/soak.py
+          ROUTE_AXIS=${{ matrix.axis }} python3 release61/soak.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: world61-soak
+          name: world61-soak-${{ matrix.axis }}
           path: world61-results/
           if-no-files-found: ignore
