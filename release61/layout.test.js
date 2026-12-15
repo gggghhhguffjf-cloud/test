@@ -7,6 +7,8 @@ for(const c of w.layouts){const d=byDistrict[c.district];if(c.excluded){assert.e
  for(const p of c.people){const q=w.position(c,p,720,1);assert(w.inside(q.x,q.z)&&!w.road(q.x,q.z),[c.i,p,q]);}
 }
 assert(npcs>=1000&&npcs<=2000,npcs);
+for(let z=1102;z<=1118;z+=.1)assert(w.inside(0,z),['north connector',z]);
+assert(!w.northConnector(20,1109));
 const starts=[{x:-600,z:w.MINZ+2},{x:w.MINX+2,z:1710},{x:-600,z:1710}],ends=[{x:-600,z:w.MAXZ-2},{x:w.MAXX-2,z:1710},{x:600,z:1710}];
 const routes=starts.map((a,i)=>{const r=w.route(a,ends[i]);assert(r);for(let j=1;j<r.points.length;j++){const p=r.points[j-1],q=r.points[j];assert(Math.abs(p.x-q.x)<.01||Math.abs(p.z-q.z)<.01);assert(!w.coreInterior((p.x+q.x)/2,(p.z+q.z)/2))}return {length:r.length,points:r.points.length,idealSecondsAt108:r.length/30}});
 assert(Math.abs(routes[0].length-8996)<.01);assert(Math.abs(routes[1].length-5996)<.01);
