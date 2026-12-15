@@ -32,9 +32,10 @@ sub('        if (!base_2.g.cruise && !base_2.state.scope && !base_2.state.swappi
         perf.mark('movement');""")
 sub('        parcel.visible = !!base_2.g.orders?.ready;','        parcel.visible = !!base_2.g.orders?.ready;\n        perf.mark("services");')
 sub('        places60.update(dt,t);','        places60.update(dt,t);\n        perf.mark("streaming");')
-sub('        renderer.setRenderTarget(post ? res : null);\n        renderer.render(scene, cam);','        perf.mark("presentation");\n        perf.renderStart(renderer);\n        renderer.setRenderTarget(post ? res : null);\n        renderer.render(scene, cam);')
+sub('        renderer.setRenderTarget(post ? res : null);','        perf.mark("presentation");\n        perf.renderStart(renderer);\n        renderer.setRenderTarget(post ? res : null);')
 sub('            renderer.render(screen, ortho);\n        }\n    }\n    function leave()', '            renderer.render(screen, ortho);\n        }\n        perf.renderEnd(renderer);perf.mark("render");\n    }\n    function leave()')
-sub('    base_1.state.world.tick(dt);','    globalThis.__aysuPerf.begin(t);\n    try{base_1.state.world.tick(dt);}finally{globalThis.__aysuPerf.end();}')
+sub('    gamepadInput();\n    if (base_1.state.mode','    gamepadInput();\n    globalThis.__aysuPerf.begin(t);\n    if (base_1.state.mode')
+sub('    base_1.state.world.tick(dt);','    try{base_1.state.world.tick(dt);}finally{globalThis.__aysuPerf.end();}')
 sub('brand();\nmenu();\nrequestAnimationFrame(frame);','globalThis.__aysuPerf.attach({g:base_1.g,state:base_1.state,opt:base_1.opt});\nbrand();\nmenu();\nrequestAnimationFrame(frame);')
 p.write_text(s)
 # The regional groups are immutable after construction; retain exact matrices and geometry.
