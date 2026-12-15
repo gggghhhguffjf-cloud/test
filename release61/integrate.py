@@ -5,6 +5,8 @@ def sub(a,b):
  global s
  assert s.count(a)==1,(a[:150],s.count(a))
  s=s.replace(a,b)
+# The inherited icon table does not include every lucide icon name. Protect all markers.
+sub('    icons[name]\n        .map(', '    (icons[name] || icons.MapPin)\n        .map(')
 # Retain previous world, UI and all save keys.
 sub('globalThis.__aysuPlaces60Active=places60;','''globalThis.__aysuPlaces60Active=places60;
     const world61=globalThis.__aysuWorld61.create(T,scene,tex,solids,base_2.g,base_2.opt,(id,variant)=>(0,actor_1.actor)(tex.neighbors,id,variant),(color,kind)=>(0,car_1.sedan)(color,env,kind,false),base_2.toast,base_2.save);
