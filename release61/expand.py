@@ -80,12 +80,19 @@ sub(needle,"""active.delete(i);
 # Existing active window loads two sectors ahead. Record actual geometry/cache count.
 sub('stats.loaded=active.size;stats.buildings=0;', 'stats.loaded=active.size;stats.cached=cache.size;stats.buildings=0;')
 p.write_text(s)
+Path('release/assets/population61.js').write_bytes(Path('release61/population.js').read_bytes())
 p=Path('release/game.js');s=p.read_text()
 sub('Math.min(W / 550,H / 1180)','Math.min(W / 550,H / (globalThis.__aysuRegion.END+100))')
 sub('c.regionOverview ? 550 :','c.regionOverview ? globalThis.__aysuRegion.END/2 :')
 sub("+' / 6</p>'","+' / '+globalThis.__aysuRegion.COUNT+'</p>'")
+sub('globalThis.__aysuPlaces60Active=places60;',"""globalThis.__aysuPlaces60Active=places60;
+    const population61=globalThis.__aysuPopulation61.create(T,scene,base_2.g,(id,variant)=>(0,actor_1.actor)(tex.neighbors,id,variant));
+    globalThis.__aysuPopulation61Active=population61;""")
+sub('        places60.update(dt,t);','        places60.update(dt,t);\\n        population61.update(dt,t);')
 # Preserve existing map key and save format; different version for the candidate.
 s=s.replace('6.0.0-preview.2','6.1.0-world-test.1')
 p.write_text(s)
-p=Path('release/index.html');p.write_text(p.read_text().replace('6.0.0-preview.2','6.1.0-world-test.1'))
+p=Path('release/index.html');html=p.read_text().replace('6.0.0-preview.2','6.1.0-world-test.1');import re
+html,n=re.subn(r'(<script src="game\.js[^\"]*"></script>)',r'<script src="assets/population61.js"></script>\1',html);assert n==1
+p.write_text(html)
 print('Expanded highway:',61*144,'metres of regional geometry; original 6 sectors preserved')
