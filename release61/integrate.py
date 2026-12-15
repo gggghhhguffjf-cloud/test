@@ -7,8 +7,9 @@ def sub(a,b):
  s=s.replace(a,b)
 # Retain previous world, UI and all save keys.
 sub('globalThis.__aysuPlaces60Active=places60;','''globalThis.__aysuPlaces60Active=places60;
-    const world61=globalThis.__aysuWorld61.create(T,scene,tex,solids,base_2.g,base_2.opt,(id,variant)=>(0,actor_1.actor)(tex.neighbors,id,variant));
+    const world61=globalThis.__aysuWorld61.create(T,scene,tex,solids,base_2.g,base_2.opt,(id,variant)=>(0,actor_1.actor)(tex.neighbors,id,variant),(color,kind)=>(0,car_1.sedan)(color,env,kind,false));
     globalThis.__aysuWorld61Active=world61;''')
+sub('    function blocked(x, z, r, drive = false, checkCamera = false, feet = 0) {','    function blocked(x, z, r, drive = false, checkCamera = false, feet = 0) {\n        if(!checkCamera&&world61.trafficBlocked(x,z,r))return true;')
 sub('const regionKey=region.stats.revision||0;','const regionKey=(region.stats.revision||0)+":"+world61.stats.revision;')
 sub('        places60.update(dt,t);','        places60.update(dt,t);\n        world61.update(dt,t);')
 sub('        region.update(origin.x,origin.z,.7);','        region.update(origin.x,origin.z,.7);\n        world61.update(.2,0);')
