@@ -12,19 +12,24 @@ sub('globalThis.__aysuPlaces60Active=places60;','''globalThis.__aysuPlaces60Acti
 sub('const regionKey=region.stats.revision||0;','const regionKey=(region.stats.revision||0)+":"+world61.stats.revision;')
 sub('        places60.update(dt,t);','        places60.update(dt,t);\n        world61.update(dt,t);')
 sub('        region.update(origin.x,origin.z,.7);','        region.update(origin.x,origin.z,.7);\n        world61.update(.2,0);')
-sub('const surfaceRoad = c.z>=246 ?', 'const surfaceRoad = c.z>=1110 ? ([-240,-120,0,120,240].some(x=>Math.abs(c.x-x)<(x===0?8:5)) || Math.abs(((c.z-1110)%330)-12)<5) : c.z>=246 ?')
-sub('Math.min(W / 550,H / 1180)','Math.min(W / 780,H / 9100)')
-sub('c.regionOverview ? 550 :','c.regionOverview ? 4500 :')
+sub('const surfaceRoad = c.z>=246 ?', 'const surfaceRoad = globalThis.__aysuGrid61.inside(c.x,c.z) ? globalThis.__aysuGrid61.road(c.x,c.z) : c.z>=246 ?')
+sub('Math.min(W / 550,H / 1180)','Math.min(W / 6200,H / 9200)')
+sub('c.regionOverview ? 550 :','c.regionOverview ? 2610 :')
 sub('const site=[...globalThis.__aysuRegion.points,...globalThis.__aysuPlaces60.markers].find(q=>q.id===p.id);','const site=[...globalThis.__aysuRegion.points,...globalThis.__aysuPlaces60.markers].find(q=>q.id===p.id);')
+# GPS draws shortest graph path in the new area; retain old map route as fallback.
+sub("            if(dest.z>246||base_2.g.z>246){ctx.lineTo(px(0),pz(base_2.g.z));ctx.lineTo(px(0),pz(dest.z));}", """            const graph61=globalThis.__aysuGrid61.route(base_2.g,dest);
+            if(graph61){for(const q of graph61.points)ctx.lineTo(px(q.x),pz(q.z));c.route61=graph61;}
+            else if(dest.z>246||base_2.g.z>246){ctx.lineTo(px(0),pz(base_2.g.z));ctx.lineTo(px(0),pz(dest.z));c.route61=null;}""")
 # Update exploration denominator from actual marker count.
 s=s.replace("+' / 6</p>'","+' / '+globalThis.__aysuRegion.points.length+'</p>'")
 sub("    progress(1, 'Город готов');", """    progress(.997,'Подготовка расширенных районов');\n    globalThis.__aysuWarm51.world61Passes=await world61.warm(renderer,cam);\n    world61.update(.2,0);\n    progress(1, 'Город готов');""")
 # Separate candidate identity, unchanged localStorage save key.
-s=s.replace('6.0.0-preview.2','6.1.0-world-preview.1')
+s=s.replace('6.0.0-preview.2','6.1.0-world-preview.2')
 p.write_text(s)
-p=Path('release/index.html');s=p.read_text().replace('6.0.0-preview.2','6.1.0-world-preview.1')
-s,n=re.subn(r'(<script src="game\.js[^"]*"></script>)',r'<script src="assets/world61.js?v=6.1.0-world-preview.1"></script>\1',s);assert n==1
+p=Path('release/index.html');s=p.read_text().replace('6.0.0-preview.2','6.1.0-world-preview.2')
+s,n=re.subn(r'(<script src="game\.js[^"]*"></script>)',r'<script src="assets/grid61.js?v=6.1.0-world-preview.2"></script><script src="assets/world61.js?v=6.1.0-world-preview.2"></script>\1',s);assert n==1
 p.write_text(s)
+Path('release/assets/grid61.js').write_bytes(Path('release61/grid.js').read_bytes())
 Path('release/assets/world61.js').write_bytes(Path('release61/world.js').read_bytes())
 print('Integrated expansion into existing map, driving road classification, collision revision and runtime')
 
