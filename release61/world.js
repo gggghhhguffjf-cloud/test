@@ -31,7 +31,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
    const xx=axis==='x'?s.x+width/2+1.4:s.x+STEP/2,zz=axis==='x'?s.z+STEP/2:s.z+width/2+1.4;
    owned.push(surface(group,'concrete_pavers_02',xx,zz,axis==='x'?2.8:STEP-24,axis==='x'?STEP-24:2.8,.025,0xd4cbb9).geometry);
    for(let k=24;k<STEP-12;k+=18){const x=axis==='x'?s.x:s.x+k,z=axis==='x'?s.z+k:s.z;put(box,neutral,0xe7e3d6,x,.035,z,axis==='x'?.13:5,.015,axis==='x'?5:.13);
-    if(k%36===24){const lx=x+(axis==='x'?width/2+4:0),lz=z+(axis==='z'?width/2+4:0);put(cyl,neutral,0x424c4e,lx,2.65,lz,.15,5.3,.15);put(box,glow,0xffffff,lx,5.3,lz,1.4,.15,.4)}
+    if(k%36===24){const lx=x+(axis==='x'?width/2+4:0),lz=z+(axis==='z'?width/2+4:0);put(cyl,neutral,0x424c4e,lx,2.65,lz,.15,5.3,.15);block(lx,lz,.30,.30,5.3);put(box,glow,0xffffff,lx,5.3,lz,1.4,.15,.4)}
    }
   }
   for(const b of s.buildings){const {x,z,w,d,h}=b;put(box,neutral,b.color,x,h/2,z,w,h,d);block(x,z,w,d,h);
@@ -68,14 +68,22 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
  function evict(i,a){root.remove(a.group);for(const o of a.group.children)if(o.isInstancedMesh)o.dispose();for(const geo of a.owned)geo.dispose();if(cache.get(i)===a)cache.delete(i)}
  const pool=Array.from({length:24},(_,i)=>{const a=makeActor(i%4,(i*3)%8);a.root.visible=false;scene.add(a.root);return {a,id:null,clock:0}});
  // Traffic uses the existing vehicle factory, with a bounded pool and deterministic lane circuits.
- const traffic=Array.from({length:8},(_,i)=>{const a=makeCar([0x526978,0x977a63,0x52595d,0xbcbab0][i%4],['sedan','hatch','van','suv'][i%4]);scene.add(a);a.visible=false;return {a,id:null}});
+ const traffic=Array.from({length:8},(_,i)=>{
+  const a=makeCar([0x526978,0x977a63,0x52595d,0xbcbab0][i%4],['sedan','hatch','van','suv'][i%4]);
+  const wheels=a.children.filter(o=>o.name==='wheel'),bounds=new T.Box3();a.updateMatrixWorld(true);
+  let bottom=Infinity;
+  for(const wheel of wheels){bounds.setFromObject(wheel);bottom=Math.min(bottom,bounds.min.y);wheel.rotation.order='YXZ'}
+  if(!Number.isFinite(bottom)){bounds.setFromObject(a);bottom=bounds.min.y}
+  const groundOffset=Number.isFinite(bottom)?-.0-bottom:0;
+  scene.add(a);a.visible=false;return {a,id:null,wheels,groundOffset,lastX:null,lastZ:null};
+ });
  function trafficPose(s,i,clock){
   const lane=2.6,loX=s.x+lane,hiX=s.x+STEP-lane,loZ=s.z+lane,hiZ=s.z+STEP-lane,L=hiX-loX;
   const k=((clock*(8+i%3*2)+(s.i*79+i*173))%(4*L)+4*L)%(4*L);
   if(k<L)return {x:loX+k,z:loZ,yaw:Math.PI/2};
-  if(k<2*L)return {x:hiX,z:loZ+k-L,yaw:Math.PI};
+  if(k<2*L)return {x:hiX,z:loZ+k-L,yaw:0};
   if(k<3*L)return {x:hiX-(k-2*L),z:hiZ,yaw:-Math.PI/2};
-  return {x:loX,z:hiZ-(k-3*L),yaw:0};
+  return {x:loX,z:hiZ-(k-3*L),yaw:Math.PI};
  }
  function updateTraffic(dt){
   const clock=(Math.max(0,g.day-1)*1440+g.time)/.68;
@@ -87,14 +95,17 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   candidates.sort((a,b)=>a.dist-b.dist);const max=opt.traffic===0?0:opt.traffic===1?4:8;
   for(const slot of traffic){const c=candidates.find(x=>x.id===slot.id);if(!c||c.dist>210){slot.id=null;slot.a.visible=false}}
   for(const c of candidates.slice(0,max)){
-   let slot=traffic.find(s=>s.id===c.id);if(!slot){if(c.dist<65)continue;slot=traffic.find(s=>!s.id);if(!slot)continue;slot.id=c.id;slot.a.position.set(c.pose.x,0,c.pose.z)}
-   slot.a.visible=true;slot.a.position.set(c.pose.x,0,c.pose.z);slot.a.rotation.y=c.pose.yaw;
+   let slot=traffic.find(s=>s.id===c.id);if(!slot){if(c.dist<65)continue;slot=traffic.find(s=>!s.id);if(!slot)continue;slot.id=c.id;slot.lastX=c.pose.x;slot.lastZ=c.pose.z;slot.a.position.set(c.pose.x,slot.groundOffset+.02,c.pose.z)}
+   const travelled=Math.hypot(c.pose.x-slot.lastX,c.pose.z-slot.lastZ);
+   if(travelled<20)for(const wheel of slot.wheels)wheel.rotation.x=(wheel.rotation.x+travelled/.346)%(2*Math.PI);
+   slot.lastX=c.pose.x;slot.lastZ=c.pose.z;
+   slot.a.visible=true;slot.a.position.set(c.pose.x,slot.groundOffset+.02,c.pose.z);slot.a.rotation.y=c.pose.yaw;
   }
   stats.activeTraffic=traffic.filter(s=>s.id&&s.a.visible).length;
  }
  function roomAt(x,z){for(const a of active.values())for(const r of a.rooms)if(Math.abs(x-r.v.x)<r.v.w/2&&Math.abs(z-r.v.z)<r.v.d/2)return r;return null}
  function interact(){if(g.drive||g.cruise)return false;const r=roomAt(g.x,g.z);if(!r||Math.hypot(g.x-r.serviceX,g.z-r.serviceZ)>2.3)return false;const price=r.v.kind==='cafe'?18:8;if(g.money<price){toast('Недостаточно денег');return true}g.money-=price;if(r.v.kind==='cafe'){g.food=Math.min(100,g.food+25);g.energy=Math.min(100,g.energy+10);toast('Кофе и закуска · −'+price)}else{g.bag??={};g.bag.apple=(g.bag.apple||0)+1;toast('Яблоко добавлено в рюкзак · −'+price)}save();return true}
- function trafficBlocked(x,z,r){return traffic.some(s=>s.id&&s.a.visible&&Math.abs(x-s.a.position.x)<r+1.4&&Math.abs(z-s.a.position.z)<r+2.4)}
+ function trafficBlocked(x,z,r){return traffic.some(s=>{if(!s.id||!s.a.visible)return false;const dx=x-s.a.position.x,dz=z-s.a.position.z,c=Math.cos(s.a.rotation.y),k=Math.sin(s.a.rotation.y);return Math.abs(dx*c-dz*k)<r+1.05&&Math.abs(dx*k+dz*c)<r+2.4})}
  let last=-999,queue=[],scan=0;const desired=new Set();
  function update(dt,t){
   const current=grid.cell(g.x,g.z),cur=current?.i??-1;
