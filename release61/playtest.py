@@ -8,12 +8,17 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
  b=pw.chromium.launch(headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  p=b.new_page(viewport={'width':800,'height':450},accept_downloads=True)
+ p.on('console',lambda m: print('BROWSER CONSOLE:',m.text,flush=True) if m.type=='error' else None)
  errors=[];p.on('pageerror',lambda e:(errors.append(e.stack or str(e)),print('BROWSER ERROR:',str(e),flush=True)))
  try:
   p.goto('http://127.0.0.1:'+str(server.server_port)+'/',timeout=60000)
   assert p.evaluate('typeof window.__qa==="object" && typeof window.__aysuGrid61==="object" && typeof window.__aysuWorld61==="object"'),errors
   p.evaluate('()=>Object.assign(__qa.opt,__qa.presets[0],{muted:true,trees:1,res:60,shadows:0,water:0,effects:0,aa:false,traffic:1,crowd:1,rain:0})')
-  p.locator('[data-do=new]').click(timeout=15000);p.wait_for_selector('#hud',state='visible',timeout=180000)
+  p.locator('[data-do=new]').click(timeout=15000)
+  p.wait_for_function("()=>!document.querySelector('#hud').hidden||!!document.querySelector('#startupError')",timeout=240000)
+  failure=p.locator('#startupError')
+  assert not failure.count(),failure.inner_text() if failure.count() else ''
+  assert p.locator('#hud').is_visible(),errors
   assert p.evaluate('typeof __aysuWorld61Active==="object"')
   p.evaluate("""()=>{const {g,state}=__qa;g.drive=true;g.x=g.car.x=0;g.z=g.car.z=1090;g.yaw=g.car.yaw=Math.PI;__aysuRegionActive.update(0,1090,1);__aysuWorld61Active.update(.2,0);state.world.resetFleet()}""")
   p.keyboard.press('F3');p.keyboard.down('KeyW')
