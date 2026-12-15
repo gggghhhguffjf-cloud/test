@@ -66,7 +66,8 @@ for(let iz=0;iz<NZ;iz++)for(let ix=0;ix<NX;ix++){
  layouts.push({i,ix,iz,x,z,len:STEP,excluded,theme:t,district:d.id,buildings,trees,fields,features,venues,people,point:d.point});
 }
 function cell(x,z){const ix=Math.floor((x-MINX)/STEP),iz=Math.floor((z-MINZ)/STEP);return valid(ix,iz)?layouts[id(ix,iz)]:null}
-function inside(x,z){return x>MINX+1&&x<MAXX-1&&z>MINZ+1&&z<MAXZ-1&&!coreInterior(x,z)}
+function northConnector(x,z){return Math.abs(x)<8&&z>=core.maxZ-8&&z<=core.maxZ+8}
+function inside(x,z){return northConnector(x,z)||(x>MINX+1&&x<MAXX-1&&z>MINZ+1&&z<MAXZ-1&&!coreInterior(x,z))}
 function road(x,z){if(!inside(x,z))return false;const dx=MINX+Math.round((x-MINX)/STEP)*STEP,dz=MINZ+Math.round((z-MINZ)/STEP)*STEP;return Math.abs(x-dx)<roadWidth(dx,true)/2||Math.abs(z-dz)<roadWidth(dz,false)/2}
 function position(s,p,time,day){const len=STEP-48,q=((p.phase*len*2+((Math.max(0,day-1)*1440+time)/.68)*p.speed)%(len*2)+len*2)%(len*2),u=q<len?q:len*2-q;return p.axis==='x'?{x:s.x+24+u,z:s.z+(p.side?STEP-12:12),yaw:q<len?Math.PI/2:-Math.PI/2}:{x:s.x+(p.side?STEP-12:12),z:s.z+24+u,yaw:q<len?Math.PI:0}}
 function population(s,time,rain=0){if(s.excluded)return 0;const day=time>=420&&time<1200,night=s.theme[0]==='leisure';return Math.max(1,Math.round(s.people.length*(night?(day?.5:1):(day?1:.45))*(rain===2?.65:1)))}
@@ -86,6 +87,6 @@ function cachedRoute(from,to){if(cached&&Math.hypot(cached.x-from.x,cached.z-fro
 function map(ctx,rect,px,pz,mini,k,g){for(const s of layouts){if(s.excluded||mini&&(Math.abs(g.x-s.x-150)>250||Math.abs(g.z-s.z-150)>250))continue;rect(s.x,s.z,STEP,STEP,'#53674f');if(mini||k>.08)for(const b of [...s.buildings,...s.venues])rect(b.x-b.w/2,b.z-b.d/2,b.w,b.d,'#39454a');for(const f of s.features)if(f.kind==='lake')rect(f.x-f.w/2,f.z-f.d/2,f.w,f.d,'#397c90')}
  for(const e of edges){const a=nodes[e.a],b=nodes[e.b];if(mini&&Math.abs(g.x-(a.x+b.x)/2)>300||mini&&Math.abs(g.z-(a.z+b.z)/2)>300)continue;rect(Math.min(a.x,b.x)-e.w/2,Math.min(a.z,b.z)-e.w/2,Math.abs(b.x-a.x)+e.w,Math.abs(b.z-a.z)+e.w,'#a5a69e')}
 }
-const api={MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior};
+const api={MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior,northConnector};
 globalThis.__aysuGrid61=api;if(typeof module!=='undefined')module.exports=api;
 })();
