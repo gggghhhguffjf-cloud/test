@@ -45,7 +45,7 @@ const layouts=Array.from({length:COUNT},(_,i)=>{
  return {i,z,len,theme:t,buildings,trees,fields,people,point:{id:'region-61-'+i,name:t[1]+' '+(i%2+1),sym:'MapPin',x:12,z:z+28,description:'Район расширения 6.1'}};
 });
 function inside(x,z){return z>=START-1&&z<=END-1&&Math.abs(x)<WIDTH/2-1}
-function position(s,p,time,day){const extent=Math.max(1,s.len-48),u=((p.phase*extent*2+time*p.speed*60)% (extent*2)+extent*2)%(extent*2);return {x:p.lane+p.side*(p.lane?7:11.5),z:s.z+24+(u<extent?u:extent*2-u),yaw:u<extent?Math.PI:0}}
+function position(s,p,time,day){const extent=Math.max(1,s.len-48),u=((p.phase*extent*2+((Math.max(0,day-1)*1440+time)/.68)*p.speed)% (extent*2)+extent*2)%(extent*2);return {x:p.lane+p.side*(p.lane?7:11.5),z:s.z+24+(u<extent?u:extent*2-u),yaw:u<extent?Math.PI:0}}
 function population(s,time,rain=0){const day=time>=420&&time<1200,night=s.theme[0]==='leisure';return Math.max(1,Math.round(s.people.length*(night?(day?.4:1):(day?1:.35))*(rain===2?.65:1)))}
 function map(ctx,rect,px,pz,mini,k,g){
  for(const s of layouts){if(mini&&Math.abs(g.z-s.z-s.len/2)>s.len/2+100)continue;
@@ -115,7 +115,25 @@ function create(T,scene,tex,solids,g,opt,makeActor){
   }
   for(const slot of pool)if(slot.id){const p=slot.a.root.position,v=slot.target,f=Math.min(1,dt*3);p.x+=(v.x-p.x)*f;p.z+=(v.z-p.z)*f;slot.clock+=dt;if(slot.clock>=(slot.dist<25?.05:.2)){slot.a.animate(slot.clock,t,1,false,'walk');slot.clock=0}}
  }
- return {update,stats,active,cache,pool,warm(){for(const s of layouts.slice(0,2)){const a=build(s);evict(s.i,a)}}};
+ async function warm(renderer,camera,progress){
+  const c=camera.clone(),previous=renderer.getRenderTarget(),changed=[];
+  let passes=0;
+  try{
+   renderer.setRenderTarget(null);
+   for(const i of [0,2,8,10,18,20,22]){
+    const a=build(layouts[i]),z=a.s.z+100;
+    a.group.visible=true;
+    c.position.set(35,20,z-46);c.lookAt(0,5,z);c.updateMatrixWorld(true);
+    for(let j=0;j<pool.length;j++){const slot=pool[j];changed.push(slot);slot.a.root.position.set((j%2?1:-1)*11.5,0,z-8+j*3);slot.a.root.visible=true}
+    try{if(renderer.compileAsync)await renderer.compileAsync(scene,c);else renderer.compile(scene,c);renderer.render(scene,c);passes++;}
+    finally{for(const slot of changed)slot.a.root.visible=false;changed.length=0;evict(i,a)}
+    progress?.(passes,7);
+    await new Promise(requestAnimationFrame);
+   }
+  }finally{for(const slot of changed)slot.a.root.visible=false;renderer.setRenderTarget(previous);}
+  return passes;
+ }
+ return {update,stats,active,cache,pool,warm};
 }
 const old=globalThis.__aysuRegion;
 if(old){const insideOld=old.inside,mapOld=old.map;old.inside=(x,z)=>insideOld(x,z)||inside(x,z);old.map=(...args)=>{mapOld(...args);map(...args)};for(const s of layouts){old.points.push(s.point);old.publicRows.push([s.point.id,s.point.name,s.point.sym,s.point.x,s.point.z])}}
