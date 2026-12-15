@@ -40,3 +40,6 @@ print('Integrated expansion into existing map, driving road classification, coll
 
 # Report extension metrics in the existing F3 export without replacing diagnostics.
 f=Path('release/assets/perf-diagnostics.js');d=f.read_text();needle='frame.sectors=globalThis.__aysuRegionActive?.stats.loaded??null;';assert d.count(needle)==1;d=d.replace(needle,needle+'frame.world61=globalThis.__aysuWorld61Active?{...globalThis.__aysuWorld61Active.stats}:null;');f.write_text(d)
+
+import runpy
+runpy.run_path("release61/runtime61.py")

@@ -1,0 +1,10 @@
+Kenney, Car Kit 3.1, Creative Commons Zero 1.0 Universal (CC0)
+https://kenney.nl/assets/car-kit
+https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded from https://opengameart.org/sites/default/files/kenney_car-kit_3.1.zip
+SHA-256 fac7dacac5c7874348cf19729af3ef205f3d366493edaf0a827d93f4fdf3d0c4
+Modified meshes: taxi, sedan, van, suv, truck, hatchback-sports, suv-luxury,
+sedan-sports. Imported selected surfaces, changed scale and axes, added
+materials, interior, exterior details, wheels and lighting in this game.
+The player crossover is an original interpretation. Names used for reference
+do not imply endorsement. Performance limits are fictional gameplay rules.

@@ -1,11 +1,29 @@
 {
-  "source": "d0327a3612ecd45b30121242e0fdf570604c8ca8",
+  "source": "17ecae52ca32e4deda3c89fbd42a5c339c83028a",
   "files": {
-    "release61/grid.js": "c28c3396e9d67c2984e5cf688185634fc48d19d2",
-    "release61/world.js": "1706fc49706bd62e2ee4108204e27aed79b172f6",
-    "release61/integrate.py": "6d52f7636c90592bb1f8761308b89e6592e94e60",
-    "release61/character.js": "3c57903f0b637f3ab35523ca3da692eb97f71d3c",
-    "release61/character-integrate.py": "07548b86d865e7b13bb697656c2b2b60516152d2",
-    "release61/vendor_character.py": "8a6565069963c2bc4b4a4f943a72e854ed63ff9a"
+    "performance/runtime.py": "99d9df6f638979f56ad32acd11b9f6d40939ea74f803ef0ad1c81e35789ccbe3",
+    "performance/diagnostics.js": "abd7d2e69a2d8222f5c3504ffe72522f4c3c49d90072618a6fcd5ab3bb44ecb2",
+    "performance/warmup.py": "5e32d514c2abc25466f08409773a765450ebe8a2ad6e2c98e0cdee38668409e5",
+    "performance/instrument.py": "4a74f949879cc5307fec8fa0763b27a07091070575139efc44b6c0c77f0472b9",
+    "release60p2/integrate.py": "eb81a9cd2438ff13a42ca91816321bdb2104142bc4034a004176d461459c089f",
+    "release60p2/performance.py": "cb4ae1179e6665f3c5471f9b46eef6d635c4e4121a7afa6f689d2508ffa7819d",
+    "aysu-452-web-part01.bin": "c7b224349593d5725690fae2694df8b43e87bce062c88725b23350360b38dd02",
+    "aysu-452-web-part02.bin": "c1d81ecb0248f3dae8d1d217f53934b77027250d2237e54b3512931ab046b6df",
+    "release61/integrate.py": "2d19cec25285309172da9e77155be99989509fbf4d2d5087f96e010a8ca10727",
+    "release61/character-integrate.py": "769e99030b3b31135a92acaf967da5626180d129a7d87aceb891a4e55b437359",
+    "release61/vendor_character.py": "7e8e242a0c864a17b3a13ff8e74a3693136e94a66aed174a3c26dbd34d50fbf7",
+    "release61/grid.js": "d1f81a2e3ef592437e057a4f3c29d997c704374a3d34f90f81793b795ac13c56",
+    "release61/world.js": "2c311d09746c57239451aaad499895e681256648f1636a203bffbd5d9a9e61bf",
+    "release61/batch.js": "39829c8114780202b76097f6cc460145b9e3d694687b15835a848301b5c00540",
+    "release61/build.py": "a4104eaee7fdc81df26112eec60f2f92961c4e574cd91dc7dea79b0549f5ea48",
+    "release61/car-license.txt": "9edfd51011e66d11d4e67089ad27b3e1e8507d038eb3ab6fa309793f2fb70846",
+    "release61/cars.js": "2da6fe407870d5083b5ab8df96d00201d9bd68a45e9e3dcb56af35314ff1d345",
+    "release61/catalog.js": "7e34bbfcade7a9096e6f81b4926ce56171069cd7e8fd8402fd39be48fa6295a5",
+    "release61/coachwork.json": "44238f476d88077e3e46b03125cf904d01967b08dd20d12074d5ac9b58c3ef47",
+    "release61/runtime61.py": "6c3d4bc3b2fa444fd3006548fcd646ba656c415893e43cecaceff212c4ffd95b",
+    "release61/simulation.js": "dd0a5ce116936ffb3fcb81b6ca4691ddaae28df998d6649018f18e635dea4a9e",
+    "release61/fixed-clock.js": "6165467252fec97bdcf49421b10cdea05ab77ee4b4e54a500e120a596b6acda2",
+    "release61/vehicle.js": "2336d483b3c44690dd34614a1827329281f499c6b18425053229f2946c7cb91e",
+    "release61/character.js": "240244ea460b63a736f7204652b95eb1b38ecbee6c19ffba6590df01f621e6b8"
   }
 }

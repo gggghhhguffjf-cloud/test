@@ -11,7 +11,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
  const groundM=new Map();
  function ground(key){if(!groundM.has(key)){const t=tex[key]?.clone();if(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,1);t.needsUpdate=true}groundM.set(key,new T.MeshStandardMaterial({color:0xffffff,map:t||null,roughness:.95,vertexColors:true}))}return groundM.get(key)}
  const matrix=new T.Matrix4(),pos=new T.Vector3(),scale=new T.Vector3(),quat=new T.Quaternion(),axis=new T.Vector3(0,1,0),color=new T.Color();
- const active=new Map(),cache=new Map(),stats={loaded:0,peak:0,queued:0,activeNPCs:0,logicalNPCs:0,revision:0,maxBuildMs:0};
+ const spatial=new Map(),active=new Map(),cache=new Map(),stats={colliders:0,loaded:0,peak:0,queued:0,activeNPCs:0,logicalNPCs:0,revision:0,maxBuildMs:0};
  // Permanent contiguous roadway and underlying terrain: collision availability never depends on chunk mesh timing.
  function surface(parent,key,x,z,w,d,y,c){const geo=new T.PlaneGeometry(w,d);geo.rotateX(-Math.PI/2);const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/5,uv.getY(i)*d/5);const rgb=new T.Color(c),arr=new Float32Array(geo.attributes.position.count*3);for(let i=0;i<arr.length;i+=3){arr[i]=rgb.r;arr[i+1]=rgb.g;arr[i+2]=rgb.b}geo.setAttribute('color',new T.BufferAttribute(arr,3));const mesh=new T.Mesh(geo,ground(key));mesh.position.set(x,y,z);mesh.receiveShadow=true;parent.add(mesh);return mesh}
  const base=new T.Group();root.add(base);
@@ -30,6 +30,8 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
    const width=grid.roadWidth(v,axis==='x');
    const xx=axis==='x'?s.x+width/2+1.4:s.x+STEP/2,zz=axis==='x'?s.z+STEP/2:s.z+width/2+1.4;
    owned.push(surface(group,'concrete_pavers_02',xx,zz,axis==='x'?2.8:STEP-24,axis==='x'?STEP-24:2.8,.025,0xd4cbb9).geometry);
+   const far=axis==='x'?s.x+STEP:s.z+STEP,offset=grid.roadWidth(far,axis==='x')/2+1.4;
+   owned.push(surface(group,'concrete_pavers_02',axis==='x'?far-offset:xx,axis==='z'?far-offset:zz,axis==='x'?2.8:STEP-24,axis==='x'?STEP-24:2.8,.025,0xd4cbb9).geometry);
    for(let k=24;k<STEP-12;k+=18){const x=axis==='x'?s.x:s.x+k,z=axis==='x'?s.z+k:s.z;put(box,neutral,0xe7e3d6,x,.035,z,axis==='x'?.13:5,.015,axis==='x'?5:.13);
     if(k%36===24){const lx=x+(axis==='x'?width/2+4:0),lz=z+(axis==='z'?width/2+4:0);put(cyl,neutral,0x424c4e,lx,2.65,lz,.15,5.3,.15);block(lx,lz,.30,.30,5.3);put(box,glow,0xffffff,lx,5.3,lz,1.4,.15,.4)}
    }
@@ -63,13 +65,24 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   stats.maxBuildMs=Math.max(stats.maxBuildMs,performance.now()-start);
   return {group,colliders,owned,s,rooms};
  }
- function activate(i){let a=cache.get(i);if(!a){a=build(layouts[i]);cache.set(i,a)}if(active.has(i))return;a.group.visible=true;solids.push(...a.colliders);active.set(i,a);stats.revision++}
- function deactivate(i,a){a.group.visible=false;for(const o of a.colliders){const j=solids.indexOf(o);if(j>=0)solids.splice(j,1)}active.delete(i);stats.revision++}
- function evict(i,a){root.remove(a.group);for(const o of a.group.children)if(o.isInstancedMesh)o.dispose();for(const geo of a.owned)geo.dispose();if(cache.get(i)===a)cache.delete(i)}
+ function index(a,adding){
+  for(const o of a.colliders){
+   for(let x=Math.floor((o.x-o.a)/16);x<=Math.floor((o.x+o.a)/16);x++)
+   for(let z=Math.floor((o.z-o.b)/16);z<=Math.floor((o.z+o.b)/16);z++){
+    const k=x+','+z,b=spatial.get(k)
+    if(adding){if(b)b.push(o);else spatial.set(k,[o])}
+    else if(b){const j=b.indexOf(o);if(j>=0)b.splice(j,1);if(!b.length)spatial.delete(k)}
+   }
+  }
+  stats.colliders+=a.colliders.length*(adding?1:-1)
+ }
+ function activate(i){let a=cache.get(i);if(!a){a=build(layouts[i]);cache.set(i,a)}if(active.has(i))return;a.group.visible=true;index(a,true);solids.push(...a.colliders);active.set(i,a);stats.revision++}
+ function deactivate(i,a){a.group.visible=false;index(a,false);active.delete(i);stats.revision++}
+ function evict(i,a){root.remove(a.group);for(const o of a.group.children)if(o.isInstancedMesh)o.dispose();for(const resource of a.owned)resource.dispose();if(cache.get(i)===a)cache.delete(i)}
  const pool=Array.from({length:24},(_,i)=>{const a=makeActor(i%4,(i*3)%8);a.root.visible=false;scene.add(a.root);return {a,id:null,clock:0}});
  // Traffic uses the existing vehicle factory, with a bounded pool and deterministic lane circuits.
  const traffic=Array.from({length:8},(_,i)=>{
-  const a=makeCar([0x526978,0x977a63,0x52595d,0xbcbab0][i%4],['sedan','hatch','van','suv'][i%4]);
+  const a=makeCar([0x526978,0x977a63,0x52595d,0xbcbab0][i%4],['coupe','pickup','van','suv','touring','classic','gt','wagon'][i%8]);
   const wheels=a.children.filter(o=>o.name==='wheel'),corner=new T.Vector3();a.updateMatrixWorld(true);
   let bottom=Infinity;
   function measure(root){root.traverse(o=>{if(!o.geometry)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;if(!b)return;for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){corner.set(x,y,z).applyMatrix4(o.matrixWorld);bottom=Math.min(bottom,corner.y)}})}
@@ -79,7 +92,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   scene.add(a);a.visible=false;return {a,id:null,wheels,groundOffset,lastX:null,lastZ:null};
  });
  function trafficPose(s,i,clock){
-  const lane=2.6,loX=s.x+lane,hiX=s.x+STEP-lane,loZ=s.z+lane,hiZ=s.z+STEP-lane,L=hiX-loX;
+  const lane=3.5,loX=s.x+lane,hiX=s.x+STEP-lane,loZ=s.z+lane,hiZ=s.z+STEP-lane,L=hiX-loX;
   const k=((clock*(8+i%3*2)+(s.i*79+i*173))%(4*L)+4*L)%(4*L);
   if(k<L)return {x:loX+k,z:loZ,yaw:Math.PI/2};
   if(k<2*L)return {x:hiX,z:loZ+k-L,yaw:0};
@@ -87,16 +100,16 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   return {x:loX,z:hiZ-(k-3*L),yaw:Math.PI};
  }
  function updateTraffic(dt){
-  const clock=(Math.max(0,g.day-1)*1440+g.time)/.68;
+  const clock=trafficTime;
   const candidates=[];
   for(const a of active.values()){
    const s=a.s,n=['business','retail','residential','leisure'].includes(s.theme[0])?3:1;
-   for(let i=0;i<n;i++){const pose=trafficPose(s,i,clock),dist=Math.hypot(pose.x-g.x,pose.z-g.z);if(dist<210)candidates.push({id:s.i+':'+i,pose,dist})}
+   for(let i=0;i<n;i++){const pose=trafficPose(s,i,clock),dist=Math.hypot(pose.x-g.x,pose.z-g.z);const id=s.i+':'+i,existing=traffic.some(slot=>slot.id===id);if(dist<(existing?300:260)&&(existing||dist>=30))candidates.push({id,pose,dist})}
   }
-  candidates.sort((a,b)=>a.dist-b.dist);const max=opt.traffic===0?0:opt.traffic===1?4:8;
-  for(const slot of traffic){const c=candidates.find(x=>x.id===slot.id);if(!c||c.dist>210){slot.id=null;slot.a.visible=false}}
+  candidates.sort((a,b)=>a.dist-b.dist);const max=opt.traffic===0?2:opt.traffic===1?4:8;
+  for(const slot of traffic){const c=candidates.slice(0,max).find(x=>x.id===slot.id);if(!c){slot.id=null;slot.a.visible=false}}
   for(const c of candidates.slice(0,max)){
-   let slot=traffic.find(s=>s.id===c.id);if(!slot){if(c.dist<65)continue;slot=traffic.find(s=>!s.id);if(!slot)continue;slot.id=c.id;slot.lastX=c.pose.x;slot.lastZ=c.pose.z;slot.a.position.set(c.pose.x,slot.groundOffset+.02,c.pose.z)}
+   let slot=traffic.find(s=>s.id===c.id);if(!slot){slot=traffic.find(s=>!s.id);if(!slot)continue;slot.id=c.id;slot.lastX=c.pose.x;slot.lastZ=c.pose.z;slot.a.position.set(c.pose.x,slot.groundOffset+.02,c.pose.z)}
    const travelled=Math.hypot(c.pose.x-slot.lastX,c.pose.z-slot.lastZ);
    if(travelled<20)for(const wheel of slot.wheels)wheel.rotation.x=(wheel.rotation.x+travelled/.346)%(2*Math.PI);
    slot.lastX=c.pose.x;slot.lastZ=c.pose.z;
@@ -107,28 +120,39 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
  function roomAt(x,z){for(const a of active.values())for(const r of a.rooms)if(Math.abs(x-r.v.x)<r.v.w/2&&Math.abs(z-r.v.z)<r.v.d/2)return r;return null}
  function interact(){if(g.drive||g.cruise)return false;const r=roomAt(g.x,g.z);if(!r||Math.hypot(g.x-r.serviceX,g.z-r.serviceZ)>2.3)return false;const price=r.v.kind==='cafe'?18:8;if(g.money<price){toast('Недостаточно денег');return true}g.money-=price;if(r.v.kind==='cafe'){g.food=Math.min(100,g.food+25);g.energy=Math.min(100,g.energy+10);toast('Кофе и закуска · −'+price)}else{g.bag??={};g.bag.apple=(g.bag.apple||0)+1;toast('Яблоко добавлено в рюкзак · −'+price)}save();return true}
  function trafficBlocked(x,z,r){return traffic.some(s=>{if(!s.id||!s.a.visible)return false;const dx=x-s.a.position.x,dz=z-s.a.position.z,c=Math.cos(s.a.rotation.y),k=Math.sin(s.a.rotation.y);return Math.abs(dx*c-dz*k)<r+1.05&&Math.abs(dx*k+dz*c)<r+2.4})}
- let last=-999,queue=[],scan=0;const desired=new Set();
- function update(dt,t){
+ let trafficTime=0,last=-999,queue=[],scan=0,populationScan=Infinity;const desired=new Set();
+ function stream(){
   const current=grid.cell(g.x,g.z),cur=current?.i??-1;
-  if(cur!==last){last=cur;desired.clear();
+  if(cur!==last){last=cur;desired.clear();scan=.2;
    if(current){for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const ix=current.ix+dx,iz=current.iz+dz;if(grid.valid(ix,iz)){const c=layouts[grid.id(ix,iz)];if(!c.excluded)desired.add(c.i)}}}
    const distance=i=>Math.hypot(layouts[i].x+150-g.x,layouts[i].z+150-g.z);
-   for(const [i,a] of active)if(!desired.has(i))deactivate(i,a);
-   queue=[...desired].filter(i=>!active.has(i)).sort((a,b)=>distance(a)-distance(b));
+   const prior=stats.revision
+   for(const [i,a] of active)if(!desired.has(i))deactivate(i,a)
+   if(prior!==stats.revision){
+    let n=0
+    for(const o of solids)if(o.world61===undefined||desired.has(o.world61))solids[n++]=o
+    solids.length=n
+   }
+   queue=[...desired].filter(i=>!active.has(i)).sort((a,b)=>(a===cur?-1:b===cur?1:distance(a)-distance(b)));
    for(const [i,a] of cache)if(!active.has(i)&&distance(i)>950)evict(i,a);
   }
   // One chunk per frame, prioritise current chunk; construction time measured explicitly.
-  if(queue.length)activate(queue.shift());
-  stats.loaded=active.size;stats.peak=Math.max(stats.peak,active.size);stats.queued=queue.length;
-  scan+=dt;if(scan>=.2){scan=0;const candidates=[];stats.logicalNPCs=0;
-   for(const s of layouts){const n=population(s,g.time,opt.rain);stats.logicalNPCs+=n;if(!active.has(s.i))continue;for(let i=0;i<n;i++){const p=s.people[i],v=position(s,p,g.time,g.day),dist=Math.hypot(v.x-g.x,v.z-g.z);if(dist<150)candidates.push({p,v,dist})}}
-   candidates.sort((a,b)=>a.dist-b.dist);const capacity=opt.crowd===0?6:opt.crowd===1?12:24;const selected=candidates.slice(0,capacity);
+  if(queue.length){activate(queue.shift());scan=.2;}
+  stats.loaded=active.size;stats.peak=Math.max(stats.peak,active.size);stats.queued=queue.length;stats.cached=cache.size;
+ }
+ function advance(dt,t){
+  populationScan+=dt;if(populationScan>=2){populationScan=0;stats.logicalNPCs=layouts.reduce((n,s)=>n+population(s,g.time,opt.rain),0);}
+  scan+=dt;if(scan>=.2){scan=0;const candidates=[];const existing=new Set(pool.filter(s=>s.id).map(s=>s.id));
+   for(const {s} of active.values()){const n=population(s,g.time,opt.rain);for(let i=0;i<n;i++){const p=s.people[i],v=position(s,p,g.time,g.day),dist=Math.hypot(v.x-g.x,v.z-g.z);if(dist<(existing.has(p.id)?260:220)&&(existing.has(p.id)||dist>=15))candidates.push({p,v,dist})}}
+   candidates.sort((a,b)=>a.dist-b.dist);const capacity=opt.crowd===0?6:opt.crowd===1?12:24;const selected=candidates.slice(0,capacity);stats.nearbyEligibleNPCs=candidates.length;
    for(const slot of pool){const match=selected.find(o=>o.p.id===slot.id);if(!match){slot.id=null;slot.a.root.visible=false}}
-   for(const item of selected){let slot=pool.find(p=>p.id===item.p.id);if(!slot){if(item.dist<40)continue;slot=pool.find(p=>!p.id);if(!slot)continue;slot.id=item.p.id;slot.a.root.position.set(item.v.x,0,item.v.z)}slot.target=item.v;slot.dist=item.dist;slot.a.root.visible=true;slot.a.root.rotation.y=item.v.yaw;slot.a.root.name=item.p.role}
+   for(const item of selected){let slot=pool.find(p=>p.id===item.p.id);if(!slot){slot=pool.find(p=>!p.id);if(!slot)continue;slot.id=item.p.id;slot.a.root.position.set(item.v.x,0,item.v.z)}slot.target=item.v;slot.dist=item.dist;slot.a.root.visible=true;slot.a.root.rotation.y=item.v.yaw;slot.a.root.name=item.p.role}
    stats.activeNPCs=pool.filter(s=>s.id&&s.a.root.visible).length;
   }
+  trafficTime+=dt;updateTraffic(dt);
+ }
+ function present(dt,t){
   for(const a of active.values())for(const r of a.rooms)r.top.visible=!(Math.abs(g.x-r.v.x)<r.v.w/2&&Math.abs(g.z-r.v.z)<r.v.d/2);
-  updateTraffic(dt);
   for(const slot of pool)if(slot.id){const p=slot.a.root.position,v=slot.target,f=Math.min(1,dt*3);p.x+=(v.x-p.x)*f;p.z+=(v.z-p.z)*f;slot.clock+=dt;if(slot.clock>=(slot.dist<25?.05:.2)){slot.a.animate(slot.clock,t,1,false,'walk');slot.clock=0}}
  }
  async function warm(renderer,camera,progress){
@@ -136,20 +160,24 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   let passes=0;
   try{
    renderer.setRenderTarget(null);
-   for(const district of districts){
-    const sample=layouts.find(s=>s.district===district.id&&!s.excluded);if(!sample)continue;const i=sample.i,a=build(sample),z=a.s.z+100;
+   // Compile one real scene per material family. Variations in instance counts,
+   // colors or building heights share the same GPU pipeline.
+   const samples=[layouts.find(s=>s.venues[0]?.kind==='cafe'),layouts.find(s=>s.venues[0]?.kind==='grocery'),layouts.find(s=>s.features[0]?.kind==='lake'),layouts.find(s=>s.features[0]?.kind==='hills')]
+   for(const sample of samples){
+    const i=sample.i,a=build(sample),z=sample.z+45
     a.group.visible=true;
     c.position.set(a.s.x+35,20,z-46);c.lookAt(a.s.x+60,5,z);c.updateMatrixWorld(true);
-    for(let j=0;j<pool.length;j++){const slot=pool[j];changed.push(slot);slot.a.root.position.set(a.s.x+12+j%4*2,0,z-8+j*3);slot.a.root.visible=true}
+    for(let j=0;j<4;j++){const slot=pool[j];changed.push(slot);slot.a.root.position.set(a.s.x+12+j%4*2,0,z-8+j*3);slot.a.root.visible=true}
     try{if(renderer.compileAsync)await renderer.compileAsync(scene,c);else renderer.compile(scene,c);renderer.render(scene,c);passes++;}
     finally{for(const slot of changed)slot.a.root.visible=false;changed.length=0;evict(i,a)}
-    progress?.(passes,districts.length);
+    progress?.(passes,samples.length);
     await new Promise(requestAnimationFrame);
    }
   }finally{for(const slot of changed)slot.a.root.visible=false;renderer.setRenderTarget(previous);}
   return passes;
  }
- return {update,stats,active,cache,pool,traffic,warm,trafficBlocked,roomAt,interact};
+ function update(dt,t){stream();advance(dt,t);present(dt,t)}
+ return {spatial,stream,advance,present,update,stats,active,cache,pool,traffic,warm,trafficBlocked,roomAt,interact};
 }
 const old=globalThis.__aysuRegion;
 if(old){const insideOld=old.inside,mapOld=old.map;old.inside=(x,z)=>insideOld(x,z)||inside(x,z);old.map=(...args)=>{mapOld(...args);map(...args)};for(const s of districts){old.points.push(s.point);old.publicRows.push([s.point.id,s.point.name,s.point.sym,s.point.x,s.point.z])}for(const s of layouts)for(const v of s.venues){old.publicRows.push([v.id,v.name,v.kind==='cafe'?'Coffee':'Store',v.x,v.z]);}}
