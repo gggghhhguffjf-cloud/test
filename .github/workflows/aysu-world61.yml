@@ -1,0 +1,36 @@
+name: Aysu 6.1 — world geometry and streaming
+on:
+  push:
+    branches: [world-expansion-61]
+    paths: ['.github/workflows/aysu-world61.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  world:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with existing Performance Overhaul
+        run: |
+          python3 release60p2/performance.py
+          python3 release60p2/integrate.py
+          python3 performance/warmup.py
+          python3 performance/runtime.py
+          python3 release61/expand.py
+          python3 performance/instrument.py
+          node --check release/game.js
+          node --check release/assets/region49.js
+          node --check release/assets/population61.js
+      - name: Validate new geometry and normal browser driving
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python3 release61/test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world61-results
+          path: world61-results/
+          if-no-files-found: ignore
