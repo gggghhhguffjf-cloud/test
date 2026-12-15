@@ -26,14 +26,14 @@ function create(T,player,g,state,toast,renderer,scene,cam){
  async function load(bytes){
   if(loading)throw Error('Импорт уже выполняется');loading=true;let model=null;
   try{
-   const info=inspect(bytes),{GLTFLoader}=await import('./vendor/three/examples/jsm/loaders/GLTFLoader.js');
+   const info=inspect(bytes),{GLTFLoader}=await import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),vendor=await import('./vendor/three/build/three.module.js');
    const loader=new GLTFLoader();const gltf=await loader.parseAsync(bytes,'');model=gltf.scene;
    let skins=0;model.traverse(o=>{if(o.isSkinnedMesh)skins++;if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
    if(!skins)throw Error('Загруженный GLB не содержит работающих skinned meshes');
-   const bounds=new T.Box3().setFromObject(model,true),size=bounds.getSize(new T.Vector3());
+   const bounds=new vendor.Box3().setFromObject(model,true),size=bounds.getSize(new vendor.Vector3());
    if(!Number.isFinite(size.y)||size.y<.2||size.y>10)throw Error('Неверный масштаб модели');
    const scale=1.78/size.y;model.scale.multiplyScalar(scale);model.position.y=-bounds.min.y*scale;model.position.x=-(bounds.min.x+bounds.max.x)*scale/2;model.position.z=-(bounds.min.z+bounds.max.z)*scale/2;
-   const mixer=new T.AnimationMixer(model),actions=new Map();
+   const mixer=new vendor.AnimationMixer(model),actions=new Map();
    for(const clip of gltf.animations){actions.set(clip.name.toLowerCase(),mixer.clipAction(clip))}
    // Validate actual animation binding and precompile the asset before swapping.
    actions.get('idle').play();mixer.update(.01);
