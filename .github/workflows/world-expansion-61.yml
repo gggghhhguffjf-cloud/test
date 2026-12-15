@@ -1,4 +1,4 @@
-name: World expansion 6.1 — 2D map, road graph, shop and continuous drives
+name: World expansion 6.1 — 2D startup fix, graph, shop and continuous drives
 on:
   push:
     branches: [world-expansion-6.1]
@@ -26,7 +26,9 @@ jobs:
           python3 performance/runtime.py
           python3 release61/integrate.py
           python3 performance/instrument.py
+          python3 -m py_compile release61/playtest.py release61/soak.py
           node --check release/game.js
+          node --check release/assets/grid61.js
           node --check release/assets/world61.js
       - name: Real browser driving and diagnostics
         run: |
@@ -59,7 +61,9 @@ jobs:
           python3 performance/runtime.py
           python3 release61/integrate.py
           python3 performance/instrument.py
+          python3 -m py_compile release61/playtest.py release61/soak.py
           node --check release/game.js
+          node --check release/assets/grid61.js
       - name: Continuous driving, no forced tick
         run: |
           python -m pip install playwright
