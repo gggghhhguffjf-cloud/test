@@ -40,11 +40,11 @@ const nid=(ix,iz)=>iz*(NX+1)+ix;
 for(let iz=0;iz<=NZ;iz++)for(let ix=0;ix<=NX;ix++){nodes.push({x:X[ix],z:Z[iz]});adj.push([])}
 function edge(a,b,w){const p=nodes[a],q=nodes[b];if(coreInterior((p.x+q.x)/2,(p.z+q.z)/2))return;const length=Math.hypot(q.x-p.x,q.z-p.z),e={a,b,length,w};edges.push(e);adj[a].push([b,length]);adj[b].push([a,length])}
 for(let iz=0;iz<=NZ;iz++)for(let ix=0;ix<=NX;ix++){if(ix<NX)edge(nid(ix,iz),nid(ix+1,iz),roadWidth(Z[iz],false));if(iz<NZ)edge(nid(ix,iz),nid(ix,iz+1),roadWidth(X[ix],true))}
-const districts=theme.map((t,i)=>({id:i,theme:t,name:t[1],point:{id:'region-61-'+i,name:t[1],sym:'MapPin',x:MINX+(i%4*5+2)*STEP+14,z:MINZ+(Math.floor(i/4)*5+2)*STEP+28,description:'Район расширения 6.1'}}));
+const districts=theme.map((t,i)=>({id:i,theme:t,name:t[1],point:{id:'region-61-'+i,name:t[1],sym:'MapPin',x:MINX+(i%4*5+2)*STEP+28,z:MINZ+(Math.floor(i/4)*5+2)*STEP+30,description:'Район расширения 6.1'}}));
 function rand(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
 const layouts=[];
 for(let iz=0;iz<NZ;iz++)for(let ix=0;ix<NX;ix++){
- const x=X[ix],z=Z[iz],i=id(ix,iz),d=districts[Math.floor(iz/5)*4+Math.floor(ix/5)],t=d.theme,r=rand(i+913),buildings=[],trees=[],fields=[],people=[],features=[];
+ const x=X[ix],z=Z[iz],i=id(ix,iz),d=districts[Math.floor(iz/5)*4+Math.floor(ix/5)],t=d.theme,r=rand(i+913),buildings=[],trees=[],fields=[],people=[],features=[],venues=[];
  const excluded=coreInterior(x+STEP/2,z+STEP/2),rural=['farms','forest','lake','hills'].includes(t[0]);
  if(!excluded){
   const slots=[];for(const dx of [52,150,248])for(const dz of [52,150,248])slots.push([dx,dz]);
@@ -56,10 +56,14 @@ for(let iz=0;iz<NZ;iz++)for(let ix=0;ix<NX;ix++){
   }
   if(t[0]==='lake'||t[0]==='hills'){const fx=x+150,fz=z+150;features.push({kind:t[0],x:fx,z:fz,w:90,d:90});for(let j=buildings.length-1;j>=0;j--)if(Math.abs(buildings[j].x-fx)<70&&Math.abs(buildings[j].z-fz)<70)buildings.splice(j,1)}
   if(t[0]==='farms'){fields.push({x:x+150,z:z+150,w:160,d:160});for(let j=buildings.length-1;j>=0;j--)if(Math.abs(buildings[j].x-x-150)<110&&Math.abs(buildings[j].z-z-150)<110)buildings.splice(j,1)}
-  for(let j=0;j<t[7]*2;j++){const tx=x+24+r()*252,tz=z+24+r()*252;if(buildings.some(b=>Math.abs(tx-b.x)<b.w/2+5&&Math.abs(tz-b.z)<b.d/2+5)||trees.some(b=>Math.hypot(tx-b.x,tz-b.z)<5)||[...features,...fields].some(b=>Math.abs(tx-b.x)<b.w/2+5&&Math.abs(tz-b.z)<b.d/2+5))continue;trees.push({x:tx,z:tz,h:5+r()*7})}
+  if(ix%5===2&&iz%5===2){
+   const cafe=['business','leisure','villas','retail','lake','forest','hills'].includes(t[0]),v={id:'region-61-venue-'+d.id,name:(cafe?'Кафе «':'Магазин «')+d.name+'»',kind:cafe?'cafe':'grocery',x:x+28,z:z+30,w:18,d:14};
+   venues.push(v);for(let j=buildings.length-1;j>=0;j--)if(Math.abs(buildings[j].x-v.x)<buildings[j].w/2+v.w/2+3&&Math.abs(buildings[j].z-v.z)<buildings[j].d/2+v.d/2+3)buildings.splice(j,1);
+  }
+  for(let j=0;j<t[7]*2;j++){const tx=x+24+r()*252,tz=z+24+r()*252;if(buildings.some(b=>Math.abs(tx-b.x)<b.w/2+5&&Math.abs(tz-b.z)<b.d/2+5)||trees.some(b=>Math.hypot(tx-b.x,tz-b.z)<5)||[...features,...fields,...venues].some(b=>Math.abs(tx-b.x)<b.w/2+5&&Math.abs(tz-b.z)<b.d/2+5))continue;trees.push({x:tx,z:tz,h:5+r()*7})}
   for(let j=0;j<t[5];j++){const role=roles[t[0]];people.push({id:'world61-'+i+'-'+j,role:role[j%role.length],side:j%2,axis:j%3===0?'x':'z',phase:r(),speed:.7+r()*.65})}
  }
- layouts.push({i,ix,iz,x,z,len:STEP,excluded,theme:t,district:d.id,buildings,trees,fields,features,people,point:d.point});
+ layouts.push({i,ix,iz,x,z,len:STEP,excluded,theme:t,district:d.id,buildings,trees,fields,features,venues,people,point:d.point});
 }
 function cell(x,z){const ix=Math.floor((x-MINX)/STEP),iz=Math.floor((z-MINZ)/STEP);return valid(ix,iz)?layouts[id(ix,iz)]:null}
 function inside(x,z){return x>MINX+1&&x<MAXX-1&&z>MINZ+1&&z<MAXZ-1&&!coreInterior(x,z)}
@@ -79,7 +83,7 @@ function route(from,to){
 }
 let cached=null;
 function cachedRoute(from,to){if(cached&&Math.hypot(cached.x-from.x,cached.z-from.z)<20&&cached.tx===to.x&&cached.tz===to.z)return cached.result;const result=route(from,to);cached={x:from.x,z:from.z,tx:to.x,tz:to.z,result};return result}
-function map(ctx,rect,px,pz,mini,k,g){for(const s of layouts){if(s.excluded||mini&&(Math.abs(g.x-s.x-150)>250||Math.abs(g.z-s.z-150)>250))continue;rect(s.x,s.z,STEP,STEP,'#53674f');if(mini||k>.08)for(const b of s.buildings)rect(b.x-b.w/2,b.z-b.d/2,b.w,b.d,'#39454a');for(const f of s.features)if(f.kind==='lake')rect(f.x-f.w/2,f.z-f.d/2,f.w,f.d,'#397c90')}
+function map(ctx,rect,px,pz,mini,k,g){for(const s of layouts){if(s.excluded||mini&&(Math.abs(g.x-s.x-150)>250||Math.abs(g.z-s.z-150)>250))continue;rect(s.x,s.z,STEP,STEP,'#53674f');if(mini||k>.08)for(const b of [...s.buildings,...s.venues])rect(b.x-b.w/2,b.z-b.d/2,b.w,b.d,'#39454a');for(const f of s.features)if(f.kind==='lake')rect(f.x-f.w/2,f.z-f.d/2,f.w,f.d,'#397c90')}
  for(const e of edges){const a=nodes[e.a],b=nodes[e.b];if(mini&&Math.abs(g.x-(a.x+b.x)/2)>300||mini&&Math.abs(g.z-(a.z+b.z)/2)>300)continue;rect(Math.min(a.x,b.x)-e.w/2,Math.min(a.z,b.z)-e.w/2,Math.abs(b.x-a.x)+e.w,Math.abs(b.z-a.z)+e.w,'#a5a69e')}
 }
 const api={MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior};
