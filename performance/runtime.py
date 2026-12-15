@@ -53,12 +53,15 @@ print('Exact-pose deformation cache, static regional matrices, bounded fixed mov
 
 # Existing free Render test server only: deploy a reviewed world-expansion commit.
 # CI and ordinary performance builds remain unchanged unless explicitly pinned.
-import os,subprocess
+import os,subprocess,json,hashlib
 world_release=os.getenv('AYSU_WORLD61_RELEASE_SHA','')
 if world_release:
     assert re.fullmatch(r'[0-9a-f]{40}',world_release), 'Expected full reviewed commit SHA'
-    subprocess.run(['git','fetch','--depth=1','origin',world_release],check=True)
-    subprocess.run(['git','checkout',world_release,'--','release61'],check=True)
+    manifest=json.loads(Path('release61/deploy-manifest.json').read_text())
+    assert manifest['source']==world_release, 'Source commit mismatch'
+    for name,expected in manifest['files'].items():
+        data=Path(name).read_bytes()
+        assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\x00'+data).hexdigest()==expected, 'Source blob mismatch: '+name
     subprocess.run(['python3','release61/integrate.py'],check=True)
     subprocess.run(['python3','release61/character-integrate.py'],check=True)
     subprocess.run(['python3','release61/vendor_character.py'],check=True)
