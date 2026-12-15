@@ -77,9 +77,11 @@ function route(from,to){
  const da=dist[b.e.a]+b.t*b.e.length,db=dist[b.e.b]+(1-b.t)*b.e.length;let end=da<=db?b.e.a:b.e.b,length=Math.min(da,db);if(!Number.isFinite(length))return null;
  const chain=[];for(let u=end;u>=0;u=parent[u])chain.push(nodes[u]);chain.reverse();return {points:[{x:a.x,z:a.z},...chain,{x:b.x,z:b.z}],length,etaSeconds:length/20,accessOffset:a.offset+b.offset}
 }
+let cached=null;
+function cachedRoute(from,to){if(cached&&Math.hypot(cached.x-from.x,cached.z-from.z)<20&&cached.tx===to.x&&cached.tz===to.z)return cached.result;const result=route(from,to);cached={x:from.x,z:from.z,tx:to.x,tz:to.z,result};return result}
 function map(ctx,rect,px,pz,mini,k,g){for(const s of layouts){if(s.excluded||mini&&(Math.abs(g.x-s.x-150)>250||Math.abs(g.z-s.z-150)>250))continue;rect(s.x,s.z,STEP,STEP,'#53674f');if(mini||k>.08)for(const b of s.buildings)rect(b.x-b.w/2,b.z-b.d/2,b.w,b.d,'#39454a');for(const f of s.features)if(f.kind==='lake')rect(f.x-f.w/2,f.z-f.d/2,f.w,f.d,'#397c90')}
  for(const e of edges){const a=nodes[e.a],b=nodes[e.b];if(mini&&Math.abs(g.x-(a.x+b.x)/2)>300||mini&&Math.abs(g.z-(a.z+b.z)/2)>300)continue;rect(Math.min(a.x,b.x)-e.w/2,Math.min(a.z,b.z)-e.w/2,Math.abs(b.x-a.x)+e.w,Math.abs(b.z-a.z)+e.w,'#a5a69e')}
 }
-const api={MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,roadWidth,coreInterior};
+const api={MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior};
 globalThis.__aysuGrid61=api;if(typeof module!=='undefined')module.exports=api;
 })();
