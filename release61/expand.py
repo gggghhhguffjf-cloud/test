@@ -88,7 +88,7 @@ sub("+' / 6</p>'","+' / '+globalThis.__aysuRegion.COUNT+'</p>'")
 sub('globalThis.__aysuPlaces60Active=places60;',"""globalThis.__aysuPlaces60Active=places60;
     const population61=globalThis.__aysuPopulation61.create(T,scene,base_2.g,(id,variant)=>(0,actor_1.actor)(tex.neighbors,id,variant));
     globalThis.__aysuPopulation61Active=population61;""")
-sub('        places60.update(dt,t);','        places60.update(dt,t);\\n        population61.update(dt,t);')
+sub('        places60.update(dt,t);','        places60.update(dt,t);\n        population61.update(dt,t);')
 # Preserve existing map key and save format; different version for the candidate.
 s=s.replace('6.0.0-preview.2','6.1.0-world-test.1')
 p.write_text(s)
