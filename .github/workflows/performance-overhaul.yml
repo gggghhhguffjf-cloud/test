@@ -9,7 +9,7 @@ permissions:
 jobs:
   profile:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,12 +21,15 @@ jobs:
           python3 release60p2/performance.py
           python3 release60p2/integrate.py
           python3 performance/instrument.py
+          cp -a release baseline
+          python3 performance/warmup.py
           node --check release/game.js
       - name: Capture CPU and WebGL traces on matched highway route
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps chromium
           python3 performance/profile.py
+          python3 performance/compare.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
