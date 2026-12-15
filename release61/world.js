@@ -21,7 +21,7 @@ function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;ret
 const layouts=Array.from({length:COUNT},(_,i)=>{
  const z=START+i*STEP,len=Math.min(STEP,END-z),t=themes[Math.floor(i/2)%themes.length],rand=rng(i+761),buildings=[],trees=[],fields=[],people=[];
  const rural=['farms','forest','lake','hills'].includes(t[0]);
- const blocks=[-270,-170,-70,70,170,270];
+ const blocks=[-300,-180,-60,60,180,300];
  // Building footprints remain in reserved blocks; transverse road at z+12, footpaths at x +/- 11.
  for(const x of blocks){
   for(const off of [80,205]){
