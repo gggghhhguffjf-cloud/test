@@ -24,7 +24,7 @@ const districts=[
  ['leisure','Развлекательный район',0x8b799d,'neon']
 ];
 for(let i=6;i<COUNT;i++){
- const d=districts[Math.floor((i-6)/5)%districts.length];
+ const d=districts[Math.floor((i-6)*districts.length/(COUNT-6))];
  zones.push(['61-'+i,d[1]+' · '+(i-5),d[2], 'Сектор северной магистрали. '+d[1],d[3]]);
 }
 const points=zones.map""")
@@ -34,6 +34,7 @@ sub(' const blocks=[-180,-60,60,180];',""" const blocks=[-180,-60,60,180];
   const add=(x,zz,w,d,h,k)=>buildings.push({x,z:z+zz,w,d,h,kind:k});
   // Road/sidewalk exclusion: buildings occupy setback parcels, cross roads stay clear.
   for(const x of blocks)for(const zz of [44,104]){
+   if(kind==='lake'&&x===-180)continue;
    if(kind==='forest'||kind==='mountain'||kind==='lake'){
     for(let j=0;j<9;j++)trees.push({x:x-36+(j%3)*30,z:z+zz-12+Math.floor(j/3)*11,h:5+rand()*8});
    }else if(kind==='farm'){
@@ -55,9 +56,9 @@ sub("  if(!mini){\n    ctx.fillStyle", "  if(!mini&&(k>.25||s.i%5===0)){\n    ct
 # Reuse the original visual architecture and batching; avoid unique textures for signs in each extra sector.
 sub('  const canvas=document.createElement(\'canvas\');canvas.width=1024;canvas.height=200;',"""  if(i>=6){
    // Distinct uses of reserved land, with the full road grid left untouched.
-   if(s.q[4]==='lake')ground(group,'leafy_grass',-180,s.z+75,73,88,.027,0x416f85);
+   if(s.q[4]==='lake'){const lake=mat(0x416f85,{metalness:.15,roughness:.24});group.userData.owned.push(lake);put(lake,-180,.012,s.z+75,73,.07,88);solid(-180,s.z+75,73,88,.5);}
    if(s.q[4]==='farm')for(const x of [-207,-193,-179,-165,-151])ground(group,'leafy_grass',x,s.z+75,8,20,.029,0xb5a263);
-   if(s.q[4]==='mountain')for(const x of [-195,195])put(material.stone,x,7,s.z+74,28,14,29,roofGeo,Math.PI/4);
+   if(s.q[4]==='mountain')for(const x of [-195,195]){put(material.stone,x,7,s.z+74,28,14,29,roofGeo,Math.PI/4);solid(x,s.z+74,28,29,14);}
   }
   if(i<6){
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=200;""")
