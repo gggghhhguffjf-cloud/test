@@ -1,7 +1,7 @@
 /* 6.1 stage B: deterministic, streamed 2D world; existing city remains intact.
    Metres, stable district identities, shared mesh/material resources. */
 (()=>{
-const grid=globalThis.__aysuGrid61;
+const grid=globalThis.__aysuGrid61;if(!grid||!Array.isArray(grid.layouts)||!Array.isArray(grid.districts))throw new Error('world61 requires grid61 before initialization');
 const {layouts,districts,inside,position,population,map,STEP,MINX,MAXX,MINZ,MAXZ}=grid;
 const START=MINZ,END=MAXZ,WIDTH=MAXX-MINX,COUNT=layouts.length;
 function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
@@ -140,7 +140,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
  return {update,stats,active,cache,pool,traffic,warm,trafficBlocked,roomAt,interact};
 }
 const old=globalThis.__aysuRegion;
-if(old){const insideOld=old.inside,mapOld=old.map;old.inside=(x,z)=>insideOld(x,z)||inside(x,z);old.map=(...args)=>{mapOld(...args);map(...args)};for(const s of districts){old.points.push(s.point);old.publicRows.push([s.point.id,s.point.name,s.point.sym,s.point.x,s.point.z])}for(const s of layouts)for(const v of s.venues){old.publicRows.push([v.id,v.name,v.kind==='cafe'?'Coffee':'ShoppingBag',v.x,v.z]);}}
+if(old){const insideOld=old.inside,mapOld=old.map;old.inside=(x,z)=>insideOld(x,z)||inside(x,z);old.map=(...args)=>{mapOld(...args);map(...args)};for(const s of districts){old.points.push(s.point);old.publicRows.push([s.point.id,s.point.name,s.point.sym,s.point.x,s.point.z])}for(const s of layouts)for(const v of s.venues){old.publicRows.push([v.id,v.name,v.kind==='cafe'?'Coffee':'Store',v.x,v.z]);}}
 const api={START,END,WIDTH,STEP,COUNT,layouts,districts,inside,position,population,create,route:grid.route,road:grid.road};
 globalThis.__aysuWorld61=api;if(typeof module!=='undefined')module.exports=api;
 })();
