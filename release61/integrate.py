@@ -7,7 +7,7 @@ def sub(a,b):
  s=s.replace(a,b)
 # Retain previous world, UI and all save keys.
 sub('globalThis.__aysuPlaces60Active=places60;','''globalThis.__aysuPlaces60Active=places60;
-    const world61=globalThis.__aysuWorld61.create(T,scene,tex,solids,base_2.g,base_2.opt,(id,variant)=>(0,actor_1.actor)(tex.neighbors,id,variant),(color,kind)=>(0,car_1.sedan)(color,env,kind,false));
+    const world61=globalThis.__aysuWorld61.create(T,scene,tex,solids,base_2.g,base_2.opt,(id,variant)=>(0,actor_1.actor)(tex.neighbors,id,variant),(color,kind)=>(0,car_1.sedan)(color,env,kind,false),base_2.toast,base_2.save);
     globalThis.__aysuWorld61Active=world61;''')
 sub('    function blocked(x, z, r, drive = false, checkCamera = false, feet = 0) {','    function blocked(x, z, r, drive = false, checkCamera = false, feet = 0) {\n        if(!checkCamera&&world61.trafficBlocked(x,z,r))return true;')
 sub('const regionKey=region.stats.revision||0;','const regionKey=(region.stats.revision||0)+":"+world61.stats.revision;')
@@ -17,6 +17,8 @@ sub('const surfaceRoad = c.z>=246 ?', 'const surfaceRoad = globalThis.__aysuGrid
 sub('Math.min(W / 550,H / 1180)','Math.min(W / 6200,H / 9200)')
 sub('c.regionOverview ? 550 :','c.regionOverview ? 2610 :')
 sub('const site=[...globalThis.__aysuRegion.points,...globalThis.__aysuPlaces60.markers].find(q=>q.id===p.id);','const site=[...globalThis.__aysuRegion.points,...globalThis.__aysuPlaces60.markers].find(q=>q.id===p.id);')
+sub("    if(!selected && globalThis.__aysuPlaces60Active?.interact())return;", "    if(!selected && (globalThis.__aysuWorld61Active?.interact()||globalThis.__aysuPlaces60Active?.interact()))return;")
+sub("const inside = (0, district_1.room)() || places60.roomAt(base_2.g.x,base_2.g.z);","const inside = (0, district_1.room)() || places60.roomAt(base_2.g.x,base_2.g.z) || (world61.roomAt(base_2.g.x,base_2.g.z)?'world61':'');")
 # GPS draws shortest graph path in the new area; retain old map route as fallback.
 sub("            if(dest.z>246||base_2.g.z>246){ctx.lineTo(px(0),pz(base_2.g.z));ctx.lineTo(px(0),pz(dest.z));}", """            const graph61=globalThis.__aysuGrid61.cachedRoute(base_2.g,dest);
             if(graph61){for(const q of graph61.points)ctx.lineTo(px(q.x),pz(q.z));c.route61=graph61;}
