@@ -8,9 +8,10 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
  b=pw.chromium.launch(headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  p=b.new_page(viewport={'width':800,'height':450},accept_downloads=True)
- errors=[];p.on('pageerror',lambda e:(errors.append(str(e)),print('BROWSER ERROR:',str(e),flush=True)))
+ errors=[];p.on('pageerror',lambda e:(errors.append(e.stack or str(e)),print('BROWSER ERROR:',str(e),flush=True)))
  try:
   p.goto('http://127.0.0.1:'+str(server.server_port)+'/',timeout=60000)
+  assert p.evaluate('typeof window.__qa==="object" && typeof window.__aysuGrid61==="object" && typeof window.__aysuWorld61==="object"'),errors
   p.evaluate('()=>Object.assign(__qa.opt,__qa.presets[0],{muted:true,trees:1,res:60,shadows:0,water:0,effects:0,aa:false,traffic:1,crowd:1,rain:0})')
   p.locator('[data-do=new]').click(timeout=15000);p.wait_for_selector('#hud',state='visible',timeout=180000)
   assert p.evaluate('typeof __aysuWorld61Active==="object"')
