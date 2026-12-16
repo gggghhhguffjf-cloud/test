@@ -15,9 +15,23 @@ function cityVisibility(T,scene,camera) {
       sphere.center.toArray(bounds,4*i)
       bounds[4*i+3]=sphere.radius+.15
     }
-    batches.push({m,n,bounds,matrices:m.instanceMatrix.array.slice(),colors:m.instanceColor.array.slice()})
+    // Keep the original painter order. An unchanged visible prefix needs no
+    // WebGL buffer upload, even when the view matrix is changing every tick.
+    const sources=new Int32Array(n)
+    for(let i=0;i<n;i++)sources[i]=i
+    const groups=[]
+    for(let start=0;start<n;start+=64){
+      const end=Math.min(n,start+64),box=new T.Box3()
+      for(let i=start;i<end;i++){
+        sphere.center.fromArray(bounds,i*4)
+        sphere.radius=bounds[i*4+3]
+        box.union(sphere.getBoundingBox(new T.Box3()))
+      }
+      groups.push({start,end,box})
+    }
+    batches.push({m,n,bounds,sources,groups,matrices:m.instanceMatrix.array.slice(),colors:m.instanceColor.array.slice()})
   }
-  const stats={batches:batches.length,total:batches.reduce((n,b)=>n+b.n,0),submitted:0}
+  const stats={batches:batches.length,total:batches.reduce((n,b)=>n+b.n,0),submitted:batches.reduce((n,b)=>n+b.n,0),updated:0,skippedGroups:0}
   let full=true
   const old=scene.onBeforeRender
   scene.onBeforeRender=function(r,s,c,...tail){
@@ -30,25 +44,46 @@ function cityVisibility(T,scene,camera) {
       last.copy(vp)
       frustum.setFromProjectionMatrix(vp)
     }
-    stats.submitted=0
-    for(const {m,n,bounds,matrices,colors} of batches){
+    stats.submitted=stats.updated=stats.skippedGroups=0
+    for(const {m,n,bounds,sources,groups,matrices,colors} of batches){
       const mm=m.instanceMatrix,mc=m.instanceColor
-      let dst=0
-      if(all){
-        mm.array.set(matrices);mc.array.set(colors);dst=n
-      }else{
-        for(let i=0;i<n;i++){
-          sphere.center.fromArray(bounds,i*4)
-          sphere.radius=bounds[i*4+3]
-          if(!frustum.intersectsSphere(sphere))continue
-          for(let k=0;k<16;k++)mm.array[dst*16+k]=matrices[i*16+k]
-          for(let k=0;k<3;k++)mc.array[dst*3+k]=colors[i*3+k]
+      let dst=0,first=n,end=0
+      for(const group of groups){
+        if(!all&&!frustum.intersectsBox(group.box)){stats.skippedGroups++;continue}
+        for(let i=group.start;i<group.end;i++){
+          if(!all){
+            sphere.center.fromArray(bounds,i*4)
+            sphere.radius=bounds[i*4+3]
+            if(!frustum.intersectsSphere(sphere))continue
+          }
+          if(sources[dst]!==i){
+            first=Math.min(first,dst);end=dst+1
+            sources[dst]=i
+            for(let k=0;k<16;k++)mm.array[dst*16+k]=matrices[i*16+k]
+            for(let k=0;k<3;k++)mc.array[dst*3+k]=colors[i*3+k]
+          }
           dst++
         }
       }
       stats.submitted+=dst
       m.count=dst
-      mm.needsUpdate=mc.needsUpdate=true
+      if(first<end){
+        // Pending ranges may survive a pass when the entire mesh is clipped.
+        // Union instead of replacing ranges, bounding the queue to one per buffer.
+        for(const attr of [mm,mc]){
+          if(attr.addUpdateRange&&attr.clearUpdateRanges){
+            const pending=attr.updateRanges[0],stride=attr.itemSize
+            let a=first*stride,b=end*stride
+            if(pending){
+              a=Math.min(a,pending.start);b=Math.max(b,pending.start+pending.count)
+              attr.clearUpdateRanges()
+            }
+            attr.addUpdateRange(a,b-a)
+          }
+          attr.needsUpdate=true
+        }
+        stats.updated+=end-first
+      }
     }
     full=all
   }

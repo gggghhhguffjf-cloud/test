@@ -176,31 +176,44 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   const groundOffset=Number.isFinite(bottom)?-.0-bottom:0;
   scene.add(a);a.visible=false;return {a,id:null,wheels,groundOffset,lastX:null,lastZ:null};
  });
- function trafficPose(s,i,clock){
-  const lane=1.75,loX=s.x+lane,hiX=s.x+STEP-lane,loZ=s.z+lane,hiZ=s.z+STEP-lane,L=hiX-loX;
-  const k=((clock*(8+i%3*2)+(s.i*79+i*173))%(4*L)+4*L)%(4*L);
-  if(k<L)return {x:loX+k,z:loZ,yaw:Math.PI/2};
-  if(k<2*L)return {x:hiX,z:loZ+k-L,yaw:0};
-  if(k<3*L)return {x:hiX-(k-2*L),z:hiZ,yaw:-Math.PI/2};
-  return {x:loX,z:hiZ-(k-3*L),yaw:Math.PI};
- }
+ // Select residents of active cells at 5 Hz. Advance only assigned slots
+ // at the simulation rate, avoiding per-tick pose/sort/slice allocations.
+ let trafficScan=Infinity
+ const initial={}
  function updateTraffic(dt){
-  const clock=trafficTime;
-  const candidates=[];
-  for(const a of active.values()){
-   const s=a.s,n=['business','retail','residential','leisure'].includes(s.theme[0])?3:1;
-   for(let i=0;i<n;i++){const pose=trafficPose(s,i,clock),dist=Math.hypot(pose.x-g.x,pose.z-g.z);const id=s.i+':'+i,existing=traffic.some(slot=>slot.id===id);if(dist<(existing?300:260)&&(existing||dist>=30))candidates.push({id,pose,dist})}
+  trafficScan+=dt
+  if(trafficScan>=.2){
+   trafficScan=0
+   const candidates=[]
+   for(const {s} of active.values()){
+    const n=['business','retail','residential','leisure'].includes(s.theme[0])?3:1
+    for(let i=0;i<n;i++){
+     const id=s.i*4+i+1,slot=traffic.find(t=>t.id===id)
+     const limit=8+i%3*2,metres=trafficTime*limit+s.i*79+i*173
+     const p=slot?slot.pose:grid.lanePose(s,metres,initial)
+     const d=(p.x-g.x)**2+(p.z-g.z)**2
+     if(slot?d<90000:d<67600&&d>=900)candidates.push({id,slot,limit,metres,s,d})
+    }
+   }
+   candidates.sort((a,b)=>a.d-b.d)
+   candidates.length=Math.min(candidates.length,opt.traffic===0?2:opt.traffic===1?4:8)
+   for(const slot of traffic)if(slot.id&&!candidates.some(c=>c.slot===slot)){
+    slot.id=null;slot.a.visible=false
+   }
+   for(const c of candidates)if(!c.slot){
+     const slot=traffic.find(t=>!t.id)
+     slot.id=c.id;slot.s=c.s;slot.limit=c.limit;slot.metres=c.metres
+     slot.pose=grid.lanePose(c.s,c.metres,slot.pose);slot.speed=c.limit
+     slot.a.visible=true
+   }
+   stats.activeTraffic=candidates.length
   }
-  candidates.sort((a,b)=>a.dist-b.dist);const max=opt.traffic===0?2:opt.traffic===1?4:8;
-  for(const slot of traffic){const c=candidates.slice(0,max).find(x=>x.id===slot.id);if(!c){slot.id=null;slot.a.visible=false}}
-  for(const c of candidates.slice(0,max)){
-   let slot=traffic.find(s=>s.id===c.id);if(!slot){slot=traffic.find(s=>!s.id);if(!slot)continue;slot.id=c.id;slot.lastX=c.pose.x;slot.lastZ=c.pose.z;slot.a.position.set(c.pose.x,slot.groundOffset+.02,c.pose.z)}
-   const travelled=Math.hypot(c.pose.x-slot.lastX,c.pose.z-slot.lastZ);
-   if(travelled<20)for(const wheel of slot.wheels)wheel.rotation.x=(wheel.rotation.x+travelled/.346)%(2*Math.PI);
-   slot.lastX=c.pose.x;slot.lastZ=c.pose.z;
-   slot.a.visible=true;slot.a.position.set(c.pose.x,slot.groundOffset+.02,c.pose.z);slot.a.rotation.y=c.pose.yaw;
+  for(const slot of traffic)if(slot.id){
+   const travelled=grid.laneAdvance(slot,slot.s,dt,g,traffic)
+   for(const wheel of slot.wheels)wheel.rotation.x=(wheel.rotation.x+travelled/.346)%(2*Math.PI)
+   slot.a.position.set(slot.pose.x,slot.groundOffset+.02,slot.pose.z)
+   slot.a.rotation.y=slot.pose.yaw
   }
-  stats.activeTraffic=traffic.filter(s=>s.id&&s.a.visible).length;
  }
  function roomAt(x,z){for(const a of active.values())for(const r of a.rooms)if(Math.abs(x-r.v.x)<r.v.w/2&&Math.abs(z-r.v.z)<r.v.d/2)return r;return null}
  function interact(){if(g.drive||g.cruise)return false;const r=roomAt(g.x,g.z);if(!r||Math.hypot(g.x-r.serviceX,g.z-r.serviceZ)>2.3)return false;const price=r.v.kind==='cafe'?18:8;if(g.money<price){toast('Недостаточно денег');return true}g.money-=price;if(r.v.kind==='cafe'){g.food=Math.min(100,g.food+25);g.energy=Math.min(100,g.energy+10);toast('Кофе и закуска · −'+price)}else{g.bag??={};g.bag.apple=(g.bag.apple||0)+1;toast('Яблоко добавлено в рюкзак · −'+price)}save();return true}

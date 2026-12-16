@@ -1,0 +1,1207 @@
+{
+  "revision": "9de500b635cdc548903340b6635b8ed597c84b85",
+  "results": [
+    {
+      "id": "guitar",
+      "number": 1,
+      "hub": 0,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 0,
+      "level": 1,
+      "saved": false
+    },
+    {
+      "id": "guitar",
+      "number": 1,
+      "hub": 0,
+      "choice": "Поддержать Руслана",
+      "xp": 30,
+      "reputation": 0,
+      "level": 1,
+      "saved": true
+    },
+    {
+      "id": "guitar",
+      "number": 1,
+      "hub": 0,
+      "choice": "Поддержать Мадину",
+      "xp": 30,
+      "reputation": 0,
+      "level": 1,
+      "saved": true
+    },
+    {
+      "id": "guitar",
+      "number": 1,
+      "hub": 0,
+      "choice": "Продать старую гитару и оставить деньги на продукты",
+      "xp": 54,
+      "reputation": 1,
+      "level": 1,
+      "saved": true
+    },
+    {
+      "id": "noise",
+      "number": 8,
+      "hub": 0,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 1,
+      "level": 1,
+      "saved": false
+    },
+    {
+      "id": "noise",
+      "number": 8,
+      "hub": 0,
+      "choice": "Поддержать Диму",
+      "xp": 30,
+      "reputation": 1,
+      "level": 2,
+      "saved": true
+    },
+    {
+      "id": "noise",
+      "number": 8,
+      "hub": 0,
+      "choice": "Поддержать Ангелину",
+      "xp": 30,
+      "reputation": 1,
+      "level": 2,
+      "saved": true
+    },
+    {
+      "id": "noise",
+      "number": 8,
+      "hub": 0,
+      "choice": "Договориться о тихих часах",
+      "xp": 54,
+      "reputation": 2,
+      "level": 2,
+      "saved": true
+    },
+    {
+      "id": "window",
+      "number": 15,
+      "hub": 0,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 2,
+      "level": 2,
+      "saved": false
+    },
+    {
+      "id": "window",
+      "number": 15,
+      "hub": 0,
+      "choice": "Поддержать соседа",
+      "xp": 30,
+      "reputation": 2,
+      "level": 2,
+      "saved": true
+    },
+    {
+      "id": "window",
+      "number": 15,
+      "hub": 0,
+      "choice": "Поддержать дворника",
+      "xp": 30,
+      "reputation": 2,
+      "level": 2,
+      "saved": true
+    },
+    {
+      "id": "window",
+      "number": 15,
+      "hub": 0,
+      "choice": "Предложить переставить горшок",
+      "xp": 54,
+      "reputation": 3,
+      "level": 2,
+      "saved": true
+    },
+    {
+      "id": "pigeon",
+      "number": 22,
+      "hub": 0,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 3,
+      "level": 2,
+      "saved": false
+    },
+    {
+      "id": "pigeon",
+      "number": 22,
+      "hub": 0,
+      "choice": "Поддержать садовника",
+      "xp": 30,
+      "reputation": 3,
+      "level": 3,
+      "saved": true
+    },
+    {
+      "id": "pigeon",
+      "number": 22,
+      "hub": 0,
+      "choice": "Поддержать пенсионерку",
+      "xp": 30,
+      "reputation": 3,
+      "level": 3,
+      "saved": true
+    },
+    {
+      "id": "pigeon",
+      "number": 22,
+      "hub": 0,
+      "choice": "Найти подходящую площадку",
+      "xp": 54,
+      "reputation": 4,
+      "level": 3,
+      "saved": true
+    },
+    {
+      "id": "ticket",
+      "number": 29,
+      "hub": 0,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 4,
+      "level": 3,
+      "saved": false
+    },
+    {
+      "id": "ticket",
+      "number": 29,
+      "hub": 0,
+      "choice": "Поддержать Диму",
+      "xp": 30,
+      "reputation": 4,
+      "level": 3,
+      "saved": true
+    },
+    {
+      "id": "ticket",
+      "number": 29,
+      "hub": 0,
+      "choice": "Поддержать Руслана",
+      "xp": 30,
+      "reputation": 4,
+      "level": 3,
+      "saved": true
+    },
+    {
+      "id": "ticket",
+      "number": 29,
+      "hub": 0,
+      "choice": "Обратиться к организатору",
+      "xp": 54,
+      "reputation": 5,
+      "level": 3,
+      "saved": true
+    },
+    {
+      "id": "rent",
+      "number": 2,
+      "hub": 1,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 5,
+      "level": 4,
+      "saved": false
+    },
+    {
+      "id": "rent",
+      "number": 2,
+      "hub": 1,
+      "choice": "Поддержать Саида",
+      "xp": 30,
+      "reputation": 5,
+      "level": 4,
+      "saved": true
+    },
+    {
+      "id": "rent",
+      "number": 2,
+      "hub": 1,
+      "choice": "Поддержать Лейлу",
+      "xp": 30,
+      "reputation": 5,
+      "level": 4,
+      "saved": true
+    },
+    {
+      "id": "rent",
+      "number": 2,
+      "hub": 1,
+      "choice": "Разделить счёт по расходу",
+      "xp": 54,
+      "reputation": 6,
+      "level": 4,
+      "saved": true
+    },
+    {
+      "id": "phone",
+      "number": 9,
+      "hub": 1,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 6,
+      "level": 4,
+      "saved": false
+    },
+    {
+      "id": "phone",
+      "number": 9,
+      "hub": 1,
+      "choice": "Поддержать Никиту",
+      "xp": 30,
+      "reputation": 6,
+      "level": 4,
+      "saved": true
+    },
+    {
+      "id": "phone",
+      "number": 9,
+      "hub": 1,
+      "choice": "Поддержать Фархода",
+      "xp": 30,
+      "reputation": 6,
+      "level": 4,
+      "saved": true
+    },
+    {
+      "id": "phone",
+      "number": 9,
+      "hub": 1,
+      "choice": "Договориться о ремонте",
+      "xp": 54,
+      "reputation": 7,
+      "level": 5,
+      "saved": true
+    },
+    {
+      "id": "ball",
+      "number": 16,
+      "hub": 1,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 7,
+      "level": 5,
+      "saved": false
+    },
+    {
+      "id": "ball",
+      "number": 16,
+      "hub": 1,
+      "choice": "Поддержать тренера",
+      "xp": 30,
+      "reputation": 7,
+      "level": 5,
+      "saved": true
+    },
+    {
+      "id": "ball",
+      "number": 16,
+      "hub": 1,
+      "choice": "Поддержать жителя",
+      "xp": 30,
+      "reputation": 7,
+      "level": 5,
+      "saved": true
+    },
+    {
+      "id": "ball",
+      "number": 16,
+      "hub": 1,
+      "choice": "Перенести игру на площадку",
+      "xp": 54,
+      "reputation": 8,
+      "level": 5,
+      "saved": true
+    },
+    {
+      "id": "photo",
+      "number": 23,
+      "hub": 1,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 8,
+      "level": 5,
+      "saved": false
+    },
+    {
+      "id": "photo",
+      "number": 23,
+      "hub": 1,
+      "choice": "Поддержать туриста",
+      "xp": 30,
+      "reputation": 8,
+      "level": 6,
+      "saved": true
+    },
+    {
+      "id": "photo",
+      "number": 23,
+      "hub": 1,
+      "choice": "Поддержать музыканта",
+      "xp": 30,
+      "reputation": 8,
+      "level": 6,
+      "saved": true
+    },
+    {
+      "id": "photo",
+      "number": 23,
+      "hub": 1,
+      "choice": "Уточнить разрешение на публикацию",
+      "xp": 54,
+      "reputation": 9,
+      "level": 6,
+      "saved": true
+    },
+    {
+      "id": "gift",
+      "number": 30,
+      "hub": 1,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 9,
+      "level": 6,
+      "saved": false
+    },
+    {
+      "id": "gift",
+      "number": 30,
+      "hub": 1,
+      "choice": "Поддержать Мадину",
+      "xp": 30,
+      "reputation": 9,
+      "level": 6,
+      "saved": true
+    },
+    {
+      "id": "gift",
+      "number": 30,
+      "hub": 1,
+      "choice": "Поддержать Руслана",
+      "xp": 30,
+      "reputation": 9,
+      "level": 6,
+      "saved": true
+    },
+    {
+      "id": "gift",
+      "number": 30,
+      "hub": 1,
+      "choice": "Обсудить обмен без обид",
+      "xp": 54,
+      "reputation": 10,
+      "level": 6,
+      "saved": true
+    },
+    {
+      "id": "dog",
+      "number": 3,
+      "hub": 2,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 10,
+      "level": 7,
+      "saved": false
+    },
+    {
+      "id": "dog",
+      "number": 3,
+      "hub": 2,
+      "choice": "Поддержать хозяина",
+      "xp": 30,
+      "reputation": 10,
+      "level": 7,
+      "saved": true
+    },
+    {
+      "id": "dog",
+      "number": 3,
+      "hub": 2,
+      "choice": "Поддержать садовницу",
+      "xp": 30,
+      "reputation": 10,
+      "level": 7,
+      "saved": true
+    },
+    {
+      "id": "dog",
+      "number": 3,
+      "hub": 2,
+      "choice": "Предложить восстановить цветы",
+      "xp": 54,
+      "reputation": 11,
+      "level": 7,
+      "saved": true
+    },
+    {
+      "id": "bike",
+      "number": 10,
+      "hub": 2,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 11,
+      "level": 7,
+      "saved": false
+    },
+    {
+      "id": "bike",
+      "number": 10,
+      "hub": 2,
+      "choice": "Поддержать Ильмиру",
+      "xp": 30,
+      "reputation": 11,
+      "level": 7,
+      "saved": true
+    },
+    {
+      "id": "bike",
+      "number": 10,
+      "hub": 2,
+      "choice": "Поддержать Сашу",
+      "xp": 30,
+      "reputation": 11,
+      "level": 7,
+      "saved": true
+    },
+    {
+      "id": "bike",
+      "number": 10,
+      "hub": 2,
+      "choice": "Найти парковку рядом",
+      "xp": 54,
+      "reputation": 12,
+      "level": 8,
+      "saved": true
+    },
+    {
+      "id": "taxi",
+      "number": 17,
+      "hub": 2,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 12,
+      "level": 8,
+      "saved": false
+    },
+    {
+      "id": "taxi",
+      "number": 17,
+      "hub": 2,
+      "choice": "Поддержать таксиста",
+      "xp": 30,
+      "reputation": 12,
+      "level": 8,
+      "saved": true
+    },
+    {
+      "id": "taxi",
+      "number": 17,
+      "hub": 2,
+      "choice": "Поддержать туриста",
+      "xp": 30,
+      "reputation": 12,
+      "level": 8,
+      "saved": true
+    },
+    {
+      "id": "taxi",
+      "number": 17,
+      "hub": 2,
+      "choice": "Проверить заранее согласованный тариф",
+      "xp": 54,
+      "reputation": 13,
+      "level": 8,
+      "saved": true
+    },
+    {
+      "id": "tools",
+      "number": 24,
+      "hub": 2,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 13,
+      "level": 8,
+      "saved": false
+    },
+    {
+      "id": "tools",
+      "number": 24,
+      "hub": 2,
+      "choice": "Поддержать рабочего",
+      "xp": 30,
+      "reputation": 13,
+      "level": 8,
+      "saved": true
+    },
+    {
+      "id": "tools",
+      "number": 24,
+      "hub": 2,
+      "choice": "Поддержать Сарика",
+      "xp": 30,
+      "reputation": 13,
+      "level": 8,
+      "saved": true
+    },
+    {
+      "id": "tools",
+      "number": 24,
+      "hub": 2,
+      "choice": "Договориться о сроке возврата",
+      "xp": 54,
+      "reputation": 14,
+      "level": 9,
+      "saved": true
+    },
+    {
+      "id": "parcel",
+      "number": 4,
+      "hub": 3,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 14,
+      "level": 9,
+      "saved": false
+    },
+    {
+      "id": "parcel",
+      "number": 4,
+      "hub": 3,
+      "choice": "Поддержать курьера",
+      "xp": 30,
+      "reputation": 14,
+      "level": 9,
+      "saved": true
+    },
+    {
+      "id": "parcel",
+      "number": 4,
+      "hub": 3,
+      "choice": "Поддержать покупателя",
+      "xp": 30,
+      "reputation": 14,
+      "level": 9,
+      "saved": true
+    },
+    {
+      "id": "parcel",
+      "number": 4,
+      "hub": 3,
+      "choice": "Найти номер квартиры и вернуть посылку",
+      "xp": 54,
+      "reputation": 15,
+      "level": 9,
+      "saved": true
+    },
+    {
+      "id": "bus",
+      "number": 11,
+      "hub": 3,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 15,
+      "level": 9,
+      "saved": false
+    },
+    {
+      "id": "bus",
+      "number": 11,
+      "hub": 3,
+      "choice": "Поддержать пассажира",
+      "xp": 30,
+      "reputation": 15,
+      "level": 10,
+      "saved": true
+    },
+    {
+      "id": "bus",
+      "number": 11,
+      "hub": 3,
+      "choice": "Поддержать водителя",
+      "xp": 30,
+      "reputation": 15,
+      "level": 10,
+      "saved": true
+    },
+    {
+      "id": "bus",
+      "number": 11,
+      "hub": 3,
+      "choice": "Предложить уточнить график",
+      "xp": 54,
+      "reputation": 16,
+      "level": 10,
+      "saved": true
+    },
+    {
+      "id": "repair",
+      "number": 18,
+      "hub": 3,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 16,
+      "level": 10,
+      "saved": false
+    },
+    {
+      "id": "repair",
+      "number": 18,
+      "hub": 3,
+      "choice": "Поддержать механика",
+      "xp": 30,
+      "reputation": 16,
+      "level": 10,
+      "saved": true
+    },
+    {
+      "id": "repair",
+      "number": 18,
+      "hub": 3,
+      "choice": "Поддержать владельца",
+      "xp": 30,
+      "reputation": 16,
+      "level": 10,
+      "saved": true
+    },
+    {
+      "id": "repair",
+      "number": 18,
+      "hub": 3,
+      "choice": "Уточнить сроки и смету",
+      "xp": 54,
+      "reputation": 17,
+      "level": 10,
+      "saved": true
+    },
+    {
+      "id": "delivery",
+      "number": 25,
+      "hub": 3,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 17,
+      "level": 10,
+      "saved": false
+    },
+    {
+      "id": "delivery",
+      "number": 25,
+      "hub": 3,
+      "choice": "Поддержать курьера",
+      "xp": 30,
+      "reputation": 17,
+      "level": 11,
+      "saved": true
+    },
+    {
+      "id": "delivery",
+      "number": 25,
+      "hub": 3,
+      "choice": "Поддержать Махмуда",
+      "xp": 30,
+      "reputation": 17,
+      "level": 11,
+      "saved": true
+    },
+    {
+      "id": "delivery",
+      "number": 25,
+      "hub": 3,
+      "choice": "Проверить накладную и причину",
+      "xp": 54,
+      "reputation": 18,
+      "level": 11,
+      "saved": true
+    },
+    {
+      "id": "queue",
+      "number": 5,
+      "hub": 4,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 18,
+      "level": 11,
+      "saved": false
+    },
+    {
+      "id": "queue",
+      "number": 5,
+      "hub": 4,
+      "choice": "Поддержать Надю",
+      "xp": 30,
+      "reputation": 18,
+      "level": 12,
+      "saved": true
+    },
+    {
+      "id": "queue",
+      "number": 5,
+      "hub": 4,
+      "choice": "Поддержать Олега",
+      "xp": 30,
+      "reputation": 18,
+      "level": 12,
+      "saved": true
+    },
+    {
+      "id": "queue",
+      "number": 5,
+      "hub": 4,
+      "choice": "Предложить живую очередь",
+      "xp": 54,
+      "reputation": 19,
+      "level": 12,
+      "saved": true
+    },
+    {
+      "id": "coffee",
+      "number": 12,
+      "hub": 4,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 19,
+      "level": 12,
+      "saved": false
+    },
+    {
+      "id": "coffee",
+      "number": 12,
+      "hub": 4,
+      "choice": "Поддержать бариста",
+      "xp": 30,
+      "reputation": 19,
+      "level": 12,
+      "saved": true
+    },
+    {
+      "id": "coffee",
+      "number": 12,
+      "hub": 4,
+      "choice": "Поддержать клиента",
+      "xp": 30,
+      "reputation": 19,
+      "level": 12,
+      "saved": true
+    },
+    {
+      "id": "coffee",
+      "number": 12,
+      "hub": 4,
+      "choice": "Заменить напиток без скандала",
+      "xp": 54,
+      "reputation": 20,
+      "level": 12,
+      "saved": true
+    },
+    {
+      "id": "umbrella",
+      "number": 19,
+      "hub": 4,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 20,
+      "level": 12,
+      "saved": false
+    },
+    {
+      "id": "umbrella",
+      "number": 19,
+      "hub": 4,
+      "choice": "Поддержать Мадину",
+      "xp": 30,
+      "reputation": 20,
+      "level": 13,
+      "saved": true
+    },
+    {
+      "id": "umbrella",
+      "number": 19,
+      "hub": 4,
+      "choice": "Поддержать Ирину",
+      "xp": 30,
+      "reputation": 20,
+      "level": 13,
+      "saved": true
+    },
+    {
+      "id": "umbrella",
+      "number": 19,
+      "hub": 4,
+      "choice": "Найти владельца и обменять зонты",
+      "xp": 54,
+      "reputation": 21,
+      "level": 13,
+      "saved": true
+    },
+    {
+      "id": "cat",
+      "number": 26,
+      "hub": 4,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 21,
+      "level": 13,
+      "saved": false
+    },
+    {
+      "id": "cat",
+      "number": 26,
+      "hub": 4,
+      "choice": "Поддержать Лейлу",
+      "xp": 30,
+      "reputation": 21,
+      "level": 13,
+      "saved": true
+    },
+    {
+      "id": "cat",
+      "number": 26,
+      "hub": 4,
+      "choice": "Поддержать Вику",
+      "xp": 30,
+      "reputation": 21,
+      "level": 13,
+      "saved": true
+    },
+    {
+      "id": "cat",
+      "number": 26,
+      "hub": 4,
+      "choice": "Вместе выпустить кота",
+      "xp": 54,
+      "reputation": 22,
+      "level": 13,
+      "saved": true
+    },
+    {
+      "id": "parking",
+      "number": 6,
+      "hub": 5,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 22,
+      "level": 14,
+      "saved": false
+    },
+    {
+      "id": "parking",
+      "number": 6,
+      "hub": 5,
+      "choice": "Поддержать Тимура",
+      "xp": 30,
+      "reputation": 22,
+      "level": 14,
+      "saved": true
+    },
+    {
+      "id": "parking",
+      "number": 6,
+      "hub": 5,
+      "choice": "Поддержать Сарика",
+      "xp": 30,
+      "reputation": 22,
+      "level": 14,
+      "saved": true
+    },
+    {
+      "id": "parking",
+      "number": 6,
+      "hub": 5,
+      "choice": "Попросить переставить машину",
+      "xp": 54,
+      "reputation": 23,
+      "level": 14,
+      "saved": true
+    },
+    {
+      "id": "bench",
+      "number": 13,
+      "hub": 5,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 23,
+      "level": 14,
+      "saved": false
+    },
+    {
+      "id": "bench",
+      "number": 13,
+      "hub": 5,
+      "choice": "Поддержать пенсионера",
+      "xp": 30,
+      "reputation": 23,
+      "level": 14,
+      "saved": true
+    },
+    {
+      "id": "bench",
+      "number": 13,
+      "hub": 5,
+      "choice": "Поддержать студента",
+      "xp": 30,
+      "reputation": 23,
+      "level": 14,
+      "saved": true
+    },
+    {
+      "id": "bench",
+      "number": 13,
+      "hub": 5,
+      "choice": "Освободить половину скамейки",
+      "xp": 54,
+      "reputation": 24,
+      "level": 15,
+      "saved": true
+    },
+    {
+      "id": "grocery",
+      "number": 20,
+      "hub": 5,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 24,
+      "level": 15,
+      "saved": false
+    },
+    {
+      "id": "grocery",
+      "number": 20,
+      "hub": 5,
+      "choice": "Поддержать Олега",
+      "xp": 30,
+      "reputation": 24,
+      "level": 15,
+      "saved": true
+    },
+    {
+      "id": "grocery",
+      "number": 20,
+      "hub": 5,
+      "choice": "Поддержать Зою",
+      "xp": 30,
+      "reputation": 24,
+      "level": 15,
+      "saved": true
+    },
+    {
+      "id": "grocery",
+      "number": 20,
+      "hub": 5,
+      "choice": "Спокойно проверить чек",
+      "xp": 54,
+      "reputation": 25,
+      "level": 15,
+      "saved": true
+    },
+    {
+      "id": "laundry",
+      "number": 27,
+      "hub": 5,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 25,
+      "level": 15,
+      "saved": false
+    },
+    {
+      "id": "laundry",
+      "number": 27,
+      "hub": 5,
+      "choice": "Поддержать Ирину",
+      "xp": 30,
+      "reputation": 25,
+      "level": 16,
+      "saved": true
+    },
+    {
+      "id": "laundry",
+      "number": 27,
+      "hub": 5,
+      "choice": "Поддержать Надю",
+      "xp": 30,
+      "reputation": 25,
+      "level": 16,
+      "saved": true
+    },
+    {
+      "id": "laundry",
+      "number": 27,
+      "hub": 5,
+      "choice": "Согласовать время сушки",
+      "xp": 54,
+      "reputation": 26,
+      "level": 16,
+      "saved": true
+    },
+    {
+      "id": "flowers",
+      "number": 7,
+      "hub": 6,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 26,
+      "level": 16,
+      "saved": false
+    },
+    {
+      "id": "flowers",
+      "number": 7,
+      "hub": 6,
+      "choice": "Поддержать продавца",
+      "xp": 30,
+      "reputation": 26,
+      "level": 16,
+      "saved": true
+    },
+    {
+      "id": "flowers",
+      "number": 7,
+      "hub": 6,
+      "choice": "Поддержать покупателя",
+      "xp": 30,
+      "reputation": 26,
+      "level": 16,
+      "saved": true
+    },
+    {
+      "id": "flowers",
+      "number": 7,
+      "hub": 6,
+      "choice": "Подобрать бюджетный букет",
+      "xp": 54,
+      "reputation": 27,
+      "level": 16,
+      "saved": true
+    },
+    {
+      "id": "market",
+      "number": 14,
+      "hub": 6,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 27,
+      "level": 16,
+      "saved": false
+    },
+    {
+      "id": "market",
+      "number": 14,
+      "hub": 6,
+      "choice": "Поддержать торговца",
+      "xp": 30,
+      "reputation": 27,
+      "level": 17,
+      "saved": true
+    },
+    {
+      "id": "market",
+      "number": 14,
+      "hub": 6,
+      "choice": "Поддержать покупателя",
+      "xp": 30,
+      "reputation": 27,
+      "level": 17,
+      "saved": true
+    },
+    {
+      "id": "market",
+      "number": 14,
+      "hub": 6,
+      "choice": "Проверить вес на других весах",
+      "xp": 54,
+      "reputation": 28,
+      "level": 17,
+      "saved": true
+    },
+    {
+      "id": "shift",
+      "number": 21,
+      "hub": 6,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 28,
+      "level": 17,
+      "saved": false
+    },
+    {
+      "id": "shift",
+      "number": 21,
+      "hub": 6,
+      "choice": "Поддержать начальника",
+      "xp": 30,
+      "reputation": 28,
+      "level": 17,
+      "saved": true
+    },
+    {
+      "id": "shift",
+      "number": 21,
+      "hub": 6,
+      "choice": "Поддержать коллегу",
+      "xp": 30,
+      "reputation": 28,
+      "level": 17,
+      "saved": true
+    },
+    {
+      "id": "shift",
+      "number": 21,
+      "hub": 6,
+      "choice": "Предложить обмен сменами",
+      "xp": 54,
+      "reputation": 29,
+      "level": 18,
+      "saved": true
+    },
+    {
+      "id": "chess",
+      "number": 28,
+      "hub": 6,
+      "choice": "Уйти",
+      "xp": 0,
+      "reputation": 29,
+      "level": 18,
+      "saved": false
+    },
+    {
+      "id": "chess",
+      "number": 28,
+      "hub": 6,
+      "choice": "Поддержать Саида",
+      "xp": 30,
+      "reputation": 29,
+      "level": 18,
+      "saved": true
+    },
+    {
+      "id": "chess",
+      "number": 28,
+      "hub": 6,
+      "choice": "Поддержать Антона",
+      "xp": 30,
+      "reputation": 29,
+      "level": 18,
+      "saved": true
+    },
+    {
+      "id": "chess",
+      "number": 28,
+      "hub": 6,
+      "choice": "Проверить правило и продолжить",
+      "xp": 54,
+      "reputation": 30,
+      "level": 18,
+      "saved": true
+    }
+  ],
+  "restored": true,
+  "errors": []
+}

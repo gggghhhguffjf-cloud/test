@@ -62,8 +62,10 @@ jobs:
           python3 release61/verify.py
           node release61/timing.test.js
           node release61/vehicle.test.js
+          node release61/visibility.test.js
           node release61/transit.test.js
           node release61/household.test.js
+          node release61/career.test.js
       - uses: actions/upload-artifact@v4
         with:
           name: timing-and-vehicle
@@ -87,6 +89,7 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps chromium
           python3 release61/playtest.py
+          python3 release61/studio-test.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

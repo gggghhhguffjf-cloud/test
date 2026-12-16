@@ -13,8 +13,8 @@ with sync_playwright() as pw:
  p=b.new_page(viewport={'width':800,'height':450},accept_downloads=True)
  p.on('console',lambda m: print('BROWSER CONSOLE:',m.text,flush=True) if m.type=='error' else None)
  errors=[];p.on('pageerror',lambda e:errors.append(e.stack or str(e)))
- axis=os.getenv('ROUTE_AXIS','z');startcoord=-1870 if axis=='z' else -2980;targetcoord=7090 if axis=='z' else 2980;fixed=-600 if axis=='z' else 1710
- report={'passed':False,'routeCompleted':False,'axis':axis,'start':startcoord,'target':targetcoord,'renderer':'SwiftShader, not hardware','vehicle':'Амбра LX','topKmh':122.4}
+ axis=os.getenv('ROUTE_AXIS','z');startcoord=-1870 if axis=='z' else -2980;targetcoord=7090 if axis=='z' else 2980;fixed=-601.75 if axis=='z' else 1711.75
+ report={'passed':False,'routeCompleted':False,'axis':axis,'start':startcoord,'target':targetcoord,'renderer':'SwiftShader, not hardware','vehicle':'Амбра LX','topKmh':122.4,'lane':fixed}
  records=[];supportPauses=0
  try:
   p.goto('http://127.0.0.1:'+str(server.server_port)+'/',timeout=60000)
@@ -29,7 +29,9 @@ with sync_playwright() as pw:
   direction='w';p.keyboard.down(direction);turns=0;start=time.monotonic();lastz=startcoord;lastprogress=start;nextlog=0;distance=0
   while True:
    p.wait_for_timeout(350 if abs(lastz-targetcoord)<190 or abs(lastz-startcoord)<100 else 2100)
-   m=p.evaluate("""()=>({movement:globalThis.__aysuMovementStats,x:__qa.g.x,z:__qa.g.z,drive:__qa.g.drive,mode:__qa.state.mode,panel:__qa.state.panel||null,stats:{...__aysuWorld61Active.stats},render:__qa.state.world.renderStats(),heap:performance.memory?.usedJSHeapSize??null,soak:{...__soak61}})""")
+   m=p.evaluate("""()=>({movement:globalThis.__aysuMovementStats,x:__qa.g.x,z:__qa.g.z,yaw:__qa.g.car.yaw,damage:__qa.g.vehicles[10].damage,drive:__qa.g.drive,mode:__qa.state.mode,panel:__qa.state.panel||null,stats:{...__aysuWorld61Active.stats},render:__qa.state.world.renderStats(),heap:performance.memory?.usedJSHeapSize??null,soak:{...__soak61}})""")
+   m['offset']=m['x' if axis=='z' else 'z']-fixed
+   report['maxLaneDeviation']=max(report.get('maxLaneDeviation',0),abs(m['offset']))
    now=time.monotonic();distance+=abs(m[axis]-lastz)
    if abs(m[axis]-lastz)>.25:lastprogress=now
    lastz=m[axis];m['seconds']=now-start;m['distance']=distance

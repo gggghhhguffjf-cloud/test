@@ -23,7 +23,9 @@ function end(){if(!frame)return;frame.cpuMs=performance.now()-frame.start;delete
 frame.activeNPCs=(api.state.citizens?.filter(p=>p.a?.root?.visible).length||0)+(w?.activeNPCs||0)+(globalThis.__aysuPlaces60Active?.actors?.filter(a=>a.a.root.visible).length||0)
 frame.trafficCount=(api.state.traffic?.filter(v=>v.model?.visible).length||0)+(w?.activeTraffic||0)
 frame.staticColliders=api.state.world?.solids?.length??null
-frame.physicsBodies=null // no rigid-body backend in this version
+frame.collisionBodies=api.state.world?.bodyCounts?.()??null
+frame.physicsBodies=frame.collisionBodies?Object.values(frame.collisionBodies).reduce((sum,n)=>sum+n,0):null
+frame.visibility=globalThis.__aysuVisibility61?{...__aysuVisibility61}:null
 frame.materials=materialCount
 frame.heap=performance.memory?.usedJSHeapSize??null
 frame.gpuMs??=null
@@ -31,16 +33,17 @@ frame.movement=globalThis.__aysuMovementStats?{...globalThis.__aysuMovementStats
 function samples(){return Array.from({length:Math.min(count,CAP)},(_,i)=>rows[(Math.max(0,count-CAP)+i)%CAP]).filter(r=>r.rafMs!==null)}
 function stats(a){const ms=a.map(r=>r.rafMs).sort((a,b)=>a-b),n=ms.length;if(!n)return {};const mean=v=>v.reduce((a,b)=>a+b,0)/v.length;return {fps:1000/mean(ms),currentFPS:1000/a.at(-1).rafMs,low1:n>=100?1000/mean(ms.slice(-Math.ceil(n*.01))):null,low01:n>=1000?1000/mean(ms.slice(-Math.ceil(n*.001))):null,p95:ms[Math.ceil(n*.95)-1],p99:ms[Math.ceil(n*.99)-1],over50:ms.filter(x=>x>50).length,over100:ms.filter(x=>x>100).length}}
 function hardware(){const c=document.querySelector('#view canvas')?.getContext('webgl2');if(!c)return null;const d=c.getExtension('WEBGL_debug_renderer_info');return {api:'WebGL2',renderer:c.getParameter(d?d.UNMASKED_RENDERER_WEBGL:c.RENDERER),gpuTimer:!!c.getExtension('EXT_disjoint_timer_query_webgl2'),width:c.drawingBufferWidth,height:c.drawingBufferHeight}}
-function report(){const a=samples();const slow=a.filter(r=>r.rafMs>50||r.cpuMs>50).map(r=>({at:r.at,x:r.x,z:r.z,rafMs:r.rafMs,cpuMs:r.cpuMs,gpuMs:r.gpuMs??null,shaderPrograms:r.shaderPrograms,largestCPUStage:Object.entries(r.stages).sort((a,b)=>b[1]-a[1])[0]??null,attribution:r.shaderPrograms>0?'new shader program observed':r.cpuMs>50?'CPU stage exceeded 50 ms':'RAF delay; cause not established'}));return {slowFrames:slow,version:'6.1 World Expansion',revision:globalThis.__aysuRevision||null,units:{timings:'ms',movement:'seconds',speed:'m/s'},samples:count,hardware:hardware(),settings:api?.opt?{res:api.opt.res,shadows:api.opt.shadows,effects:api.opt.effects,aa:api.opt.aa,water:api.opt.water,traffic:api.opt.traffic,crowd:api.opt.crowd}:null,summary:stats(a),frames:a,heap:performance.memory?.usedJSHeapSize??null,shaderWarmup:window.__aysuWarm51??null}}
+function report(){const a=samples();const slow=a.filter(r=>r.rafMs>50||r.cpuMs>50).map(r=>({at:r.at,x:r.x,z:r.z,rafMs:r.rafMs,cpuMs:r.cpuMs,gpuMs:r.gpuMs??null,shaderPrograms:r.shaderPrograms,largestCPUStage:Object.entries(r.stages).sort((a,b)=>b[1]-a[1])[0]??null,attribution:r.shaderPrograms>0?'new shader program observed':r.cpuMs>50?'CPU stage exceeded 50 ms':'RAF delay; cause not established'}));return {slowFrames:slow,version:'6.1 World Expansion',revision:globalThis.__aysuRevision||null,units:{timings:'ms',movement:'seconds',speed:'m/s'},samples:a.length,collected:count,hardware:hardware(),settings:api?.opt?{res:api.opt.res,frameCap:[0,30,45,60,90,120][api.opt.frameCap]||0,dynamicResolution:!!api.opt.dynamicResolution,trees:api.opt.trees,far:api.opt.far,shadows:api.opt.shadows,effects:api.opt.effects,aa:api.opt.aa,water:api.opt.water,traffic:api.opt.traffic,crowd:api.opt.crowd}:null,summary:stats(a),frames:a,heap:performance.memory?.usedJSHeapSize??null,shaderWarmup:window.__aysuWarm51??null}}
 function exportJSON(){const u=URL.createObjectURL(new Blob([JSON.stringify(report(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='aysu-performance-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-function update(){if(!panel)return;const a=Array.from({length:Math.min(count,600)},(_,i)=>rows[(Math.max(0,count-600)+i)%CAP]).filter(r=>r.rafMs!==null),m=stats(a),r=a.at(-1);const info=hardware(),w=r?.world61,fmt=v=>v==null?'н/д':v.toFixed(1)
+function update(){if(!panel)return;const a=Array.from({length:Math.min(count,1200)},(_,i)=>rows[(Math.max(0,count-1200)+i)%CAP]).filter(r=>r.rafMs!==null),m=stats(a),r=a.at(-1);const info=hardware(),w=r?.world61,fmt=v=>v==null?'н/д':v.toFixed(1)
  panel.querySelector('pre').textContent=r?[
   'FPS '+fmt(m.currentFPS)+'   сред. '+fmt(m.fps)+'   1% '+fmt(m.low1)+'   0,1% '+fmt(m.low01),
   'P95 '+fmt(m.p95)+'   P99 '+fmt(m.p99)+' мс   >50 / >100 мс  '+m.over50+' / '+m.over100,
   'CPU '+fmt(r.cpuMs)+'   GPU '+fmt(r.gpuMs)+'   симуляция '+fmt(r.movement?.cpuMs)+' мс',
+  'Экземпляры города '+(r.visibility?.submitted??'н/д')+' из '+(r.visibility?.total??'н/д')+'   пакеты '+(r.visibility?.batches??'н/д'),
   'Вызовы '+r.drawCalls+'   треугольники '+r.triangles+'   программы '+r.programCount+' (+'+r.shaderPrograms+')',
   'Материалы '+(r.materials??'н/д')+'   текстуры '+r.textures+'   геометрии '+r.geometries,
-  'NPC '+r.activeNPCs+'   транспорт '+r.trafficCount+'   коллайдеры '+r.staticColliders+'   тела н/д',
+  'NPC '+r.activeNPCs+'   транспорт '+r.trafficCount+'   коллайдеры '+r.staticColliders+'   тела '+(r.physicsBodies??'н/д'),
   'Секторы '+r.sectors+' + '+(w?.loaded??'н/д')+'   очередь '+(r.loadQueue??'н/д')+'   JS '+(r.heap?Math.round(r.heap/1048576)+' МБ':'н/д'),
   'Шагов '+r.movement?.steps+'   долг '+fmt(r.movement?.debt*1000)+' мс   потеряно '+fmt(r.movement?.dropped*1000)+' мс',
   (info?.api??'')+' '+(info?.renderer??'н/д')+'   '+info?.width+' × '+info?.height,

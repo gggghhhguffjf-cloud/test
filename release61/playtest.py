@@ -25,7 +25,7 @@ def rig_fixture():
  data=json.dumps(doc,separators=(',',':')).encode();data+=b' '*((-len(data))%4);blob+=b'\x00'*((-len(blob))%4)
  glb=struct.pack('<III',0x46546c67,2,12+8+len(data)+8+len(blob))+struct.pack('<II',len(data),0x4e4f534a)+data+struct.pack('<II',len(blob),0x004e4942)+blob
  return base64.b64encode(glb).decode()
-root=Path('release').resolve();out=Path('world61-results');out.mkdir(exist_ok=True)
+root=Path('release').resolve();out=Path(os.getenv('RESULTS_DIR','world61-results'));out.mkdir(exist_ok=True)
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
@@ -147,6 +147,28 @@ with sync_playwright() as pw:
   vault.get_by_text('Закрыть',exact=True).click()
   assert p.evaluate("()=>__qa.g.bag.parcel===1&&!__qa.g.vault61.parcel")
   (out/'arrest.json').write_text(json.dumps(inventory,indent=2))
+  # Independent station checks. Keyboard interaction and real menu selections,
+  # not a claim of walking the route between the four stations.
+  def desk(key,x,z,action):
+    p.evaluate("""([x,z])=>{const {g,state}=__qa;g.x=x;g.z=z;g.yaw=Math.PI;state.world.walker.reset()}""",[x,z])
+    p.wait_for_function("k=>__aysuPlaces60Active.canUse(k)",arg=key,timeout=8000)
+    p.keyboard.press('KeyE')
+    button=vault.get_by_text(action,exact=True)
+    button.wait_for(timeout=12000)
+    if key in ('office-client','office-printer'):p.screenshot(path=str(out/(key+'.png')),timeout=60000)
+    button.click(timeout=16000)
+  desk('office-calendar',-31.6,695.4,'График с 09:00 со следующего дня')
+  vault.get_by_text('Закрыть',exact=True).click()
+  pay0=p.evaluate('__qa.g.money')
+  desk('office-boss',-24,702.45,'Взять дело «Чужая накладная»')
+  desk('office-client',-22.78,695.38,'Приостановить оплату до сверки')
+  desk('office-printer',-34.5,703.77,'Выделить №43 и исправить счёт на 46')
+  desk('office-boss',-24,702.45,'Показать сверку и потребовать премию')
+  vault.get_by_text('Закрыть',exact=True).click()
+  career=p.evaluate("""()=>({money:__qa.g.money,record:__qa.g.life60.career61,client:__qa.g.life60.relations.Зарина})""")
+  assert career['record']['stage']==4 and career['record']['next']==1 and career['money']==pay0+110 and career['client']['trust']==7,career
+  (out/'career.json').write_text(json.dumps(career,ensure_ascii=False,indent=2))
+  print('CAREER61 calendar and invoice passed',flush=True)
   # Actual GLTFLoader, WebGL compilation, attached skinned mesh and advancing mixer.
   rig=p.evaluate("""async encoded=>{const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));return await __aysuCharacter61Active.load(bytes.buffer)}""",rig_fixture())
   assert rig['bones']>=15 and rig['skins']>=1 and 'walk' in rig['clips'],rig

@@ -12,10 +12,15 @@ EXPECTED_REVISION=$(git rev-parse HEAD) python3 release61/verify.py
 node release61/character.test.js
 node release61/timing.test.js
 node release61/vehicle.test.js
+node release61/visibility.test.js
+node release61/career.test.js
 node release61/transit.test.js
 node release61/household.test.js
 node release61/layout.test.js
 python3 release61/playtest.py
+python3 release61/studio-test.py
+python3 release61/shift.py
+python3 release61/encounters.py
 python3 release61/frames.py
 python3 release61/report.py world61-results/stationary.json
 ROUTE_AXIS=x RESULTS_DIR=cross-x python3 release61/soak.py
@@ -33,3 +38,7 @@ ROUTE_AXIS=z RESULTS_DIR=soak-z python3 release61/soak.py
 Для аппаратного замера на ПК откройте тестовый адрес, выберите качество и отключите динамическое разрешение. После старта нажмите F3. В конце поездки нажмите «Экспорт JSON». Проверьте номер сборки, фактический GPU, размеры буфера и выборку. До 100 и 1000 кадров соответствующие показатели 1% Low и 0,1% Low недоступны. Нет прямого счётчика видеопамяти или физических тел общего движка. Статические коллайдеры подсчитаны отдельно.
 
 Критерии выхода перечислены в [ТЗ](MASTER_REQUIREMENTS.md). Статусы находятся в [реестре](TASKS.md). Сценарии разложены по [каталогу](MISSIONS.md). Промежуточная сборка предназначена только для тестового сервера.
+
+## Сравнение 9de500b
+
+[Результаты, включая провал обеих поездок](release61/evidence/9de500b/README.md). Для замера без снимков в основном интервале запустите `STEADY=1 FRAME_COUNT=360 RESULTS_DIR=steady python3 release61/frames.py`, затем `python3 release61/report.py steady/stationary.json`. Выделите отдельный каталог на сборку и один браузер на весь замер.

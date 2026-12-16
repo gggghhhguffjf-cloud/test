@@ -1,0 +1,223 @@
+{
+  "width": 6000,
+  "length": 9000,
+  "areaKm2": 54,
+  "districts": 24,
+  "cells": 600,
+  "excluded": 8,
+  "roadCentrelineKm": 377.379,
+  "buildings": 2099,
+  "trees": 9628,
+  "npcs": 1447,
+  "routes": [
+    {
+      "length": 8996,
+      "points": 31,
+      "idealSecondsAt108": 299.8666666666667
+    },
+    {
+      "length": 5996,
+      "points": 21,
+      "idealSecondsAt108": 199.86666666666667
+    },
+    {
+      "length": 1200,
+      "points": 7,
+      "idealSecondsAt108": 40
+    }
+  ],
+  "byDistrict": [
+    {
+      "name": "Западный бор",
+      "buildings": 64,
+      "trees": 828,
+      "residents": 25,
+      "day": 25,
+      "night": 25
+    },
+    {
+      "name": "Старые деревни",
+      "buildings": 96,
+      "trees": 450,
+      "residents": 50,
+      "day": 50,
+      "night": 25
+    },
+    {
+      "name": "Озёрный край",
+      "buildings": 56,
+      "trees": 464,
+      "residents": 25,
+      "day": 25,
+      "night": 25
+    },
+    {
+      "name": "Восточные холмы",
+      "buildings": 42,
+      "trees": 596,
+      "residents": 25,
+      "day": 25,
+      "night": 25
+    },
+    {
+      "name": "Западные поля",
+      "buildings": 0,
+      "trees": 173,
+      "residents": 25,
+      "day": 25,
+      "night": 25
+    },
+    {
+      "name": "Южный пригород",
+      "buildings": 103,
+      "trees": 330,
+      "residents": 63,
+      "day": 63,
+      "night": 21
+    },
+    {
+      "name": "Южный жилой район",
+      "buildings": 123,
+      "trees": 293,
+      "residents": 84,
+      "day": 84,
+      "night": 42
+    },
+    {
+      "name": "Юго-восточная промзона",
+      "buildings": 97,
+      "trees": 200,
+      "residents": 50,
+      "day": 50,
+      "night": 25
+    },
+    {
+      "name": "Западные виллы",
+      "buildings": 119,
+      "trees": 516,
+      "residents": 75,
+      "day": 75,
+      "night": 25
+    },
+    {
+      "name": "Столичный деловой центр",
+      "buildings": 151,
+      "trees": 255,
+      "residents": 125,
+      "day": 125,
+      "night": 50
+    },
+    {
+      "name": "Торговый центр",
+      "buildings": 151,
+      "trees": 212,
+      "residents": 125,
+      "day": 125,
+      "night": 50
+    },
+    {
+      "name": "Вечерний квартал",
+      "buildings": 137,
+      "trees": 255,
+      "residents": 100,
+      "day": 50,
+      "night": 100
+    },
+    {
+      "name": "Заречные посёлки",
+      "buildings": 108,
+      "trees": 394,
+      "residents": 50,
+      "day": 50,
+      "night": 25
+    },
+    {
+      "name": "Северные сады",
+      "buildings": 143,
+      "trees": 431,
+      "residents": 100,
+      "day": 100,
+      "night": 50
+    },
+    {
+      "name": "Северный деловой центр",
+      "buildings": 146,
+      "trees": 258,
+      "residents": 125,
+      "day": 125,
+      "night": 50
+    },
+    {
+      "name": "Промышленный парк",
+      "buildings": 104,
+      "trees": 191,
+      "residents": 75,
+      "day": 75,
+      "night": 25
+    },
+    {
+      "name": "Плодородная долина",
+      "buildings": 0,
+      "trees": 149,
+      "residents": 25,
+      "day": 25,
+      "night": 25
+    },
+    {
+      "name": "Северный пригород",
+      "buildings": 115,
+      "trees": 432,
+      "residents": 75,
+      "day": 75,
+      "night": 25
+    },
+    {
+      "name": "Белые холмы",
+      "buildings": 113,
+      "trees": 527,
+      "residents": 75,
+      "day": 75,
+      "night": 25
+    },
+    {
+      "name": "Северное озеро",
+      "buildings": 59,
+      "trees": 459,
+      "residents": 25,
+      "day": 25,
+      "night": 25
+    },
+    {
+      "name": "Сосновый рубеж",
+      "buildings": 42,
+      "trees": 945,
+      "residents": 25,
+      "day": 25,
+      "night": 25
+    },
+    {
+      "name": "Северные поля",
+      "buildings": 0,
+      "trees": 180,
+      "residents": 25,
+      "day": 25,
+      "night": 25
+    },
+    {
+      "name": "Северное село",
+      "buildings": 96,
+      "trees": 457,
+      "residents": 50,
+      "day": 50,
+      "night": 25
+    },
+    {
+      "name": "Горный рубеж",
+      "buildings": 34,
+      "trees": 633,
+      "residents": 25,
+      "day": 25,
+      "night": 25
+    }
+  ]
+}

@@ -32,11 +32,13 @@ if remote:
         p.on('pageerror',lambda e:errors.append(str(e)))
         assert p.goto(site,timeout=120000).ok
         assert p.evaluate('window.__aysuRevision')==revision
+        if os.getenv('SOFTWARE_SMOKE')=='1':
+            p.evaluate("Object.assign(__qa.opt,__qa.presets[0],{muted:true,trees:1,res:60,shadows:0,water:0,effects:0,aa:false,traffic:1,crowd:1,rain:0})")
         p.locator('[data-do=new]').click()
         p.wait_for_function("()=>!document.querySelector('#hud').hidden",timeout=300000)
-        out=Path('live61');out.mkdir(exist_ok=True)
+        out=Path(os.getenv('LIVE_RESULTS','live61'));out.mkdir(exist_ok=True)
         p.keyboard.down('w');p.wait_for_timeout(3500);p.keyboard.up('w')
-        p.screenshot(path=str(out/'game.png'))
+        p.screenshot(path=str(out/'game.png'),timeout=120000)
         p.keyboard.press('F3')
         p.wait_for_function('()=>__aysuPerf.report().frames.length>4',timeout=120000)
         with p.expect_download() as export:p.get_by_text('Экспорт JSON',exact=True).click()

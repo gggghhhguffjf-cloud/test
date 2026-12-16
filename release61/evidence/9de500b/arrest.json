@@ -1,0 +1,25 @@
+{
+  "bag": {},
+  "vault": {
+    "water": 1,
+    "keys": 1,
+    "parcel": 1
+  },
+  "receipt": {
+    "day": 1,
+    "forfeit": {
+      "apple": 2,
+      "water": 1
+    },
+    "returned": {
+      "keys": 1,
+      "parcel": 1
+    }
+  },
+  "money": 0,
+  "saved": {
+    "water": 1,
+    "keys": 1,
+    "parcel": 1
+  }
+}

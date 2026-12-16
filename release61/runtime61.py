@@ -315,3 +315,48 @@ d=d.replace(' document.body.append(e);', """ if(title==='Домашний сей
 q.write_text(d)
 sub("const canLook = () => base_2.state.mode === 'play' && !base_2.state.panel;", """const canLook = () => base_2.state.mode === 'play' && !base_2.state.panel && !document.getElementById('life50');""")
 p.write_text(s)
+
+sub('    const skin61=await import(\'three\')', (src/'studio.js').read_text()+"\n    const skin61=await import('three')")
+sub('        previewCar: (0, showroom_1.showroom)(renderer, env),',"""        inspectCharacter61:()=>inspectCharacter61(skin61,player,renderer,scene,base_2.g,base_2.state),
+        previewCar: (0, showroom_1.showroom)(renderer, env),""")
+sub("        case 'portrait':","""        case 'inspect61':
+            base_1.state.world?.inspectCharacter61();break;
+        case 'portrait':""")
+sub("        (0, base_1.button)('local:guide', 'Огни Айсу · путеводитель', 'BookOpen') +", """        (!base_1.g.drive&&!base_1.g.cruise&&!base_1.state.fish&&!base_1.state.scope&&base_1.g.passenger61==null
+            ?(0,base_1.button)('inspect61','Осмотр персонажа · 360°','PersonStanding'):'')+
+        (0, base_1.button)('local:guide', 'Огни Айсу · путеводитель', 'BookOpen') +""")
+with (p.parent/'style.css').open('a') as css:css.write((src/'studio.css').read_text())
+p.write_text(s)
+
+q=p.parent/'assets'/'places60.js'
+d=q.read_text()
+assert d.count(" office.flush();")==1
+q.write_text(d.replace(" office.flush();",(src/'department.js').read_text()+"\n office.flush();"))
+q=p.parent/'assets'/'life50.js'
+d=q.read_text()
+i=d.index("function raise(){")
+j=d.index('function bar(){',i)
+d=d[:i]+(src/'career.js').read_text()+"""
+const career=careerModule({data,menu,game:()=>api.g(),opinion,xp,persist,
+    near:key=>globalThis.__aysuPlaces60Active?.canUse(key),notify:s=>api.toast?.(s),lines:bosses})
+function raise(){career.boss()}
+"""+d[j:]
+for a,b in [
+ ("const i=d.work?.day===g.day?d.work.index:0;d.work=","if(!career.canStart())return;career.clockIn();const i=d.work?.day===g.day?d.work.index:0;d.work="),
+ ("const pay=120+score*15+Math.floor(d.skills.enterprise/2);","const pay=career.payroll(120+score*15+Math.floor(d.skills.enterprise/2),score);"),
+ ("'Смена завершена. Зарплата '+pay+'. Начальник","'Смена завершена. Зарплата '+pay+' ₽. '+career.summary()+'. Начальник"),
+ ("globalThis.__aysuLife50={attach,","globalThis.__aysuLife50={career,attach,")
+]:
+ assert d.count(a)==1,a
+ d=d.replace(a,b)
+q.write_text(d)
+# Count simulated objects from collision registries, independent of camera visibility.
+sub('        intersects: (q) => parkedBodies.some',"""        parkedCount:()=>parkedBodies.length,
+        intersects: (q) => parkedBodies.some""")
+sub('        walkTest: move,',"""        walkTest: move,
+        bodyCounts(){
+           return {parked:drivers.parkedCount(),cityTraffic:base_2.state.traffic?.length||0,
+              regionalTraffic:world61.stats.activeTraffic||0,serviceVehicles:transit61.models.length,
+              debris:crashPhysics.count,car:1,walker:base_2.g.drive||transit61.riding()||base_2.g.cruise?0:1}
+        },""")
+p.write_text(s)
