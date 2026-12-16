@@ -15,7 +15,7 @@ with sync_playwright() as pw:
  errors=[];p.on('pageerror',lambda e:errors.append(e.stack or str(e)))
  axis=os.getenv('ROUTE_AXIS','z');startcoord=-1870 if axis=='z' else -2980;targetcoord=7090 if axis=='z' else 2980;fixed=-600 if axis=='z' else 1710
  report={'passed':False,'routeCompleted':False,'axis':axis,'start':startcoord,'target':targetcoord,'renderer':'SwiftShader, not hardware','vehicle':'Амбра LX','topKmh':122.4}
- records=[]
+ records=[];supportPauses=0
  try:
   p.goto('http://127.0.0.1:'+str(server.server_port)+'/',timeout=60000)
   assert p.evaluate('typeof window.__qa==="object" && typeof window.__aysuGrid61==="object" && typeof window.__aysuWorld61==="object"'),errors
@@ -43,6 +43,17 @@ with sync_playwright() as pw:
    if report['routeCompleted'] and (axis=='x' or os.getenv('CROSS_ONLY')=='1'):break
    if m['soak']['active']>=3600000:break
    if now-start>4500:raise AssertionError('3600 active seconds not reached')
+   if m['panel']=='crisis':
+    # The game clears held input when opening a story panel. Resolve it using
+    # ordinary actions. Do not override needs, game time, position or speed.
+    p.keyboard.up(direction)
+    p.locator('#panel [data-do="support"]').click(timeout=20000)
+    p.locator('#panel [data-do="helpEnd"]').click(timeout=20000)
+    p.wait_for_function('()=>!__qa.state.panel && __qa.g.low===0',timeout=15000)
+    p.keyboard.down(direction)
+    supportPauses+=1
+    print('SUPPORT61:',supportPauses,m['soak']['active'],flush=True)
+    continue
    if now-lastprogress>180:raise AssertionError('No vehicle progress in 180 s')
    if not m['drive'] or m['mode']!='play':raise AssertionError('Drive interrupted')
    target='s' if m[axis]>=targetcoord else 'w' if m[axis]<=startcoord+2 else direction
@@ -55,4 +66,4 @@ with sync_playwright() as pw:
   assert report['passed'],'Full route not completed'
  except Exception as e:report['failure']=str(e);raise
  finally:
-  report['errors']=errors;(out/'soak-summary.json').write_text(json.dumps(report,indent=2));print('SOAK61 FINAL:',json.dumps(report),flush=True);b.close();server.shutdown()
+  report['supportPauses']=supportPauses;report['errors']=errors;(out/'soak-summary.json').write_text(json.dumps(report,indent=2));print('SOAK61 FINAL:',json.dumps(report),flush=True);b.close();server.shutdown()

@@ -294,3 +294,24 @@ sub("const result = voluntary ? 'Заявление принято' : 'Патр�
 sub('Остаток штрафа заменили общественными работами. Отабек потратил силы.', 'После задержания вещи из рюкзака и улов конфискованы. Ключи, камеру и предметы для поручений можно забрать из сейфа дома, слева от входа. Содержимое сейфа сохранено.')
 sub('Если денег не хватит, остаток заменят общественными работами.', 'Если денег не хватит, Отабека арестуют и конфискуют вещи из рюкзака. Содержимое домашнего сейфа сохранится.')
 p.write_text(s)
+
+# Keep the active conversation independent of input handling.
+q=p.parent/'assets'/'life50.js'
+d=q.read_text()
+d=d[:d.index('function call(){')]+(src/'mila.js').read_text()+'\n'+d[d.index('const events=['):]
+d=d.replace("if(!nextCall)nextCall=t+90000;","phoneTick61(t);if(!nextCall)nextCall=t+90000;")
+d=d.replace("d.phone&&!activeCall&&(g.drive||g.incident||d.work)", "d.phone&&!activeCall&&context61(g,d)[0]!=='Свободное время'")
+d=d.replace("document.getElementById('life50').remove();activeCall=false;persist()", """document.getElementById('life50').remove();if(ringing61)ringing61.finish('сбросил',{hurt:2,trust:-1});activeCall=false;persist()""")
+d=d.replace('max-height:80vh;overflow:auto;padding:20px;', 'max-height:78dvh;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:auto;padding:14px;')
+d=d.replace(' document.body.append(e);', """ if(title==='Домашний сейф'){
+    const list=document.createElement('div')
+    list.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:6px'
+    for(const node of e.querySelectorAll('button')){
+       node.style.margin='0';node.style.minHeight='44px';list.append(node)
+    }
+    e.append(list)
+ }
+ document.body.append(e);if(document.pointerLockElement)document.exitPointerLock();""")
+q.write_text(d)
+sub("const canLook = () => base_2.state.mode === 'play' && !base_2.state.panel;", """const canLook = () => base_2.state.mode === 'play' && !base_2.state.panel && !document.getElementById('life50');""")
+p.write_text(s)

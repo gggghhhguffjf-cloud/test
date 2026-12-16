@@ -115,6 +115,19 @@ with sync_playwright() as pw:
    (out/'rides.json').write_text(json.dumps(journeys,indent=2))
    print('PASSENGER',journeys[-1],flush=True)
   assert not errors,errors
+  # Calls leave movement available. Replay the exact pause which interrupted the long run.
+  p.evaluate("""()=>{const g=__qa.g;g.x=2;g.z=9;g.yaw=0;__qa.state.world.walker.reset();__aysuLife50.call()}""")
+  p.keyboard.down('KeyW')
+  p.wait_for_function("()=>Math.hypot(__qa.g.x-2,__qa.g.z-9)>.5",timeout=6500)
+  p.keyboard.up('KeyW')
+  p.locator('#life50').get_by_text('Ответить',exact=True).click()
+  p.locator('#life50').get_by_text('Пообещать перезвонить',exact=True).click()
+  assert p.evaluate("()=>__aysuLife50.data().callLog.at(-1).action==='перезвоню' && !__qa.state.panel")
+  p.evaluate("()=>Object.assign(__qa.g,{social:1,mood:2,alone:300,low:0})")
+  p.locator('#panel [data-do="support"]').click(timeout=16000)
+  p.locator('#panel [data-do="helpEnd"]').click(timeout=16000)
+  p.wait_for_function('()=>!__qa.state.panel && __qa.g.low===0',timeout=15000)
+  print('CALL61 and crisis support passed',flush=True)
   # Keep money, items and ownership isolated. Only the incident is seeded.
   p.evaluate("""()=>{const g=__qa.g;g.x=13.2;g.z=29.95;g.yaw=0;g.bag.parcel=1;g.money=5;__qa.state.world.walker.reset()}""")
   p.wait_for_timeout(1400)
@@ -129,7 +142,8 @@ with sync_playwright() as pw:
   assert inventory['money']==0 and inventory['vault']['water']==1 and inventory['vault']['parcel']==1 and inventory['saved']==inventory['vault'] and not inventory['bag'],inventory
   p.locator('#panel [data-do="close"]').last.click()
   p.keyboard.press('KeyE')
-  vault.get_by_text('Взять · Посылка',exact=False).click(timeout=5000)
+  p.wait_for_function("()=>!document.pointerLockElement && !!document.querySelector('#life50')",timeout=5000)
+  vault.get_by_text('Взять · Посылка',exact=False).click(timeout=14000)
   vault.get_by_text('Закрыть',exact=True).click()
   assert p.evaluate("()=>__qa.g.bag.parcel===1&&!__qa.g.vault61.parcel")
   (out/'arrest.json').write_text(json.dumps(inventory,indent=2))

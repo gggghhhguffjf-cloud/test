@@ -12,6 +12,8 @@ EXPECTED_REVISION=$(git rev-parse HEAD) python3 release61/verify.py
 node release61/character.test.js
 node release61/timing.test.js
 node release61/vehicle.test.js
+node release61/transit.test.js
+node release61/household.test.js
 node release61/layout.test.js
 python3 release61/playtest.py
 python3 release61/frames.py
@@ -20,7 +22,9 @@ ROUTE_AXIS=x RESULTS_DIR=cross-x python3 release61/soak.py
 ROUTE_AXIS=z RESULTS_DIR=soak-z python3 release61/soak.py
 ```
 
-## Границы проверок
+## Результаты и ограничения
+
+[Сравнение производительности, скриншоты и разбор прерванного часового сценария](release61/evidence/17ecae5/README.md).
 
 На этапе локальной разработки пройдены проверка графа 600 ячеек и размещения домов, проверка ограничения и неисправности Tracker, тест функции движения при 15, 30, 60 и 120 FPS, паузы и отсчёта розыска. Код обновляет физику с шагом 1/60 с, людей, трафик и службы с шагом 1/30 с. За один вызов выполняется до 12 шагов с ограничением времени. На длинных кадрах дополнительно работает независимый таймер. Число шагов в F3 суммируется между показами кадра. Время сверх буфера в 400 мс регистрируется в dropped. Интерполяция применяется при показе игрока, его машины и камеры.
 

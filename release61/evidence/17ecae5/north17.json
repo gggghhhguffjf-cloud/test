@@ -1,0 +1,69 @@
+{
+  "url": "https://github.com/gggghhhguffjf-cloud/test/actions/runs/49630331260/job/152852432669",
+  "passed": false,
+  "routeCompleted": true,
+  "axis": "z",
+  "start": -1870,
+  "target": 7090,
+  "renderer": "SwiftShader, not hardware",
+  "vehicle": "Амбра LX",
+  "topKmh": 122.4,
+  "routeSeconds": 265.823968466,
+  "routeDistance": 8961.644616307389,
+  "meanRealKmh": 121.3657323862917,
+  "failure": "No vehicle progress in 180 s",
+  "errors": [],
+  "lastSnapshot": {
+    "movement": {
+      "step": 0.016666666666666666,
+      "steps": 4,
+      "debt": 0.013366666666890075,
+      "dropped": 0.0016333333333362413,
+      "elapsed": 0.06669999999995344,
+      "simulated": 0.06666666666666667,
+      "revision": 2,
+      "active": 1657.81500000047,
+      "totalSteps": 99468,
+      "totalSimulated": 1657.8,
+      "speed": 26.248,
+      "cpuMs": 1.6999999997206032
+    },
+    "x": -600,
+    "z": 5109.837809416497,
+    "drive": true,
+    "mode": "play",
+    "panel": "crisis",
+    "stats": {
+      "colliders": 352,
+      "loaded": 9,
+      "peak": 9,
+      "queued": 0,
+      "activeNPCs": 5,
+      "logicalNPCs": 1397,
+      "revision": 461,
+      "maxBuildMs": 10.20000000006985,
+      "cached": 15,
+      "nearbyEligibleNPCs": 5,
+      "activeTraffic": 3
+    },
+    "render": {
+      "triangles": 177994,
+      "drawCalls": 159,
+      "geometries": 1245,
+      "textures": 72,
+      "scale": 1
+    },
+    "heap": 225000000,
+    "soak": {
+      "active": 1657600.3,
+      "last": null,
+      "frames": 8831,
+      "long50": 8561,
+      "long100": 8069,
+      "max": 2083.300000000003,
+      "lost": false
+    },
+    "seconds": 1820.201455874,
+    "distance": 24938.501939701942
+  }
+}
