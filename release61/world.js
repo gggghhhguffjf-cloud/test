@@ -21,6 +21,37 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
  // Full connected road surfaces use long strips, split at original core.
  for(let x=MINX;x<=MAXX;x+=STEP){const w=grid.roadWidth(x,true),segments=x>core.minX&&x<core.maxX?[[MINZ,core.minZ],[core.maxZ,MAXZ]]:[[MINZ,MAXZ]];for(const [a,b] of segments)surface(base,'asphalt_02',x,(a+b)/2,w,b-a,.015,0xffffff)}
  for(let z=MINZ;z<=MAXZ;z+=STEP){const w=grid.roadWidth(z,false),segments=z>core.minZ&&z<core.maxZ?[[MINX,core.minX],[core.maxX,MAXX]]:[[MINX,MAXX]];for(const [a,b] of segments)surface(base,'asphalt_02',(a+b)/2,z,b-a,w,.019,0xffffff)}
+ // Merge coplanar strips per texture without changing repeat, normals, depth or UVs.
+ function joinSurfaces(group,owned){
+  const groups=new Map()
+  for(const o of group.children){
+   if(!o.geometry||!o.geometry.attributes.color||o.isInstancedMesh)continue
+   const list=groups.get(o.material)||[];list.push(o);groups.set(o.material,list)
+  }
+  for(const [mat,list] of groups){
+   if(list.length<2)continue
+   const geo=new T.BufferGeometry(),indices=[]
+   for(const name of ['position','normal','uv','color']){
+    const n=list[0].geometry.attributes[name].itemSize,buf=new Float32Array(n*4*list.length)
+    list.forEach((o,i)=>{
+     if(name==='position'){
+      o.geometry.translate(o.position.x,o.position.y,o.position.z)
+      for(const j of o.geometry.index.array)indices.push(i*4+j)
+     }
+     buf.set(o.geometry.attributes[name].array,i*4*n)
+    })
+    geo.setAttribute(name,new T.BufferAttribute(buf,n))
+   }
+   geo.setIndex(indices);geo.computeBoundingSphere()
+   const m=new T.Mesh(geo,mat);m.receiveShadow=true
+   for(const o of list){
+    group.remove(o);o.geometry.dispose()
+    const i=owned.indexOf(o.geometry);if(i>=0)owned.splice(i,1)
+   }
+   group.add(m);owned.push(geo)
+  }
+ }
+ joinSurfaces(base,[])
  // Old northern city is reached directly at z=1110 along its existing central road.
  function build(s){
   const start=performance.now(),group=new T.Group(),batch=new Map(),owned=[],colliders=[],rooms=[];group.name='world61-'+s.i;
@@ -29,11 +60,64 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   for(const [axis,v] of [['x',s.x],['z',s.z]]){
    const width=grid.roadWidth(v,axis==='x');
    const xx=axis==='x'?s.x+width/2+1.4:s.x+STEP/2,zz=axis==='x'?s.z+STEP/2:s.z+width/2+1.4;
-   owned.push(surface(group,'concrete_pavers_02',xx,zz,axis==='x'?2.8:STEP-24,axis==='x'?STEP-24:2.8,.025,0xd4cbb9).geometry);
+   owned.push(surface(group,'concrete_pavers_02',xx,zz,axis==='x'?2.8:STEP-32,axis==='x'?STEP-32:2.8,.025,0xd4cbb9).geometry);
    const far=axis==='x'?s.x+STEP:s.z+STEP,offset=grid.roadWidth(far,axis==='x')/2+1.4;
-   owned.push(surface(group,'concrete_pavers_02',axis==='x'?far-offset:xx,axis==='z'?far-offset:zz,axis==='x'?2.8:STEP-24,axis==='x'?STEP-24:2.8,.025,0xd4cbb9).geometry);
-   for(let k=24;k<STEP-12;k+=18){const x=axis==='x'?s.x:s.x+k,z=axis==='x'?s.z+k:s.z;put(box,neutral,0xe7e3d6,x,.035,z,axis==='x'?.13:5,.015,axis==='x'?5:.13);
-    if(k%36===24){const lx=x+(axis==='x'?width/2+4:0),lz=z+(axis==='z'?width/2+4:0);put(cyl,neutral,0x424c4e,lx,2.65,lz,.15,5.3,.15);block(lx,lz,.30,.30,5.3);put(box,glow,0xffffff,lx,5.3,lz,1.4,.15,.4)}
+   owned.push(surface(group,'concrete_pavers_02',axis==='x'?far-offset:xx,axis==='z'?far-offset:zz,axis==='x'?2.8:STEP-32,axis==='x'?STEP-32:2.8,.025,0xd4cbb9).geometry);
+   const vertical=axis==='x',lanes=grid.laneCount(v,vertical)
+   function stripe(across,along,w,d,color=0xe9e5d8){
+    put(box,neutral,color,s.x+(vertical?across:along),.035,s.z+(vertical?along:across),vertical?w:d,.012,vertical?d:w)
+   }
+   // One owner per segment. Crossings clear even the widest perpendicular road.
+   for(const sign of [-1,1]){
+    stripe(sign*.15,150,.12,254,0xffcf62)
+    stripe(sign*(width/2-.74),150,.14,254)
+    for(let j=1;j<lanes/2;j++)for(let k=28;k<=272;k+=12)stripe(sign*3.5*j,k,.14,4)
+    for(let k=.65;k<width/2-.9;k+=1.05)stripe(sign*k,sign===1?19:281,.48,3.5)
+    for(let k=.65;k<width/2-.9;k+=1.05)stripe(sign*k,sign===1?281:19,.48,3.5)
+   }
+   for(let k=24;k<STEP-12;k+=36){
+    const lx=s.x+(vertical?width/2+3.4:k),lz=s.z+(vertical?k:width/2+3.4)
+    put(cyl,neutral,0x424c4e,lx,2.65,lz,.13,5.3,.13);block(lx,lz,.30,.30,5.3)
+    put(box,glow,0xffffff,lx,5.3,lz,vertical?1.4:.4,.15,vertical?.4:1.4)
+   }
+   for(const k of [54,182]){
+    const bx=s.x+(vertical?width/2+3.35:k),bz=s.z+(vertical?k:width/2+3.35)
+    for(const y of [.47,.9])put(box,neutral,0x99714c,bx+(vertical&&y>.5?.25:0),y,bz+(!vertical&&y>.5?.25:0),vertical?(y>.5?.1:.6):2,y>.5?.34:.11,vertical?2:(y>.5?.1:.6))
+    for(const j of [-.78,.78])put(box,neutral,0x384849,bx+(vertical?0:j),.26,bz+(vertical?j:0),vertical?.42:.1,.48,vertical?.1:.42)
+    block(bx,bz,vertical?.66:2,vertical?2:.66,1.1)
+   }
+  }
+  for(const line of grid.transitLines){
+   if(line.z!==s.z&&line.z!==s.z+STEP)continue
+   const sign=s.z===line.z?1:-1
+   if(line.id===2){
+     const lo=Math.max(s.x,line.stops[0][0]),hi=Math.min(s.x+STEP,line.stops.at(-1)[0])
+     if(hi>lo){
+      for(const rail of [-.72,.72])put(box,neutral,0x605e5c,(lo+hi)/2,.05,line.z+sign*8.75+rail,hi-lo,.026,.104)
+      put(box,neutral,0x383e41,(lo+hi)/2,5.12,line.z+sign*8.75,hi-lo,.045,.045)
+      for(let x=lo+8;x<hi;x+=43){
+       put(cyl,neutral,0x44525c,x,2.7,line.z+sign*14.8,.11,5.4,.11);block(x,line.z+sign*14.8,.24,.24,5.4)
+       put(box,neutral,0x384750,x,5.29,line.z+sign*11.55,.09,.15,6.6)
+      }
+     }
+   }
+   for(const [x,name] of line.stops){
+    if(x<s.x||x>s.x+STEP)continue
+    const z=line.z+sign*14.05,paint=line.id===2?0xbc563c:0x216b6e
+    for(const offset of [-3,3]){
+     put(cyl,neutral,paint,x+offset,1.32,z,.1,2.65,.1)
+     block(x+offset,z,.23,.23,2.65)
+    }
+    put(box,neutral,paint,x,2.7,z-sign*.45,6.6,.17,2.35)
+    put(box,neutral,0xbd9062,x,.55,z,3.4,.16,.53);block(x,z,3.4,.58,.6)
+    put(box,glass,0xffffff,x,1.58,z+sign*.15,5.96,1.87,.12);block(x,z+sign*.15,6,.14,2.51)
+    const cv=document.createElement('canvas');cv.width=512;cv.height=80
+    const ctx=cv.getContext('2d');ctx.fillStyle=line.id===2?'#9b3629':'#135453';ctx.fillRect(0,0,512,80)
+    ctx.fillStyle='white';ctx.font='bold 45px Arial';ctx.fillText(line.id+'   '+name,16,54,480)
+    const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace
+    const face=new T.Mesh(new T.PlaneGeometry(4.1,.64),new T.MeshBasicMaterial({map}))
+    face.position.set(x,2.48,z-sign*1.65);face.rotation.y=sign===1?Math.PI:0
+    group.add(face);owned.push(map,face.geometry,face.material)
    }
   }
   for(const b of s.buildings){const {x,z,w,d,h}=b;put(box,neutral,b.color,x,h/2,z,w,h,d);block(x,z,w,d,h);
@@ -60,6 +144,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   for(const t of s.trees){put(cyl,neutral,0x65503b,t.x,t.h*.3,t.z,.28,t.h*.6,.28);block(t.x,t.z,.5,.5,t.h*.6);for(let i=0;i<3;i++)put(crown,neutral,0x476a43,t.x+Math.cos(i*2.1)*t.h*.13,t.h*(.66+i*.08),t.z+Math.sin(i*2.1)*t.h*.13,t.h*.32,t.h*.35,t.h*.32)}
   for(const f of s.fields)for(let x=f.x-f.w/2;x<f.x+f.w/2;x+=5)put(box,neutral,0x9a864d,x,.015,f.z,2.6,.03,f.d);
   for(const f of s.features){if(f.kind==='lake'){owned.push(surface(group,'leafy_grass',f.x,f.z,f.w,f.d,.03,0x397c90).geometry);block(f.x,f.z,f.w,f.d,.3)}else{put(crown,neutral,0x777e70,f.x,17,f.z,35,22,35);block(f.x,f.z,70,70,37)}}
+  joinSurfaces(group,owned)
   for(const b of batch.values()){const mesh=new T.InstancedMesh(b.geo,b.m,b.items.length);b.items.forEach((v,i)=>{mesh.setMatrixAt(i,v);mesh.setColorAt(i,color.setHex(b.colors[i]))});mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();mesh.receiveShadow=true;group.add(mesh)}
   root.add(group);group.updateMatrixWorld(true);group.traverse(o=>{o.matrixAutoUpdate=false;o.matrixWorldAutoUpdate=false});group.visible=false;
   stats.maxBuildMs=Math.max(stats.maxBuildMs,performance.now()-start);
@@ -92,7 +177,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   scene.add(a);a.visible=false;return {a,id:null,wheels,groundOffset,lastX:null,lastZ:null};
  });
  function trafficPose(s,i,clock){
-  const lane=3.5,loX=s.x+lane,hiX=s.x+STEP-lane,loZ=s.z+lane,hiZ=s.z+STEP-lane,L=hiX-loX;
+  const lane=1.75,loX=s.x+lane,hiX=s.x+STEP-lane,loZ=s.z+lane,hiZ=s.z+STEP-lane,L=hiX-loX;
   const k=((clock*(8+i%3*2)+(s.i*79+i*173))%(4*L)+4*L)%(4*L);
   if(k<L)return {x:loX+k,z:loZ,yaw:Math.PI/2};
   if(k<2*L)return {x:hiX,z:loZ+k-L,yaw:0};
@@ -180,7 +265,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
  return {spatial,stream,advance,present,update,stats,active,cache,pool,traffic,warm,trafficBlocked,roomAt,interact};
 }
 const old=globalThis.__aysuRegion;
-if(old){const insideOld=old.inside,mapOld=old.map;old.inside=(x,z)=>insideOld(x,z)||inside(x,z);old.map=(...args)=>{mapOld(...args);map(...args)};for(const s of districts){old.points.push(s.point);old.publicRows.push([s.point.id,s.point.name,s.point.sym,s.point.x,s.point.z])}for(const s of layouts)for(const v of s.venues){old.publicRows.push([v.id,v.name,v.kind==='cafe'?'Coffee':'Store',v.x,v.z]);}}
+if(old){const insideOld=old.inside,mapOld=old.map;old.inside=(x,z)=>insideOld(x,z)||inside(x,z);old.map=(...args)=>{mapOld(...args);map(...args)};for(const v of grid.stops61)old.publicRows.push([v.id,v.name,v.sym,v.x,v.z]);for(const s of districts){old.points.push(s.point);old.publicRows.push([s.point.id,s.point.name,s.point.sym,s.point.x,s.point.z])}for(const s of layouts)for(const v of s.venues){old.publicRows.push([v.id,v.name,v.kind==='cafe'?'Coffee':'Store',v.x,v.z]);}}
 const api={START,END,WIDTH,STEP,COUNT,layouts,districts,inside,position,population,create,route:grid.route,road:grid.road};
 globalThis.__aysuWorld61=api;if(typeof module!=='undefined')module.exports=api;
 })();

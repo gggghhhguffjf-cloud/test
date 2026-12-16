@@ -22,8 +22,10 @@
             cars.progress(2*h)
             drivers.update(2*h,t)
             world61.advance(2*h,t)
+            transit61.advance(2*h)
         }
-        if(!g.cruise&&!base_2.state.scope&&!base_2.state.swapping)move(h)
+        if(transit61.riding()){walk=0;speed=0}
+        else if(!g.cruise&&!base_2.state.scope&&!base_2.state.swapping)move(h)
         else walk=0
         police.road(h,previous61,speed)
         if(i%2===0){
