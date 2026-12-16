@@ -203,6 +203,52 @@ function serviceStep(v,line,dt,obstacle=Infinity){
 }
 const stops61=transitLines.flatMap(l=>l.stops.map(([x,name],i)=>({x,z:l.z+12.7,name:l.name+' · '+name,id:'stop-'+l.id+'-'+i,sym:'Bus'})))
 
-const api={serviceState,serviceStep,transitLines,stops61,laneCount,streetsX,streetsZ,MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior,northConnector};
+// Right-turn circulation around one city block. Reserve the curb lane on
+// transit corridors. Parametrize straight sections and quarter arcs in metres.
+const loops=new WeakMap()
+function localRoute(s){
+ let track=loops.get(s)
+ if(track)return track
+ const offset=(v,vertical)=>roadWidth(v,vertical)*.5-2.75-(!vertical&&transitLines.some(l=>l.z===v)?3.5:0)
+ const x0=s.x+offset(s.x,true),x1=s.x+STEP-offset(s.x+STEP,true)
+ const z0=s.z+offset(s.z,false),z1=s.z+STEP-offset(s.z+STEP,false)
+ const r=4.25,a=x1-x0-2*r,b=z1-z0-2*r,c=r*Math.PI*.5
+ track={x0,z0,x1,z1,a,b,c,r,length:2*(a+b)+4*c}
+ loops.set(s,track)
+ return track
+}
+function lanePose(s,d,p={}){
+ const {x0,z0,x1,z1,a,b,c,r,length}=localRoute(s)
+ let k=(d%length+length)%length
+ let yaw,x,z,turn=0
+ if(k<a){x=x0+r+k;z=z0;yaw=Math.PI/2;turn=a-k}
+ else if((k-=a)<c){yaw=Math.PI/2-k/r;x=x1-r+r*Math.cos(yaw);z=z0+r-r*Math.sin(yaw)}
+ else if((k-=c)<b){x=x1;z=z0+r+k;yaw=0;turn=b-k}
+ else if((k-=b)<c){yaw=-k/r;x=x1-r+r*Math.cos(yaw);z=z1-r-r*Math.sin(yaw)}
+ else if((k-=c)<a){x=x1-r-k;z=z1;yaw=-Math.PI/2;turn=a-k}
+ else if((k-=a)<c){yaw=-Math.PI/2-k/r;x=x0+r+r*Math.cos(yaw);z=z1-r-r*Math.sin(yaw)}
+ else if((k-=c)<b){x=x0;z=z1-r-k;yaw=-Math.PI;turn=b-k}
+ else{yaw=-Math.PI-(k-b)/r;x=x0+r+r*Math.cos(yaw);z=z0+r-r*Math.sin(yaw)}
+ p.x=x;p.z=z;p.yaw=yaw;p.turn=turn
+ return p
+}
+function laneAdvance(car,s,dt,g,other){
+ const p=car.pose
+ let gap=Infinity
+ const sx=Math.sin(p.yaw),sz=Math.cos(p.yaw)
+ function follow(x,z,r){
+   const dx=x-p.x,dz=z-p.z,along=dx*sx+dz*sz
+   if(along>0&&along<40&&Math.abs(dx*sz-dz*sx)<1.15+r)gap=Math.min(gap,along-3-r)
+ }
+ if(g.passenger61==null||g.passenger61<0)follow(g.x,g.z,g.drive?2.36:.46)
+ for(const o of other)if(o!==car&&o.id)follow(o.pose.x,o.pose.z,2.35)
+ const target=Math.min(car.limit,Math.sqrt(18+7*p.turn),Math.sqrt(10*Math.max(0,gap)))
+ car.speed=Math.min(target,car.speed+dt*2.4)
+ const dx=Math.min(Math.max(0,gap),dt*car.speed)
+ car.metres+=dx
+ lanePose(s,car.metres,p)
+ return dx
+}
+const api={localRoute,lanePose,laneAdvance,serviceState,serviceStep,transitLines,stops61,laneCount,streetsX,streetsZ,MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior,northConnector};
 globalThis.__aysuGrid61=api;if(typeof module!=='undefined')module.exports=api;
 })();
