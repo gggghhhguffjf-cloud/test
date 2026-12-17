@@ -49,6 +49,8 @@ def run(p,url):
         start('new')
         p.wait_for_function('()=>!!__qa.g.kit61',timeout=15000)
         assert p.evaluate("()=>!__qa.g.artifact&&!Object.keys(__qa.g.kit61.stock).length")
+        report['warmup']=p.evaluate("()=>window.__aysuWarm51")
+        assert report['warmup']['equipmentPasses']>=1
         # A test wallet only. No inventory, scores, NPC or ammunition assignments.
         p.evaluate("__qa.g.money=6000")
         p.keyboard.press('KeyX')
@@ -94,10 +96,12 @@ def run(p,url):
             before=p.evaluate('__qa.g.kit61.practice')
             if i==4:
                 p.wait_for_timeout(950);shot('gallery')
-            p.keyboard.press('KeyF')
+            if i==1:p.locator('#cityActions [data-do="city:cast"]').tap(timeout=16000)
+            else:p.keyboard.press('KeyF')
             p.wait_for_function('n=>__qa.g.kit61.practice===n+1',arg=before,timeout=7000)
             if i>=4:
-                p.keyboard.press('KeyR')
+                if i==4:p.locator('#cityActions [data-do="city:reload"]').tap(timeout=16000)
+                else:p.keyboard.press('KeyR')
                 p.wait_for_function('i=>!__qa.state.pose61&&__qa.g.kit61.stock[i].loaded===[0,0,0,0,9,6,4,10,18][i]',arg=i,timeout=15000)
             item=p.evaluate('i=>__qa.g.kit61.stock[i]',i)
             report['events'].append({'id':i,'score':before+1,'stock':item})

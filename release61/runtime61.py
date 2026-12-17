@@ -581,4 +581,41 @@ d=q.read_text()
 patch_venue('  v.roof=mesh(group,','  plaque.rotation.y=Math.PI;v.roof=mesh(group,')
 patch_venue('v.roof.visible=!venueInside(g.x,g.z,v)','v.roof.visible=(v.id==="region-outfitters61"&&g.kit61?.selected>=4&&g.tilt<.55)||!venueInside(g.x,g.z,v)')
 q.write_text(d)
+
+# Keep the legacy cast / crowds on their original rig and texture. Bind each
+# opaque group once. Skip the hand-authored player seams and static drivers.
+sub("function cityLife(scene, tex, contact, others, solids) {","function cityLife(scene, tex, contact, others, solids, skinResident61) {")
+sub("(0, life_1.cityLife)(scene, tex, contact, others, solids);","(0, life_1.cityLife)(scene, tex, contact, others, solids,actor=>batchPerson(actor,skin61,merge61));")
+sub("const a = (0, actor_1.actor)(tex.neighbors, id, index + 1);","const a = skinResident61((0, actor_1.actor)(tex.neighbors, id, index + 1));")
+sub("let a = (0, actor_1.actor)(tex.neighbors, i + 1);","let a = batchPerson((0, actor_1.actor)(tex.neighbors, i + 1),skin61,merge61);")
+sub("player, rescue, skin61,cam);","player, rescue, skin61,cam,merge61);")
+# Draw the exact same gear meshes and materials used by the player on the
+# default framebuffer and, where applicable, the screen effects target.
+sub('    world61.update(.2,0);', '''    progress(.997,'Подготовка снаряжения и освещения')
+    const kitCamera61=cam.clone()
+    const priorTarget61=renderer.getRenderTarget()
+    const saved61=scene.children.map(o=>[o,o.visible])
+    const count61=renderer.info.programs.length
+    try{
+        for(const [o] of saved61)if(!o.isLight&&o!==sun.target)o.visible=o===player.root
+        effects.warm(true)
+        kitCamera61.position.set(player.root.position.x+1.3,1.35,player.root.position.z+2.2)
+        kitCamera61.lookAt(player.root.position.x,1,player.root.position.z)
+        kitCamera61.updateMatrixWorld(true)
+        const outputs=base_2.opt.aa||base_2.opt.effects>0?[null,res]:[null]
+        warm51.equipmentPasses=0
+        for(const target of outputs){
+           renderer.setRenderTarget(target)
+           if(renderer.compileAsync)await renderer.compileAsync(scene,kitCamera61)
+           renderer.render(scene,kitCamera61)
+           warm51.equipmentPasses++
+        }
+        warm51.equipmentPrograms=renderer.info.programs.length-count61
+    }finally{
+        effects.warm(false)
+        for(const [o,v] of saved61)o.visible=v
+        renderer.setRenderTarget(priorTarget61)
+        if(renderer.shadowMap.enabled)renderer.shadowMap.needsUpdate=true
+    }
+    world61.update(.2,0);''')
 p.write_text(s)

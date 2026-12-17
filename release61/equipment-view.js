@@ -1,5 +1,5 @@
 // Silhouette meshes in game coordinates. The wrist moves with the existing rig.
-function displayItem61(item,T){
+function displayItem61(item,T,merge){
  const group=new T.Group()
  group.name='kit61-'+item.id
  const paint=(c,metalness)=>new T.MeshStandardMaterial({color:c,roughness:.45,metalness})
@@ -46,6 +46,26 @@ function displayItem61(item,T){
      if(id===7)ring(.022,.024,.19,graphite,.116,.04)
      if(id===6)ring(.018,.018,.36,graphite,.034,.389)
    }
+ }
+ // Each rigid item moves as one unit. Merge pieces sharing a finish
+ // without touching the animated wrist or changing any vertex normals.
+ const sets=new Map()
+ for(const m of group.children){
+   const a=sets.get(m.material)||[]
+   a.push(m);sets.set(m.material,a)
+ }
+ for(const [mat,parts] of sets){
+   if(parts.length<2)continue
+   const geo=parts.map(m=>{
+      m.updateMatrix()
+      const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry
+      return g.applyMatrix4(m.matrix)
+   })
+   const out=new T.Mesh(merge(geo),mat)
+   out.castShadow=out.receiveShadow=true
+   for(const m of parts){group.remove(m);m.geometry.dispose()}
+   for(const g of geo)g.dispose()
+   group.add(out)
  }
  return group
 }

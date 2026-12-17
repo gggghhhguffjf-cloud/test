@@ -44,11 +44,11 @@ function pick(i){
 function canCast(){
  return !g.drive&&!g.cruise&&!state.scope&&!state.fish&&!state.swapping&&g.passenger61==null
 }
-function magic(scene,player,rescue,geometryAPI,cam){
+function magic(scene,player,rescue,geometryAPI,cam,merge61){
  const rack=new T.Group(),hand=player.limbs[0].fore
  rack.name='kit61';rack.scale.setScalar(748);rack.position.set(-7,-243,8)
  hand.add(rack)
- const models=items61.slice(1).map(w=>displayItem61(w,geometryAPI))
+ const models=items61.slice(1).map(w=>displayItem61(w,geometryAPI,merge61))
  for(const m of models){m.visible=false;rack.add(m)}
  let ready=0,pulse=0,reloading=0,held=-1,aim=false,action='',pressed=false,blink=0,mark=null
  const readout=document.createElement('aside')
@@ -205,5 +205,5 @@ function magic(scene,player,rescue,geometryAPI,cam){
  document.addEventListener('pointerup',e=>{if(e.button===0)pressed=false;if(e.button===2)aim=false})
  view.addEventListener('contextmenu',e=>e.preventDefault())
  window.addEventListener('blur',release)
- return {cast:attack,reload,defend,advance,alternate:()=>attack(true),draw,reset}
+ return {warm:on=>{for(const m of models)m.visible=on},cast:attack,reload,defend,advance,alternate:()=>attack(true),draw,reset}
 }
