@@ -67,6 +67,7 @@ jobs:
           node release61/household.test.js
           node release61/career.test.js
           node release61/kit.test.js
+          node release61/batch.test.js
       - uses: actions/upload-artifact@v4
         with:
           name: timing-and-vehicle

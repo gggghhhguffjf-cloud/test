@@ -618,4 +618,19 @@ sub('    world61.update(.2,0);', '''    progress(.997,'Подготовка сн
         if(renderer.shadowMap.enabled)renderer.shadowMap.needsUpdate=true
     }
     world61.update(.2,0);''')
+
+# Touch tap synthesizes a mousemove on the tapped element before click.
+# Ignore that emulation, preserving native pointer gestures and locked aiming.
+sub("        if (canLook() && (locked || !document.pointerLockElement))",'''
+        if(!locked&&(e.sourceCapabilities?.firesTouchEvents||e.target?.closest?.('button,input,select,a,#panel,#life50')))return
+        if (canLook() && (locked || !document.pointerLockElement))''')
+sub("        if (base_1.g.task?.i === 5 && base_1.g.task?.pick)\n            addItem('fish');",'''        if(__aysuHome61.cancelPackage(base_1.g))addItem('fish');''')
+sub("        if (!base_1.g.bag.parcel)\n            return;",'''        if (!base_1.g.bag.parcel){
+            const where=__aysuHome61.recoverPackage(base_1.g,j.from)
+            if(where){
+                (0,base_1.close)()
+                ;(0,base_1.toast)(where==='home'?'Заказ в сейфе. Забери посылку дома.':'Посылка потеряна. Вернись за заказом.',4600)
+            }
+            return
+        }''')
 p.write_text(s)

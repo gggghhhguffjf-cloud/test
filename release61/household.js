@@ -23,6 +23,21 @@
  function updateBread(g){
    if(g.quest?.[0]===1&&!g.delivered&&['home','lena','rus'].includes(g.target))g.target=breadTarget(g)
  }
+ // There is only one active delivery. Cancelling it also retires
+ // a parcel deposited at home so the same cargo cannot be reused.
+ function cancelPackage(g){
+   if(!g.task)return false
+   const fish=g.task.i===5&&g.task.pick&&!!(count(g,'parcel',false)||count(g,'parcel',true))
+   if(g.vault61)delete g.vault61.parcel
+   delete g.bag.parcel
+   return !!fish
+ }
+ function recoverPackage(g,from){
+   if(!g.task?.pick||count(g,'parcel',false))return
+   if(count(g,'parcel',true))return g.target='home'
+   g.task.pick=false
+   return g.target=from
+ }
  function transfer(g,id,fromHome){
    const stock=count(g,id,fromHome),to=count(g,id,!fromHome)
    if(!stock||to>=Number.MAX_SAFE_INTEGER)return false
@@ -113,7 +128,7 @@
    }
    return true
  }
- const api={names,count,breadTarget,transfer,arrest,vault,furnish,desktop,use}
+ const api={names,count,cancelPackage,recoverPackage,breadTarget,transfer,arrest,vault,furnish,desktop,use}
  globalThis.__aysuHome61=api
  if(typeof module!=='undefined')module.exports=api
 })();

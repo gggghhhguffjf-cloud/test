@@ -96,7 +96,10 @@ def run(p,url):
             before=p.evaluate('__qa.g.kit61.practice')
             if i==4:
                 p.wait_for_timeout(950);shot('gallery')
-            if i==1:p.locator('#cityActions [data-do="city:cast"]').tap(timeout=16000)
+            if i==1:
+                beforeAim=p.evaluate('[__qa.g.yaw,__qa.g.tilt]')
+                p.locator('#cityActions [data-do="city:cast"]').tap(timeout=16000)
+                assert p.evaluate('[__qa.g.yaw,__qa.g.tilt]')==beforeAim,'Touch moved camera'
             else:p.keyboard.press('KeyF')
             p.wait_for_function('n=>__qa.g.kit61.practice===n+1',arg=before,timeout=7000)
             if i>=4:
@@ -115,6 +118,7 @@ def run(p,url):
     except Exception as exc:
         report['failure']=str(exc)[:430]
         report['state']=p.evaluate("()=>({x:__qa.g.x,z:__qa.g.z,angle:__qa.g.yaw,panel:__qa.state.panel,kit:__qa.g.kit61})")
+        print('FAILURE',report['state'],errors,flush=True)
         shot('range-failure')
         raise
     finally:save()
