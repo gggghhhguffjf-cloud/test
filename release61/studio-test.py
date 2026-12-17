@@ -38,8 +38,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
         capture("left")
         old=shell.locator('output').inner_text()
         shell.get_by_text("Авто",exact=True).click()
-        page.wait_for_timeout(750)
-        assert shell.locator('output').inner_text()!=old
+        page.wait_for_function('old=>document.querySelector("#studio61 output").innerText!==old',arg=old,timeout=15000)
         shell.get_by_text("Авто",exact=True).click()
         page.set_viewport_size(dict(width=390,height=844))
         capture("portrait")

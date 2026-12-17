@@ -360,3 +360,76 @@ sub('        walkTest: move,',"""        walkTest: move,
               debris:crashPhysics.count,car:1,walker:base_2.g.drive||transit61.riding()||base_2.g.cruise?0:1}
         },""")
 p.write_text(s)
+
+# A quest parcel left in the home safe is not available for a handover.
+sub("return base_2.g.delivered ? 'Вернись к Лейле' : 'Отнеси лепёшки Руслану';","""return base_2.g.delivered?'Вернись к Лейле':
+          ({home:'Забери лепёшки из домашнего сейфа',lena:'Попроси Лейлу собрать заказ заново',
+            rus:'Отнеси лепёшки Руслану'})[__aysuHome61.breadTarget(base_2.g)]""")
+sub("base_2.g.delivered ? ['lena'] : ['rus'],","[__aysuHome61.breadTarget(base_2.g)],")
+sub("""? base_2.g.delivered
+                ? 'lena'
+                : 'rus'""","? __aysuHome61.breadTarget(base_2.g)")
+sub("    else if (i === 2 && base_2.g.quest[0] === 1 && !base_2.g.delivered) {","""    else if ((i===0||i===2)&&base_2.g.quest[0]===1&&!base_2.g.delivered&&__aysuHome61.breadTarget(base_2.g)!=='rus'){
+        const stored=__aysuHome61.breadTarget(base_2.g)==='home'
+        msg=stored?'Лепёшки остались в твоём сейфе. Загляни домой.':
+            i===0?'Заказ потерялся? Соберу свежие лепёшки, пока печь ещё горячая.':'Забери новый пакет у Лейлы. Я пока продолжу работу.'
+        opts=stack(i===0&&!stored?main('bakeAgain61','Взять новый пакет','Coffee'):
+            main(stored?'target:home':'target:lena',stored?'Показать дом':'Найти Лейлу','MapPin'),btn('close','Пока'))
+    }
+    else if (i === 2 && base_2.g.quest[0] === 1 && !base_2.g.delivered) {""")
+sub("""        case 'give':
+            base_2.g.delivered = true;""","""        case 'bakeAgain61':
+            if(i===0&&base_2.g.quest[0]===1&&!base_2.g.delivered&&__aysuHome61.breadTarget(base_2.g)==='lena'){
+              (0,rp_1.addItem)('buns')
+              waypoint(0)
+              finish('Лейла собрала заказ заново',5)
+            }
+            break
+        case 'give':
+            if(i!==2||base_2.g.quest[0]!==1||base_2.g.delivered||__aysuHome61.breadTarget(base_2.g)!=='rus')break
+            base_2.g.delivered = true;""")
+sub("Мотор настроен. Максимальная скорость стала выше","Руслан закончил проверку двигателя")
+p.write_text(s)
+
+# Install fittings on the original apartment surfaces. Use a single nearest
+# action query for both HUD and interaction, including keyboard and mobile.
+q=p.parent/'assets'/'places60.js'
+d=q.read_text()
+def patch_venue(old,new):
+ global d
+ assert d.count(old)==1,(old,d.count(old))
+ d=d.replace(old,new)
+patch_venue(" prop(home,'home-pc','Компьютер · проверить сообщения',3.8,-3.25,()=>{__aysuLife50.homeNews()},1.45);",
+    (src/'apartment.js').read_text()+"""
+ prop(home,'home-pc','Компьютер · новости и мебель',3.8,-3.25,()=>{
+   __aysuHome61.desktop(g,__aysuLife50.homeMenu,canUse,__aysuLife50.homeNews,toast,save,refreshSuite)
+ },1.45);""")
+patch_venue(' function canUse(key){return !g.drive&&!g.cruise&&hotspots.some(h=>h.key===key&&distance(h.x,h.z)<=h.r&&groups.some(v=>v.id===h.venue&&venueInside(g.x,g.z,v)))}',"""
+ const owners61=new Map(groups.map(v=>[v.id,v]))
+ const targets61=new Map(hotspots.map(h=>[h.key,h]))
+ function reachable61(h){
+   if(!h||g.drive||g.cruise||g.passenger61!=null)return false
+   if(h.key==='home-wash'&&(g.z>=30.1||g.x>11.55))return false
+   if(h.key==='home-shelf'&&g.x>14.18)return false
+   if(h.key==='home-lamp'||h.key==='home-shelf'||h.key==='home-espresso'){
+      if(!g.fittings61?.[h.key.slice(5)])return false
+   }
+   return (g.x-h.x)**2+(g.z-h.z)**2<=h.r*h.r&&venueInside(g.x,g.z,owners61.get(h.venue))
+ }
+ function canUse(key){return reachable61(targets61.get(key))}
+ function nearest61(){
+   let winner,dist=Infinity
+   for(const h of hotspots){
+     const d=(g.x-h.x)**2+(g.z-h.z)**2
+     if(d<dist&&d<=h.r*h.r&&reachable61(h)){winner=h;dist=d}
+   }
+   return winner
+ }""")
+patch_venue('hotspots.filter(h=>canUse(h.key)).sort((a,b)=>distance(a.x,a.z)-distance(b.x,b.z))[0]','nearest61()')
+patch_venue('hotspots.find(h=>canUse(h.key))','nearest61()')
+patch_venue('  billiards(dt);','  billiards(dt);if(home.group.visible)refreshSuite()')
+q.write_text(d)
+q=p.parent/'assets'/'life50.js'
+d=q.read_text()
+assert d.count('globalThis.__aysuLife50={career,')==1
+q.write_text(d.replace('globalThis.__aysuLife50={career,','globalThis.__aysuLife50={homeMenu:menu,career,'))

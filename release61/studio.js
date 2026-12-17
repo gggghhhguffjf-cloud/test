@@ -73,7 +73,7 @@ function inspectCharacter61(T,player,renderer,world,g,state){
  }
  function frame(now){
    if(!auto||!alive)return
-   theta+=Math.min(70,now-prev)*.00058;prev=now;draw()
+   theta+=Math.max(0,Math.min(70,now-prev))*.00058;prev=now;draw()
    request=requestAnimationFrame(frame)
  }
  function toggle(value){

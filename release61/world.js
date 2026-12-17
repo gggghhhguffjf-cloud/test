@@ -161,8 +161,8 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   }
   stats.colliders+=a.colliders.length*(adding?1:-1)
  }
- function activate(i){let a=cache.get(i);if(!a){a=build(layouts[i]);cache.set(i,a)}if(active.has(i))return;a.group.visible=true;index(a,true);solids.push(...a.colliders);active.set(i,a);stats.revision++}
- function deactivate(i,a){a.group.visible=false;index(a,false);active.delete(i);stats.revision++}
+ function activate(i){let a=cache.get(i);if(!a){a=build(layouts[i]);cache.set(i,a)}if(active.has(i))return;a.group.visible=true;for(const m of a.group.children)if(m.isInstancedMesh)globalThis.__aysuVisibility61?.attach(m);index(a,true);solids.push(...a.colliders);active.set(i,a);stats.revision++}
+ function deactivate(i,a){a.group.visible=false;for(const m of a.group.children)if(m.isInstancedMesh)globalThis.__aysuVisibility61?.detach(m);index(a,false);active.delete(i);stats.revision++}
  function evict(i,a){root.remove(a.group);for(const o of a.group.children)if(o.isInstancedMesh)o.dispose();for(const resource of a.owned)resource.dispose();if(cache.get(i)===a)cache.delete(i)}
  const pool=Array.from({length:24},(_,i)=>{const a=makeActor(i%4,(i*3)%8);a.root.visible=false;scene.add(a.root);return {a,id:null,clock:0}});
  // Traffic uses the existing vehicle factory, with a bounded pool and deterministic lane circuits.

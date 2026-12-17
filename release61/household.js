@@ -15,10 +15,19 @@
      else target[id]=n
    }
  }
+ function breadTarget(g){
+   if(g.delivered)return 'lena'
+   if(count(g,'buns',false))return 'rus'
+   return count(g,'buns',true)?'home':'lena'
+ }
+ function updateBread(g){
+   if(g.quest?.[0]===1&&!g.delivered&&['home','lena','rus'].includes(g.target))g.target=breadTarget(g)
+ }
  function transfer(g,id,fromHome){
    const stock=count(g,id,fromHome),to=count(g,id,!fromHome)
    if(!stock||to>=Number.MAX_SAFE_INTEGER)return false
    set(g,id,stock-1,fromHome);set(g,id,to+1,!fromHome)
+   if(id==='buns')updateBread(g)
    return true
  }
  function arrest(g){
@@ -33,6 +42,7 @@
      set(g,id,0,false)
    }
    delete g.passenger61;delete g.stopRequest61
+   updateBread(g)
    g.lastArrest61=receipt
    g.arrests61=(g.arrests61||0)+1
    return receipt
@@ -50,7 +60,60 @@
    choices.push(['Закрыть',()=>{}])
    menu('Домашний сейф','За одно нажатие перемещается один предмет. Здесь же можно забрать вещи для поручений после ареста.',choices)
  }
- const api={names,count,transfer,arrest,vault}
+ const fittings={lamp:['Настольная лампа',95],shelf:['Полка с книгами',180],espresso:['Кофемашина',265]}
+ function furnish(g,key,near){
+   if(!near('home-pc')||!Object.hasOwn(fittings,key)||g.fittings61?.[key])return false
+   const price=fittings[key][1]
+   if(!Number.isFinite(g.money)||g.money<price)return false
+   g.money-=price
+   g.fittings61??={}
+   g.fittings61[key]=true
+   if(key==='lamp')g.fittings61.on=true
+   return true
+ }
+ function desktop(g,menu,near,news,notify,save,refresh){
+   if(!near('home-pc'))return
+   const rows=[['Городские новости',news]]
+   for(const [key,[label,price]] of Object.entries(fittings)){
+      const paid=!!g.fittings61?.[key]
+      rows.push([label+(paid?' · установлено':' · '+price+' ₽'),()=>{
+         if(!furnish(g,key,near))return
+         save();refresh()
+         notify(label+' · доставлено домой')
+         desktop(g,menu,near,news,notify,save,refresh)
+      },paid||g.money<price])
+   }
+   rows.push(['Сохранить игру',()=>{if(near('home-pc')){save();notify('Игра сохранена')}}],['Закрыть',()=>{}])
+   menu('Домашний компьютер','На счёте '+g.money+' ₽. Лампа ставится на стол, полка в спальне, кофемашина на кухне.',rows)
+ }
+ function use(g,id,near,notify,xp){
+   if(!near('home-'+id))return false
+   const f=g.fittings61??={}
+   if(id!=='wash'&&!(Object.hasOwn(fittings,id)&&f[id]))return false
+   if(id==='lamp'){
+     f.on=!f.on
+     notify(f.on?'Лампа включена':'Лампа выключена')
+     return true
+   }
+   if(f[id+'Day']===g.day){notify('На сегодня хватит. Возвращайся завтра.');return false}
+   f[id+'Day']=g.day
+   if(id==='wash'){
+     g.mood=Math.min(100,g.mood+6);g.energy=Math.min(100,g.energy+4)
+     notify('Умылся прохладной водой. Настроение +6, силы +4')
+   }else if(id==='espresso'){
+     g.energy=Math.min(100,g.energy+18)
+     notify('Свежий эспрессо. Силы +18')
+   }else if(id==='shelf'){
+     g.mood=Math.min(100,g.mood+8)
+     const pages=['Раньше причал уходил далеко в озеро. В отлив до сих пор видны старые сваи.',
+      'Из воспоминаний диспетчера. Последний рейс всегда ждал смену с завода.',
+      'На полях чьей-то рукой приписано «Летом обязательно вернись на северный берег».']
+     notify(pages[(g.day-1)%pages.length]+' · +12 опыта',6500)
+     xp(12)
+   }
+   return true
+ }
+ const api={names,count,breadTarget,transfer,arrest,vault,furnish,desktop,use}
  globalThis.__aysuHome61=api
  if(typeof module!=='undefined')module.exports=api
 })();

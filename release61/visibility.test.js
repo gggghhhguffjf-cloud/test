@@ -39,6 +39,26 @@ async function test(){
  cam.position.x+=.000001;cam.updateMatrixWorld()
  scene.onBeforeRender(r,scene,cam)
  assert.equal(version,m.instanceMatrix.version)
+ const sector=new T.InstancedMesh(geometry,new T.MeshBasicMaterial(),128)
+ for(let i=0;i<128;i++){
+   sector.setMatrixAt(i,new T.Matrix4().makeTranslation(0,0,i-64))
+   sector.setColorAt(i,new T.Color(i/128,0,0))
+ }
+ stats.attach(sector);stats.attach(sector)
+ scene.onBeforeRender(r,scene,cam)
+ assert.equal(stats.batches,2);assert.equal(stats.total,n+128)
+ assert(sector.count>0&&sector.count<128)
+ const keep=sector.count
+ stats.detach(sector);stats.detach(sector)
+ scene.onBeforeRender(r,scene,cam)
+ assert.equal(stats.batches,1);assert.equal(stats.total,n)
+ assert.equal(sector.count,keep)
+ stats.attach(sector)
+ scene.onBeforeRender(r,scene,new T.Camera())
+ assert.equal(sector.count,128)
+ for(let i=0;i<128;i++)assert.equal(sector.instanceColor.array[i*3],i/128)
+ scene.onBeforeRender(r,scene,cam)
+ assert.equal(sector.count,keep)
  console.log('145 visibility passes matched brute force including shadows, secondary cameras and stable buffer reuse')
 }
 test().catch(e=>{console.error(e.message);process.exitCode=1})

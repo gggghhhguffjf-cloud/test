@@ -96,6 +96,31 @@ jobs:
           name: world61-validation
           path: world61-results/
           if-no-files-found: ignore
+  story:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: world61-candidate
+      - name: Scene interactions, story objectives and office shifts
+        run: |
+          sha256sum -c world61-candidate.sha256
+          tar -xzf world61-candidate.tar.gz
+          python3 release61/verify.py
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python3 release61/apartment-test.py
+          python3 release61/campaign.py
+          python3 release61/shift.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: story-and-apartment
+          path: world61-results/
+          if-no-files-found: ignore
   performance:
     needs: test
     runs-on: ubuntu-latest

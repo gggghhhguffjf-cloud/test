@@ -3,9 +3,10 @@
 function cityVisibility(T,scene,camera) {
   const frustum=new T.Frustum(),vp=new T.Matrix4(),last=new T.Matrix4()
   const matrix=new T.Matrix4(),sphere=new T.Sphere()
-  const batches=[]
-  for (const m of scene.children) {
-    if(!m.userData.static61 || !m.instanceColor || m.material.transparent || m.count<32)continue
+  const batches=new Map(),cache=new WeakMap(),extent=new T.Box3()
+  const stats={batches:0,total:0,submitted:0,updated:0,skippedGroups:0}
+  let dirty=false,full=true
+  function prepare(m){
     const n=m.count, bounds=new Float32Array(n*4)
     m.computeBoundingSphere()
     m.geometry.computeBoundingSphere()
@@ -25,27 +26,46 @@ function cityVisibility(T,scene,camera) {
       for(let i=start;i<end;i++){
         sphere.center.fromArray(bounds,i*4)
         sphere.radius=bounds[i*4+3]
-        box.union(sphere.getBoundingBox(new T.Box3()))
+        box.union(sphere.getBoundingBox(extent))
       }
       groups.push({start,end,box})
     }
-    batches.push({m,n,bounds,sources,groups,matrices:m.instanceMatrix.array.slice(),colors:m.instanceColor.array.slice()})
+    return {m,n,bounds,sources,groups,matrices:m.instanceMatrix.array.slice(),colors:m.instanceColor.array.slice()}
   }
-  const stats={batches:batches.length,total:batches.reduce((n,b)=>n+b.n,0),submitted:batches.reduce((n,b)=>n+b.n,0),updated:0,skippedGroups:0}
-  let full=true
+  function add(m){
+    if(batches.has(m)||!m.instanceColor||m.material.transparent)return
+    let entry=cache.get(m)
+    if(!entry){
+      if(m.count<8)return
+      entry=prepare(m);cache.set(m,entry)
+    }
+    batches.set(m,entry);stats.batches=batches.size;stats.total+=entry.n
+    dirty=true
+  }
+  function remove(m){
+    const entry=batches.get(m)
+    if(entry){
+      batches.delete(m);stats.batches=batches.size;stats.total-=entry.n
+      dirty=true
+    }
+  }
+  for(const m of scene.children)if(m.userData.static61&&m.count>=32)add(m)
+  // Membership changes even when the player camera is stationary while
+  // neighbouring sectors are being streamed. Cached batches can be partial.
+  Object.defineProperties(stats,{attach:{value:add},detach:{value:remove}})
   const old=scene.onBeforeRender
   scene.onBeforeRender=function(r,s,c,...tail){
     old?.call(this,r,s,c,...tail)
     const all=c!==camera||r.shadowMap.enabled&&(r.shadowMap.autoUpdate||r.shadowMap.needsUpdate)
-    if(all&&full)return
+    if(!dirty&&all&&full)return
     if(!all){
       vp.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)
-      if(!full&&vp.equals(last))return
+      if(!dirty&&!full&&vp.equals(last)){stats.updated=0;return}
       last.copy(vp)
       frustum.setFromProjectionMatrix(vp)
     }
     stats.submitted=stats.updated=stats.skippedGroups=0
-    for(const {m,n,bounds,sources,groups,matrices,colors} of batches){
+    for(const {m,n,bounds,sources,groups,matrices,colors} of batches.values()){
       const mm=m.instanceMatrix,mc=m.instanceColor
       let dst=0,first=n,end=0
       for(const group of groups){
@@ -85,7 +105,7 @@ function cityVisibility(T,scene,camera) {
         stats.updated+=end-first
       }
     }
-    full=all
+    full=all;dirty=false
   }
   return stats
 }

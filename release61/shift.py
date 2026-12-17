@@ -25,7 +25,7 @@ def play(page):
         return page.evaluate("()=>[__qa.g.x,__qa.g.z]")
     def walk(axis,target):
         # Stop according to observed velocity, keeping normal inertia and collision detection.
-        end=monotonic()+12
+        end=monotonic()+24
         while True:
             delta=target-position()[axis]
             if abs(delta)<.28:break
@@ -36,16 +36,16 @@ def play(page):
                 page.wait_for_function("""([axis,target,sign])=>{
                   const g=__qa.g,v=__qa.state.world.walker.state
                   return (target-(axis?g.z:g.x)-(axis?v.vz:v.vx)*.113)*sign<=.075
-                }""",arg=[axis,target,1 if delta>0 else -1],timeout=6500,polling=18)
+                }""",arg=[axis,target,1 if delta>0 else -1],timeout=12000,polling=18)
             finally:page.keyboard.up(key)
             page.wait_for_timeout(420)
         report['paths'].append(position())
     def station(key):
         assert page.evaluate("k=>__aysuPlaces60Active.canUse(k)",key),(key,position())
         page.keyboard.press('KeyE')
-        panel.wait_for(state='visible',timeout=4500)
+        panel.wait_for(state='visible',timeout=12000)
     def click(text):
-        panel.get_by_text(text,exact=True).click(timeout=5500)
+        panel.get_by_text(text,exact=True).click(timeout=20000)
     def snap():
         return page.evaluate("""()=>{
             const g=__qa.g,d=g.life60

@@ -21,3 +21,40 @@ let called=false
 home.vault(g,()=>called=true,()=>false)
 assert(!called)
 console.log('Storage, save roundtrip, seizure, protected jobs and duplicate transfer checks passed')
+const order={quest:[1,0,0],target:'rus',bag:{buns:1}}
+assert.equal(home.breadTarget(order),'rus')
+home.arrest(order)
+assert.equal(order.target,'home')
+assert.equal(home.breadTarget(order),'home')
+assert(home.transfer(order,'buns',true))
+assert.equal(order.target,'rus')
+order.target='fish'
+assert(home.transfer(order,'buns',false))
+assert.equal(order.target,'fish')
+order.vault61={}
+assert.equal(home.breadTarget(order),'lena')
+console.log('Order recovery and unrelated waypoint retention passed')
+const flat={day:1,money:540,mood:60,energy:42}
+let xp=0
+const use=(id)=>home.use(flat,id,()=>true,()=>{},n=>xp+=n)
+assert(!use('shelf'))
+assert(!home.furnish(flat,'lamp',()=>false))
+assert(!home.furnish(flat,'__proto__',()=>true))
+for(const id of ['espresso','shelf','lamp']){
+ assert(home.furnish(flat,id,()=>true))
+ assert(!home.furnish(flat,id,()=>true))
+}
+assert.equal(flat.money,0)
+assert(use('lamp')&&!flat.fittings61.on)
+for(const id of ['wash','espresso','shelf']){
+ assert(use(id))
+ assert(!use(id))
+}
+assert.equal(xp,12)
+assert.equal(flat.mood,74)
+assert.equal(flat.energy,64)
+flat.day++
+assert(use('shelf'))
+assert.equal(xp,24)
+assert(!home.furnish({money:5},'lamp',()=>true))
+console.log('Fittings ownership, prices and daily actions passed')
