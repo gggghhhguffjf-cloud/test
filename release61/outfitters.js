@@ -23,11 +23,11 @@
    solid(store,x,5.11,2.88,.98,2.8)
  }
  character(store,'Асель',-3.58,2.66,1,6,Math.PI,'work')
- sign(store.group,'РУБЕЖ   /   ПРОКАТА НЕТ',-3.6,2.73,4.52,4.8,.53)
+ sign(store.group,'РУБЕЖ   /   СНАРЯЖЕНИЕ',-3.6,2.73,4.52,4.8,.53).rotation.y=Math.PI
  prop(store,'kit-counter','Асель · магазин «Рубеж»',-3.6,.18,()=>g.drive||globalThis.__aysuKit61.open(true),1.35)
  putStore('trim',.79,1.44,1.6,.21,2.88,8.48)
  solid(store,.79,1.6,.21,8.48,2.88)
- sign(store.group,'ТИР   /   ТРИ ДОРОЖКИ',4.36,2.92,5.68,4.8,.53)
+ sign(store.group,'ТИР   /   ТРИ ДОРОЖКИ',4.36,2.92,5.68,4.8,.53).rotation.y=Math.PI
  const pads=[]
  for(let i=0;i<3;i++){
     const x=2.33+i*2
