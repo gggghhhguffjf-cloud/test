@@ -43,3 +43,23 @@ for(const i of [0,1]){
  }
 }
 console.log('8 types, acquisition, debit, depletion, reload, old inventory and four one-time rewards passed')
+
+const {stance61,impact61}=require('./kit')
+const b={energy:95,life60:{skills:{strength:1}}},s=stance61()
+const punch=()=>s.strike(b,items61[0],false)
+assert.equal(punch(),19)
+s.step(.55);assert.equal(punch(),19)
+s.step(.55);assert(punch()>19)
+s.step(2);assert.equal(s.combo,0)
+assert(s.defend(b,false,1));assert(!s.defend(b,true,1));assert.equal(punch(),0)
+s.step(1.3);assert(s.defend(b,true,-1));assert.equal(s.evade,-1)
+s.step(.34);assert.equal(s.evade,0)
+b.life60.skills.strength=49
+assert(punch()>19)
+s.step(2);b.energy=3;assert(punch()<19)
+b.energy=0;assert.equal(punch(),0)
+assert(!s.defend(b,true,-1))
+const officer={}
+assert(!impact61(officer,70));assert.equal(officer.balance61,30)
+assert(impact61(officer,30));assert.equal(officer.balance61,0)
+console.log("Combo window, stamina, strength, guard, recovery and balance passed")

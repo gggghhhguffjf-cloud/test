@@ -11,7 +11,7 @@ function armory(shop=false){
  if(shop){
    for(const w of items61.slice(1)){
      const s=k.stock[w.id]
-     if(!s)list.push(button('city:buy'+w.id,w.name+' · '+w.price+' ₽','ShoppingBag','row',true))
+     if(!s)list.push(button('city:buy'+w.id,w.name+' · '+w.price+' ₽','ShoppingBasket','row',true))
      else if(w.capacity)list.push(button('city:ammo'+w.id,w.name+' · +'+w.capacity+' патр. за 35 ₽','Package','row',true))
      else list.push('<small>'+w.name+' · куплено</small>')
    }
@@ -39,12 +39,12 @@ function buyRelic(id,ammo=false){
 }
 function pick(i){
  if(state.panel!=='relics'||!draw61(g,i))return
- close();save();toast(items61[i].name,1100)
+ state.world.effects.reset();close();save();toast(items61[i].name,1100)
 }
 function canCast(){
  return !g.drive&&!g.cruise&&!state.scope&&!state.fish&&!state.swapping&&g.passenger61==null
 }
-function magic(scene,player,rescue,geometryAPI){
+function magic(scene,player,rescue,geometryAPI,cam){
  const rack=new T.Group(),hand=player.limbs[0].fore
  rack.name='kit61';rack.scale.setScalar(748);rack.position.set(-7,-243,8)
  hand.add(rack)
@@ -59,20 +59,47 @@ function magic(scene,player,rescue,geometryAPI){
  const view=document.querySelector('#view canvas')
  const allowed=()=>canCast()&&!state.panel&&state.mode==='play'&&!document.hidden&&!document.getElementById('life50')
  const selected=()=>items61[kit61(g).selected]
- const local=()=>performance.now()*.001
+ let clock=.001,stance=stance61()
+ const local=()=>clock
+ const ray=new T.Vector3()
+ function defend(dodge){
+   if(!allowed()||reloading||selected().capacity||local()<ready)return
+   if(!stance.defend(g,dodge,base_1.keys.KeyA||base_1.control.x<-.1?-1:1))return
+   cue('kit-swing')
+ }
+ function advance(dt){
+   clock+=dt
+   stance.step(dt)
+   state.block61=canCast()&&stance.block&&!selected().capacity
+   state.dodge61=canCast()?stance.evade:0
+   if(pressed&&selected().id===8)attack()
+   if(reloading&&clock>=reloading){
+     refill61(g);reloading=0;cue('kit-reload');save()
+   }
+ }
  function target(w){
    const range=w.reach,s=Math.sin(g.yaw),c=-Math.cos(g.yaw)
    let nearest=range,result=null
+   if(w.capacity)cam.getWorldDirection(ray)
    function test(o,tag){
      const dx=o.x-g.x,dz=o.z-g.z,d=dx*s+dz*c
-     if(d<.03||d>nearest||Math.abs(dx*c-dz*s)>(tag==='range'?.53:.46)+d*(aim?.012:.035))return
-     // Respect solid walls between the player and the contact point.
-     for(let a=.25;a<d-.42;a+=.21){
-       if(state.world.collisionTest(g.x+s*a,g.z+c*a,.045,false,true,1.1))return
+     const distance=Math.hypot(dx,dz),r=tag==='range'?.53:.43
+     if(d<.03||distance>nearest)return
+     if(w.capacity){
+       const along=(o.x-cam.position.x)*ray.x+(o.z-cam.position.z)*ray.z
+       const at=along/Math.max(.001,ray.x*ray.x+ray.z*ray.z)
+       if(at<0||Math.hypot(cam.position.x+at*ray.x-o.x,cam.position.z+at*ray.z-o.z)>r)return
+       const y=cam.position.y+at*ray.y
+       if(y<(tag==='range'?.57:.05)||y>(tag==='range'?2.15:1.86))return
+     }else if(Math.abs(dx*c-dz*s)>r+.09)return
+     for(let a=.23;a<distance-.28;a+=.2){
+       if(state.world.collisionTest(g.x+dx*a/distance,g.z+dz*a/distance,.04,false,true,1.1))return
      }
-     nearest=d;result={o,tag}
+     nearest=distance;result={o,tag}
    }
    for(const o of gallery61)test(o,'range')
+   const officer=g.incident?.officer
+   if(officer&&!officer.down61)test(officer,'officer')
    for(const o of state.citizens||[])if(o.a.root.visible&&!o.sleeping&&!o.emergency)test(o,'resident')
    return result
  }
@@ -87,6 +114,8 @@ function magic(scene,player,rescue,geometryAPI){
    if(!allowed()||local()<ready||reloading)return
    const w=selected()
    if(alt&&w.capacity){aim=!aim;return}
+   const points=w.capacity?w.points:stance.strike(g,w,alt)
+   if(!points){if(g.energy<1.65)toast('Дай себе отдышаться',950);return}
    if(!spend61(g)){reload();return}
    action=w.capacity?'fire':alt?'kick':'punch'
    pulse=local();ready=pulse+(alt?.72:w.period)
@@ -96,12 +125,13 @@ function magic(scene,player,rescue,geometryAPI){
    if(hit?.tag==='range'){
       kit61(g).practice++;blink=pulse+.4;mark=hit.o
       cue('gate',1)
+   }else if(hit?.tag==='officer'){
+      const o=hit.o
+      if(impact61(o,points))o.down61=6
+      patrol_1.report('assault')
    }else if(hit?.tag==='resident'){
       const p=hit.o
-      const points=alt&&!w.capacity?29:w.points
-      p.balance61=Math.max(0,(p.balance61??100)-points)
-      p.reaction61=.42
-      if(!p.balance61||w.capacity){
+      if(impact61(p,points)||w.capacity){
         if(rescue.aid(p,points))p.balance61=100
       }else{
         p.calling=2.6
@@ -112,7 +142,8 @@ function magic(scene,player,rescue,geometryAPI){
  }
  function release(){aim=pressed=false;state.aim61=false}
  function reset(){
-    release();ready=reloading=blink=pulse=0;held=-1
+    release();ready=reloading=blink=pulse=0;held=-1;mark=null
+    stance=stance61();state.block61=false;state.dodge61=0
     for(const m of models)m.visible=false
     readout.hidden=ret.hidden=true
     for(const p of gallery61)p.hit.visible=false
@@ -122,21 +153,25 @@ function magic(scene,player,rescue,geometryAPI){
    const now=local(),w=selected(),k=kit61(g)
    if(!canCast()){if(held!==-1)reset();return}
    if(held!==w.id){
-     held=w.id;reloading=0;release()
+     held=w.id
      for(const [i,m] of models.entries())m.visible=i+1===held
    }
    if(!allowed())release()
-   if(pressed&&w.id===8)attack()
-   if(reloading&&now>=reloading){
-     refill61(g);reloading=0;cue('kit-reload');save()
-   }
    if(mark){mark.hit.visible=now<blink;if(!mark.hit.visible)mark=null}
    const stock=k.stock[w.id],leg=player.limbs[1].leg,{arm,fore}=player.limbs[0]
    const age=now-pulse,phase=age/(action==='kick'?.48:.31)
    const arc=pulse&&phase<1?Math.sin(Math.PI*phase):0
    state.aim61=aim
    state.pose61=reloading?'reload':arc?action:aim?'aim':''
-   if(w.id||arc){
+   if(w.capacity||arc||stance.block)player.root.rotation.y=Math.PI-g.yaw
+   if(stance.block){
+     for(const {arm,fore} of player.limbs.slice(0,2)){
+        arm.rotation.x=-.67;fore.rotation.x=-1.94
+     }
+   }else if(stance.evade){
+      player.root.position.y-=.095
+      player.limbs[1].arm.rotation.z=-.74
+   }else if(w.id||arc){
       if(w.capacity){
         arm.rotation.x=reloading?-.28:-(aim?1.38:.82)
         fore.rotation.x=reloading?-1.8:-(aim?.17:.54)-arc*.18
@@ -144,17 +179,20 @@ function magic(scene,player,rescue,geometryAPI){
         rack.rotation.x=-arm.rotation.x-fore.rotation.x+(reloading?-.6:arc*.12)
       }else if(action==='kick'&&arc){
         leg.rotation.x=-1.49*arc
+      }else if(!w.id&&stance.combo===2&&arc){
+        player.limbs[1].arm.rotation.x=-1.54*arc
+        player.limbs[1].fore.rotation.x=-.38*arc
       }else{
         arm.rotation.x=-.22-arc*1.12
         fore.rotation.x=-.37-arc*.17
         rack.rotation.x=-arm.rotation.x-fore.rotation.x+.56-arc*.7
       }
    }
-   readout.hidden=!w.id&&!mark
+   readout.hidden=!w.id&&!mark&&!stance.block&&!stance.evade&&!stance.combo
    ret.hidden=!w.capacity
    if(!ret.hidden)ret.className=(aim?'aim ':'')+(arc?'recoil':'')
    if(!readout.hidden){
-     const text=mark?'Мишень · '+k.practice+' попаданий':w.name+(w.capacity?(reloading?' · Перезарядка':' · '+stock.loaded+' / '+stock.reserve):'')
+     const text=stance.block?'Блок':stance.evade?'Уклонение':!w.id&&!mark?'Серия · '+stance.combo:mark?'Мишень · '+k.practice+' попаданий':w.name+(w.capacity?(reloading?' · Перезарядка':' · '+stock.loaded+' / '+stock.reserve):'')
      if(readout.textContent!==text)readout.textContent=text
    }
  }
@@ -167,5 +205,5 @@ function magic(scene,player,rescue,geometryAPI){
  document.addEventListener('pointerup',e=>{if(e.button===0)pressed=false;if(e.button===2)aim=false})
  view.addEventListener('contextmenu',e=>e.preventDefault())
  window.addEventListener('blur',release)
- return {cast:attack,reload,alternate:()=>attack(true),draw,reset}
+ return {cast:attack,reload,defend,advance,alternate:()=>attack(true),draw,reset}
 }

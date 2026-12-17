@@ -46,3 +46,9 @@
 .touch #loadout61{right:10px;bottom:5px;font-size:12px}
 .touch #cityActions{display:flex;flex-wrap:wrap;gap:5px;max-width:202px}
 #life50~#venueAction61{display:none}
+
+#venueAction61:enabled,#life50,#life50 button{pointer-events:auto}
+#hud.touch #cityActions{bottom:max(90px,env(safe-area-inset-bottom));right:var(--edge);max-width:155px}
+#hud.touch #cityActions .hudbtn{height:43px;width:43px}
+#hud.touch #loadout61{right:auto;left:50%;transform:translateX(-50%);width:max-content;max-width:54vw}
+@media(max-width:620px){#hud.touch #cityActions{bottom:calc(14% + 70px);max-width:103px}}

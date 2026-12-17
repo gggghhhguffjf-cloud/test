@@ -37,7 +37,7 @@ def run(p,url):
         point(-31.6,412.18)
         p.wait_for_function("()=>__aysuPlaces60Active.canUse('kit-counter')",timeout=9000)
         prompt=p.locator('#venueAction61')
-        prompt.filter(has_text='Асель').click(timeout=19000)
+        prompt.filter(has_text='Асель').tap(timeout=19000)
         p.wait_for_function("()=>__qa.state.panel==='kit-store'",timeout=14000)
     def gear(i):
         p.keyboard.press('KeyX')
@@ -81,6 +81,7 @@ def run(p,url):
             money=p.evaluate('__qa.g.money')
             click('city:buy'+str(i))
             assert p.evaluate('__qa.g.money')==money-price,i
+        print('All eight purchases passed',flush=True)
         click('city:ammo4')
         click('close')
         shop()
@@ -117,5 +118,5 @@ def run(p,url):
 with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(root))) as server,sync_playwright() as pw:
     threading.Thread(target=server.serve_forever,daemon=True).start()
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_BIN'),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-    try:run(b.new_page(viewport=dict(width=840,height=520)),'http://127.0.0.1:'+str(server.server_port))
+    try:run(b.new_page(has_touch=True,viewport=dict(width=840,height=520)),'http://127.0.0.1:'+str(server.server_port))
     finally:b.close();server.shutdown()

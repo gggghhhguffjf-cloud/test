@@ -471,28 +471,32 @@ q.write_text(d)
 span("exports.relics = [\n    null,","\n},\n\"./rp.js\":function", "\n".join((src/f).read_text() for f in ['kit.js','equipment-view.js','loadout.js'])+"""
 exports.canCast=canCast
 """)
-sub('effects = (0, relics_1.magic)(scene, player);','effects = (0, relics_1.magic)(scene, player, rescue, skin61);')
+sub('effects = (0, relics_1.magic)(scene, player);','effects = (0, relics_1.magic)(scene, player, rescue, skin61,cam);')
 sub("        else if (op.startsWith('pick'))","""        else if(op.startsWith('ammo'))(0,relics_1.buyRelic)(+op.slice(4),true)
+        else if(op==='guard'||op==='dodge')base_1.state.world.effects.defend(op==='dodge')
         else if(op==='secondary')base_1.state.world.effects.alternate()
         else if(op==='reload')base_1.state.world.effects.reload()
         else if (op.startsWith('pick'))""")
 sub("            (base_1.state.panel === 'relics' && e.code === 'KeyR')","            (base_1.state.panel === 'relics' && e.code === 'KeyX')")
-sub("    if (e.code === 'KeyR')\n        act('city:armory');","""    if(e.code==='KeyX')act('city:armory')
+sub("    if (e.code === 'KeyR')\n        act('city:armory');","""    if(e.code==='KeyZ'&&!e.repeat)act('city:guard')
+    if(e.code==='KeyT'&&!e.repeat)act('city:dodge')
+    if(e.code==='KeyX')act('city:armory')
     if(e.code==='KeyR')act('city:reload')""")
 sub("""        ['Оружие Айсу', 'R'],
         ['Эффект артефакта', 'F'],""","""        ['Снаряжение', 'X'],
         ['Удар или выстрел', 'ЛКМ / F'],
         ['Удар ногой или прицел', 'ПКМ'],
-        ['Перезарядка', 'R'],""")
+        ['Перезарядка', 'R'],
+        ['Блок или уклонение', 'Z / T'],""")
 s=s.replace("'city:armory', 'Оружие Айсу', 'Sparkles'","'city:armory', 'Снаряжение', 'BriefcaseBusiness'").replace("'city:armory', 'Оружие Айсу · магазин', 'Sparkles'","'city:armory', 'Снаряжение', 'BriefcaseBusiness'")
 span("    const c = base_2.g.incident, relic =","    if (c && !base_2.g.cruise", """    const c=base_2.g.incident
     const armed=base_2.g.kit61?.selected>=4
     const tool=(id,label,icon)=>'<button class="hudbtn glass" title="'+label+'" aria-label="'+label+'" data-do="city:'+id+'">'+(0,base_2.icon)(icon)+'</button>'
     set('cityActions',(0,relics_1.canCast)()?
          tool('armory','Снаряжение · X','BriefcaseBusiness')+
-          (base_2.touch?tool('cast',armed?'Выстрел':'Удар','Zap')+
-            tool('secondary',armed?'Прицел':'Удар ногой','Target')+
-            (armed?tool('reload','Перезарядить','RotateCcw'):''):''):'')
+          (base_2.touch?tool('cast',armed?'Выстрел':'Удар','Orbit')+
+            tool('secondary',armed?'Прицел':'Удар ногой',armed?'Camera':'Footprints')+
+            (armed?tool('reload','Перезарядить','RotateCcw'):tool('guard','Блок','ShieldCheck')+tool('dodge','Уклонение','PersonStanding')):''):'')
 """)
 sub("const fov = base_2.state.scope ? 19 : firstPerson ?", "const fov = base_2.state.scope ? 19 : base_2.state.aim61?base_2.opt.fov*.71:firstPerson ?")
 sub("    base_1.g.crews[i]++;","""    base_1.g.crews[i]++;
@@ -537,4 +541,44 @@ span("            case 'magic':\n                chime([","            case 'pre
                 soundAt('thud',.16,.64,0,.082)
                 break
 """)
+sub('    artifact: 0,','    artifact: 0, kit61:null,')
+sub('            walker.update(dt, x, y, sprint);', '''            if(base_2.state.dodge61){x=base_2.state.dodge61;y=0;sprint=true}
+            if(base_2.state.block61){x*=.4;y*=.4;sprint=false}
+            walker.update(dt, x, y, sprint);''')
+sub('        const desired = radius;', '''        const shoulder=base_2.g.kit61?.selected>=4&&relicsReady61()
+        function relicsReady61(){return !base_2.g.drive&&!base_2.g.cruise&&!base_2.state.fish&&!base_2.state.scope&&!transit61.riding()}
+        if(shoulder){height=1.46+walkState.height;radius=Math.min(radius,base_2.state.aim61?1.63:2.55);pitch-=.108}
+        const desired = radius;''')
+sub('        cam.lookAt(target);','''        if(shoulder&&player.root.visible){
+            const dx=cy*.73,dz=sy*.73
+            if(!blocked(cam.position.x+dx,cam.position.z+dz,.16,false,true,cam.position.y)){
+                cam.position.x+=dx;cam.position.z+=dz
+                target.set(view61.x+sy*7, height-7*Math.tan(pitch), view61.z-cy*7)
+            }
+        }
+        cam.lookAt(target);''')
+sub('        c.elapsed += dt;','''        c.elapsed += dt;
+        const agent=c.officer
+        if(agent){
+            if(agent.down61){
+                contact=0;c.run=0
+                agent.down61=Math.max(0,agent.down61-dt)
+                if(!agent.down61){agent.balance61=50;agent.reaction61=0}
+                return
+            }
+            if(agent.reaction61>0){
+                agent.reaction61-=dt;contact=0;c.run=0
+                return
+            }
+        }''')
+sub('                at(footShadow, c.officer, 0.06);','''                const down=c.officer.down61||0
+                officer.root.rotation.x=down?-1.46*Math.min(1,(6-down)*3,down*2):c.officer.reaction61>0?-.26:0
+                if(down)officer.root.position.y+=.16
+                at(footShadow, c.officer, 0.06);''')
+sub('                contact += dt;', '''                contact += base_1.state.dodge61?0:base_1.state.block61?dt*.2:dt;''')
+q=p.parent/'assets'/'places60.js'
+d=q.read_text()
+patch_venue('  v.roof=mesh(group,','  plaque.rotation.y=Math.PI;v.roof=mesh(group,')
+patch_venue('v.roof.visible=!venueInside(g.x,g.z,v)','v.roof.visible=(v.id==="region-outfitters61"&&g.kit61?.selected>=4&&g.tilt<.55)||!venueInside(g.x,g.z,v)')
+q.write_text(d)
 p.write_text(s)

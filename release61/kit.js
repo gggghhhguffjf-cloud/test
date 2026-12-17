@@ -65,3 +65,37 @@ function refill61(g){
  return n
 }
 if(typeof module!=='undefined'&&typeof window==='undefined')module.exports={items61,kit61,issue61,reward61,pay61,draw61,spend61,refill61}
+
+// Combat timers live on the 60 Hz simulation clock. Saving never grants a
+// weapon or carries a transient combo, dodge or block into another game.
+function stance61(){
+ let elapsed=0,last=-10,combo=0,side=0,evade=0,block=0,rest=0
+ const spend=(g,v)=>{if(g.energy<v)return false;g.energy=Math.max(0,g.energy-v);return true}
+ return {
+   get block(){return block>0},
+   get evade(){return evade>0?side:0},
+   get combo(){return elapsed-last<1.12?combo:0},
+   step(dt){elapsed+=dt;block=Math.max(0,block-dt);evade=Math.max(0,evade-dt);rest=Math.max(0,rest-dt)},
+   defend(g,dodge,dir){
+      if(rest||!spend(g,dodge?2:1))return false
+      if(dodge){side=dir<0?-1:1;evade=.32;block=0;rest=.83}
+      else{block=.78;rest=1.21}
+      return true
+   },
+   strike(g,w,kick){
+      if(evade||block||!spend(g,kick?1.65:w.id?1.1:.82))return 0
+      combo=elapsed-last<1.12?combo%3+1:1
+      last=elapsed
+      const strength=Math.max(1,Math.min(49,g.life60?.skills?.strength||1))
+      const energy=Math.min(1,.62+g.energy/100)
+      const steady=Math.max(.72,1-(g.life60?.intox||0)*.006)
+      return Math.round((kick?29:w.points)*(1+(strength-1)*.009)*(combo===3?1.34:1)*energy*steady)
+   }
+ }
+}
+function impact61(actor,points){
+ actor.balance61=Math.max(0,(actor.balance61??100)-points)
+ actor.reaction61=.42
+ return !actor.balance61
+}
+if(typeof module!=='undefined'&&typeof window==='undefined')Object.assign(module.exports,{stance61,impact61})
