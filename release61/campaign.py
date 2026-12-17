@@ -23,7 +23,8 @@ def run(p,url):
         assert p.evaluate('window.__aysuRevision')==report['revision']
         p.evaluate("Object.assign(__qa.opt,__qa.presets[0],{muted:true,trees:1,res:60,shadows:0,water:0,effects:0,aa:false,traffic:1,crowd:1,rain:0})")
         p.locator('[data-do="'+action+'"]').first.click(timeout=15000)
-        p.wait_for_function("()=>!document.querySelector('#hud').hidden",timeout=240000)
+        p.wait_for_function("()=>!document.querySelector('#hud').hidden||!!document.querySelector('#startupError')",timeout=240000)
+        assert not p.locator('#startupError').count(),p.locator('#startupError').inner_text()
     def log(action):
         s=p.evaluate("""()=>{const {g,state}=__qa,d=g.life60
             return {quest:g.quest,festival:g.festival,met:g.met,rel:g.rel,xp:(d.level-1)*100+d.xp,

@@ -1,0 +1,171 @@
+const {g,state,button,save,panel,close,toast,cue}=base_1
+const counter61=()=>!!globalThis.__aysuPlaces60Active?.canUse('kit-counter')
+let gallery61=[]
+globalThis.__aysuKit61={
+  targets:v=>{gallery61=v},open:armory,
+  award:(i,j)=>reward61(g,i,j)
+}
+function armory(shop=false){
+ if(state.swapping||state.mode!=='play'||(shop&&!counter61()))return
+ const k=kit61(g),list=[]
+ if(shop){
+   for(const w of items61.slice(1)){
+     const s=k.stock[w.id]
+     if(!s)list.push(button('city:buy'+w.id,w.name+' · '+w.price+' ₽','ShoppingBag','row',true))
+     else if(w.capacity)list.push(button('city:ammo'+w.id,w.name+' · +'+w.capacity+' патр. за 35 ₽','Package','row',true))
+     else list.push('<small>'+w.name+' · куплено</small>')
+   }
+ }else{
+   for(const w of items61){
+     const s=k.stock[w.id]
+     if(w.id&&!s)continue
+     list.push(button('city:pick'+w.id,w.name+(w.capacity?' · '+s.loaded+' / '+s.reserve:'')+(s?' · '+s.source:''),k.selected===w.id?'Check':'ChevronRight','row',true))
+   }
+   list.push(button('target:region-outfitters61','Проложить маршрут до «Рубежа»','MapPin'))
+   if(g.ownedRelics?.length)list.push('<small>Старая коллекция · '+g.ownedRelics.length+' сувениров. Бонусов нет.</small>')
+ }
+ panel(shop?'kit-store':'relics',shop?'Рубеж · Асель':'Снаряжение',
+   '<div class="townCash"><span>'+g.money+' ₽</span><span>Попаданий в тире · '+k.practice+'</span></div><p>'+
+   (shop?'Покупки попадут в рюкзак. Справа от стойки три мишени.':'Пополнить запас можно у Асель в Деловом квартале. Снаряжение также выдают за задания двух группировок.')+
+   '</p><div class="stack">'+list.join('')+button('close','Закрыть','ArrowLeft')+'</div>')
+}
+function buyRelic(id,ammo=false){
+ if(state.panel!=='kit-store'||!counter61())return
+ if(!pay61(g,id,ammo,counter61,(n,t)=>rp_1.pay(n,t))){
+   toast(g.money<(ammo?35:items61[id]?.price)?'Недостаточно денег':'Запас уже полон')
+   return
+ }
+ cue('delivery');save();armory(true)
+}
+function pick(i){
+ if(state.panel!=='relics'||!draw61(g,i))return
+ close();save();toast(items61[i].name,1100)
+}
+function canCast(){
+ return !g.drive&&!g.cruise&&!state.scope&&!state.fish&&!state.swapping&&g.passenger61==null
+}
+function magic(scene,player,rescue,geometryAPI){
+ const rack=new T.Group(),hand=player.limbs[0].fore
+ rack.name='kit61';rack.scale.setScalar(748);rack.position.set(-7,-243,8)
+ hand.add(rack)
+ const models=items61.slice(1).map(w=>displayItem61(w,geometryAPI))
+ for(const m of models){m.visible=false;rack.add(m)}
+ let ready=0,pulse=0,reloading=0,held=-1,aim=false,action='',pressed=false,blink=0,mark=null
+ const readout=document.createElement('aside')
+ readout.id='loadout61';readout.hidden=true
+ document.getElementById('hud').append(readout)
+ const ret=document.createElement('span')
+ ret.id='sight61';ret.hidden=true;document.getElementById('hud').append(ret)
+ const view=document.querySelector('#view canvas')
+ const allowed=()=>canCast()&&!state.panel&&state.mode==='play'&&!document.hidden&&!document.getElementById('life50')
+ const selected=()=>items61[kit61(g).selected]
+ const local=()=>performance.now()*.001
+ function target(w){
+   const range=w.reach,s=Math.sin(g.yaw),c=-Math.cos(g.yaw)
+   let nearest=range,result=null
+   function test(o,tag){
+     const dx=o.x-g.x,dz=o.z-g.z,d=dx*s+dz*c
+     if(d<.03||d>nearest||Math.abs(dx*c-dz*s)>(tag==='range'?.53:.46)+d*(aim?.012:.035))return
+     // Respect solid walls between the player and the contact point.
+     for(let a=.25;a<d-.42;a+=.21){
+       if(state.world.collisionTest(g.x+s*a,g.z+c*a,.045,false,true,1.1))return
+     }
+     nearest=d;result={o,tag}
+   }
+   for(const o of gallery61)test(o,'range')
+   for(const o of state.citizens||[])if(o.a.root.visible&&!o.sleeping&&!o.emergency)test(o,'resident')
+   return result
+ }
+ function reload(){
+    const k=kit61(g),s=k.stock[k.selected]
+    if(!allowed()||!s||!selected().capacity||reloading)return
+    if(s.loaded>=selected().capacity||!s.reserve){toast(s.reserve?'Полный магазин':'Нет патронов',1100);return}
+    reloading=local()+1.18;pressed=false;aim=false
+    cue('kit-reload')
+ }
+ function attack(alt=false){
+   if(!allowed()||local()<ready||reloading)return
+   const w=selected()
+   if(alt&&w.capacity){aim=!aim;return}
+   if(!spend61(g)){reload();return}
+   action=w.capacity?'fire':alt?'kick':'punch'
+   pulse=local();ready=pulse+(alt?.72:w.period)
+   state.pose61=action
+   cue(w.capacity?'kit-shot':'kit-swing',w.id)
+   const hit=target(w)
+   if(hit?.tag==='range'){
+      kit61(g).practice++;blink=pulse+.4;mark=hit.o
+      cue('gate',1)
+   }else if(hit?.tag==='resident'){
+      const p=hit.o
+      const points=alt&&!w.capacity?29:w.points
+      p.balance61=Math.max(0,(p.balance61??100)-points)
+      p.reaction61=.42
+      if(!p.balance61||w.capacity){
+        if(rescue.aid(p,points))p.balance61=100
+      }else{
+        p.calling=2.6
+        patrol_1.report('assault',null,p)
+      }
+   }
+   if(w.capacity||hit)save()
+ }
+ function release(){aim=pressed=false;state.aim61=false}
+ function reset(){
+    release();ready=reloading=blink=pulse=0;held=-1
+    for(const m of models)m.visible=false
+    readout.hidden=ret.hidden=true
+    for(const p of gallery61)p.hit.visible=false
+    state.pose61=''
+ }
+ function draw(dt,t){
+   const now=local(),w=selected(),k=kit61(g)
+   if(!canCast()){if(held!==-1)reset();return}
+   if(held!==w.id){
+     held=w.id;reloading=0;release()
+     for(const [i,m] of models.entries())m.visible=i+1===held
+   }
+   if(!allowed())release()
+   if(pressed&&w.id===8)attack()
+   if(reloading&&now>=reloading){
+     refill61(g);reloading=0;cue('kit-reload');save()
+   }
+   if(mark){mark.hit.visible=now<blink;if(!mark.hit.visible)mark=null}
+   const stock=k.stock[w.id],leg=player.limbs[1].leg,{arm,fore}=player.limbs[0]
+   const age=now-pulse,phase=age/(action==='kick'?.48:.31)
+   const arc=pulse&&phase<1?Math.sin(Math.PI*phase):0
+   state.aim61=aim
+   state.pose61=reloading?'reload':arc?action:aim?'aim':''
+   if(w.id||arc){
+      if(w.capacity){
+        arm.rotation.x=reloading?-.28:-(aim?1.38:.82)
+        fore.rotation.x=reloading?-1.8:-(aim?.17:.54)-arc*.18
+        arm.rotation.z=0
+        rack.rotation.x=-arm.rotation.x-fore.rotation.x+(reloading?-.6:arc*.12)
+      }else if(action==='kick'&&arc){
+        leg.rotation.x=-1.49*arc
+      }else{
+        arm.rotation.x=-.22-arc*1.12
+        fore.rotation.x=-.37-arc*.17
+        rack.rotation.x=-arm.rotation.x-fore.rotation.x+.56-arc*.7
+      }
+   }
+   readout.hidden=!w.id&&!mark
+   ret.hidden=!w.capacity
+   if(!ret.hidden)ret.className=(aim?'aim ':'')+(arc?'recoil':'')
+   if(!readout.hidden){
+     const text=mark?'Мишень · '+k.practice+' попаданий':w.name+(w.capacity?(reloading?' · Перезарядка':' · '+stock.loaded+' / '+stock.reserve):'')
+     if(readout.textContent!==text)readout.textContent=text
+   }
+ }
+ function pointer(e){
+   if(e.pointerType!=='mouse'||!allowed()||!(e.target===view||document.pointerLockElement===view))return
+   if(e.button===0){pressed=true;attack()}
+   if(e.button===2){if(selected().capacity)aim=true;else attack(true)}
+ }
+ document.addEventListener('pointerdown',pointer)
+ document.addEventListener('pointerup',e=>{if(e.button===0)pressed=false;if(e.button===2)aim=false})
+ view.addEventListener('contextmenu',e=>e.preventDefault())
+ window.addEventListener('blur',release)
+ return {cast:attack,reload,alternate:()=>attack(true),draw,reset}
+}

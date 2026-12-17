@@ -433,3 +433,108 @@ q=p.parent/'assets'/'life50.js'
 d=q.read_text()
 assert d.count('globalThis.__aysuLife50={career,')==1
 q.write_text(d.replace('globalThis.__aysuLife50={career,','globalThis.__aysuLife50={homeMenu:menu,career,'))
+
+q=p.parent/'assets'/'places60.js'
+d=q.read_text()
+# A visible venue prompt is also the touch control. It must not steal input
+# from conversations, pause, the inventory or a call in progress.
+patch_venue("prompt=document.createElement('div');prompt.style.cssText='position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:8500;color:white;background:#14232ad9;border:1px solid #748991;padding:9px 15px;border-radius:5px;pointer-events:none';", """prompt=document.createElement('button')
+     prompt.id='venueAction61'
+     prompt.onclick=()=>{
+        if(prompt.hidden||prompt.disabled||document.getElementById('life50')||!document.getElementById('mask').hidden)return
+        interact()
+     }
+     """)
+patch_venue("prompt.textContent=line;prompt.hidden=!line","""const actionable=line.startsWith('E · ')
+      prompt.textContent=actionable?line.slice(4):line
+      prompt.disabled=!actionable;prompt.hidden=!line""")
+q.write_text(d)
+q=p.parent/'assets'/'life50.js'
+d=q.read_text()
+a=d.index("e.style.cssText=",d.index("function menu("))
+b=d.index("const h=document",a)
+d=d[:a]+d[b:]
+a=d.index("b.style.cssText=",d.index("function menu("))
+b=d.index("b.onclick=",a)
+q.write_text(d[:a]+d[b:])
+with (p.parent/'style.css').open('a') as css:css.write((src/'interaction.css').read_text())
+
+# The archived "relics" module ID and save fields are retained for compatibility.
+# Replace its contents in the active module map including the particle emitter.
+q=p.parent/'assets'/'places60.js'
+d=q.read_text()
+patch_venue("];\nfunction create(T,scene,tex,solids,g,opt,makeActor,toast,save){",""",{id:'region-outfitters61',name:'Рубеж · магазин и тир',sym:'ShoppingBag',x:-28,z:412,description:'Вход со стороны дороги. Снаряжение продаёт Асель у левой стойки.'}
+];
+function create(T,scene,tex,solids,g,opt,makeActor,toast,save){""")
+patch_venue(' office.flush();',' office.flush();\n'+(src/'outfitters.js').read_text())
+q.write_text(d)
+span("exports.relics = [\n    null,","\n},\n\"./rp.js\":function", "\n".join((src/f).read_text() for f in ['kit.js','equipment-view.js','loadout.js'])+"""
+exports.canCast=canCast
+""")
+sub('effects = (0, relics_1.magic)(scene, player);','effects = (0, relics_1.magic)(scene, player, rescue, skin61);')
+sub("        else if (op.startsWith('pick'))","""        else if(op.startsWith('ammo'))(0,relics_1.buyRelic)(+op.slice(4),true)
+        else if(op==='secondary')base_1.state.world.effects.alternate()
+        else if(op==='reload')base_1.state.world.effects.reload()
+        else if (op.startsWith('pick'))""")
+sub("            (base_1.state.panel === 'relics' && e.code === 'KeyR')","            (base_1.state.panel === 'relics' && e.code === 'KeyX')")
+sub("    if (e.code === 'KeyR')\n        act('city:armory');","""    if(e.code==='KeyX')act('city:armory')
+    if(e.code==='KeyR')act('city:reload')""")
+sub("""        ['Оружие Айсу', 'R'],
+        ['Эффект артефакта', 'F'],""","""        ['Снаряжение', 'X'],
+        ['Удар или выстрел', 'ЛКМ / F'],
+        ['Удар ногой или прицел', 'ПКМ'],
+        ['Перезарядка', 'R'],""")
+s=s.replace("'city:armory', 'Оружие Айсу', 'Sparkles'","'city:armory', 'Снаряжение', 'BriefcaseBusiness'").replace("'city:armory', 'Оружие Айсу · магазин', 'Sparkles'","'city:armory', 'Снаряжение', 'BriefcaseBusiness'")
+span("    const c = base_2.g.incident, relic =","    if (c && !base_2.g.cruise", """    const c=base_2.g.incident
+    const armed=base_2.g.kit61?.selected>=4
+    const tool=(id,label,icon)=>'<button class="hudbtn glass" title="'+label+'" aria-label="'+label+'" data-do="city:'+id+'">'+(0,base_2.icon)(icon)+'</button>'
+    set('cityActions',(0,relics_1.canCast)()?
+         tool('armory','Снаряжение · X','BriefcaseBusiness')+
+          (base_2.touch?tool('cast',armed?'Выстрел':'Удар','Zap')+
+            tool('secondary',armed?'Прицел':'Удар ногой','Target')+
+            (armed?tool('reload','Перезарядить','RotateCcw'):''):''):'')
+""")
+sub("const fov = base_2.state.scope ? 19 : firstPerson ?", "const fov = base_2.state.scope ? 19 : base_2.state.aim61?base_2.opt.fov*.71:firstPerson ?")
+sub("    base_1.g.crews[i]++;","""    base_1.g.crews[i]++;
+    const gearAward=globalThis.__aysuKit61.award(i,j)
+    if(gearAward)(0,base_1.log)('В рюкзаке · '+gearAward)""")
+sub("        '</h3><p>На счёт поступило ' +","        '</h3>'+(gearAward?'<p>В рюкзаке · '+gearAward+'</p>':'')+'<p>На счёт поступило ' +")
+sub("    disturbance: 'Нарушение порядка',","    disturbance: 'Нарушение порядка',assault:'Нападение',")
+sub("    disturbance: 160,","    disturbance: 160,assault:340,")
+sub('if(!["pedestrian","theft","patrol"].includes(event))return;', 'if(!["pedestrian","theft","patrol","assault"].includes(event))return;')
+sub("    function start(p, speed) {","    function start(p, speed, assault=false) {")
+sub("        base_1.g.accidents = (base_1.g.accidents || 0) + 1;","""        if(assault){
+          accident.assault=true
+          ;(0,patrol_1.report)('assault',null,accident.caller||p)
+          ;(0,base_1.toast)('Пострадавшему вызвали скорую')
+          ;(0,base_1.save)()
+          return
+        }
+        base_1.g.accidents = (base_1.g.accidents || 0) + 1;""")
+sub("'Получает помощь' : 'Упал после ДТП'","'Получает помощь' : e.assault?'Ждёт врача':'Упал после ДТП'")
+sub("p.label = 'Убегает от места ДТП';","p.label = e.assault?'Уходит от конфликта':'Убегает от места ДТП';")
+sub("    return { hit, step, reset, get active()", """    return { aid(p,points){
+        if(active||p.emergency)return false
+        start(p,0,true)
+        active.severity=Math.min(1,points/80)
+        return true
+    },hit, step, reset, get active()""")
+sub("            if (greets) {\n                a.limbs[1].arm.rotation.x","""            if(p.reaction61>0){
+              p.reaction61=Math.max(0,p.reaction61-dt)
+              a.limbs[1].arm.rotation.x=-1.8*Math.sin(p.reaction61*7)
+            }
+            if (greets) {
+                a.limbs[1].arm.rotation.x""")
+span("            case 'magic':\n                chime([","            case 'preview':","""            case 'kit-swing':
+                soundAt('cloth',.21,1.45);soundAt('thud',.18,1.19,0,.055)
+                break
+            case 'kit-reload':
+                soundAt('metal',.16,1.35);soundAt('key',.15,1.15,0,.12)
+                break
+            case 'kit-shot':
+                soundAt('thud',.45,n===6?.77:1.26)
+                soundAt('metal',.23,1.57,0,.03)
+                soundAt('thud',.16,.64,0,.082)
+                break
+""")
+p.write_text(s)
