@@ -64,6 +64,12 @@ def run(p,url):
         p.wait_for_timeout(1800)
         shot('board')
         for i in range(3):
+            # Offset the reticle, then aim at the centre through the touch surface.
+            p.wait_for_function("""()=>{const r=document.querySelector('#darts61 i').getBoundingClientRect()
+                return Math.abs(r.x+r.width/2-innerWidth/2)>40}""",timeout=12000)
+            p.touchscreen.tap(420,260)
+            p.wait_for_function("""()=>{const r=document.querySelector('#darts61 i').getBoundingClientRect()
+                return Math.abs(r.x+r.width/2-innerWidth/2)<12}""",timeout=12000)
             if i==0:p.locator('#darts61 footer button').tap(timeout=18000)
             else:p.keyboard.press('Space')
             p.wait_for_function("n=>document.querySelector('#darts61 strong')?.textContent.startsWith(n+' /')",arg=i+1,timeout=13000)

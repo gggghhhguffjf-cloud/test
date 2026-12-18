@@ -33,7 +33,7 @@ function dartBoard61(){
  return canvas
 }
 function darts61(T,pub,g,mesh,cyl,prop,save,toast,sign,solid){
- const board={x:6.12,y:1.72,z:5.54},radius=.442
+ const board={x:6.12,y:1.72,z:5.49},radius=.442
  const texture=new T.CanvasTexture(dartBoard61());texture.colorSpace=T.SRGBColorSpace
  const face=mesh(pub.group,new T.MeshBasicMaterial({map:texture,alphaTest:.35}),board.x,board.y,board.z,1.09,1.09,1,new T.PlaneGeometry(1,1))
  face.rotation.y=Math.PI
@@ -61,6 +61,11 @@ function darts61(T,pub,g,mesh,cyl,prop,save,toast,sign,solid){
    document.body.classList.remove('atDarts61')
  }
  function reset(){finish();hide()}
+ function ready(){
+   aimX=[-.69,.62,-.48][n]
+   aimY=[.19,-.27,-.52][n]
+   last={x:aimX,y:aimY}
+ }
  function launch(){
    if(!active||flight)return
    if(n===3){finish();return}
@@ -74,6 +79,7 @@ function darts61(T,pub,g,mesh,cyl,prop,save,toast,sign,solid){
    const text=layer.querySelector('strong')
    text.textContent=n+' / 3   ·   '+score+' очк.   ·   '+(value?'+'+value:'Промах')
    flight=null
+   if(n<3)ready()
    if(n===3){
       const record=g.pub61??={rounds:0,best:0}
       const xp=score>0?(score>=60?18:6):0
@@ -86,8 +92,9 @@ function darts61(T,pub,g,mesh,cyl,prop,save,toast,sign,solid){
    }
  }
  function start(){
-   if(active||g.drive||g.incident||document.getElementById('life50'))return
-   reset();active=true;score=n=phase=aimX=aimY=0;last={x:0,y:0}
+   if(g.incident){toast('Сначала уйди от погони');return}
+   if(active||g.drive||document.getElementById('life50'))return
+   reset();active=true;score=n=phase=0;ready()
    document.body.classList.add('atDarts61')
    const ui=layer=document.createElement('section')
    ui.id='darts61'

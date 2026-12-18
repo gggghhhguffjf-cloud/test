@@ -119,6 +119,8 @@ jobs:
           python3 release61/apartment-test.py
           python3 release61/campaign.py
           python3 release61/shift.py
+          python3 release61/deliveries.py
+          python3 release61/pub-browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -139,6 +141,7 @@ jobs:
           python3 release61/verify.py
           python -m pip install playwright
           python -m playwright install --with-deps chromium
+          PIXEL_CHECK=1 python3 release61/trace.py
           python3 release61/frames.py
           python3 release61/report.py world61-results/stationary.json
       - uses: actions/upload-artifact@v4

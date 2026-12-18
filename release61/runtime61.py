@@ -663,4 +663,9 @@ sub("        if(transit61.riding()){walk=0;speed=0}",'''        if(!g.drive&&(pl
 sub("            walker.update(dt, x, y, sprint);",'''            const wobble=base_2.g.life60?.intox||0
             if(wobble>25&&Math.abs(y)>.1)x=Math.max(-1,Math.min(1,x+Math.sin(t*3.6)*wobble*.00155))
             walker.update(dt, x, y, sprint);''')
+sub('    front.updateMorphTargets();','    front.updateMorphTargets();front.userData.faceGrid61=true;')
+sub('        lid.castShadow = eye.castShadow = false;','        lid.castShadow = eye.castShadow = false;lid.userData.eye61=eye.userData.eye61=true;')
+sub('    scene.add(player.root, personal);',(src/'portrait-visibility.js').read_text()+'''
+    const faceVisibility61=portraitVisibility61(skin61,player,cam)
+    scene.add(player.root, personal);''')
 p.write_text(s)

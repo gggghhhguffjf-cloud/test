@@ -24,7 +24,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
             js=(base/'game.js').read_text()
             at='        tick, pump61, resetClock61,'
             assert js.count(at)==1
-            route.fulfill(status=200,body=js.replace(at,at+" trace61:{scene,renderer,cam,player},").encode(),content_type='text/javascript')
+            route.fulfill(status=200,body=js.replace(at,at+" trace61:{scene,renderer,cam,player,faceVisibility61},").encode(),content_type='text/javascript')
         page.route('**/game.js*',expose)
         assert page.goto('http://127.0.0.1:'+str(server.server_port)).ok
         page.evaluate("Object.assign(__qa.opt,__qa.presets[0],{muted:true,trees:1,res:60,shadows:0,water:0,effects:0,aa:false,traffic:1,crowd:1,rain:0})")
@@ -59,6 +59,42 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
         (out/'groups.json').write_text(json.dumps(sample,ensure_ascii=False,indent=2))
         for g in sorted(sample[-1],key=lambda x:-x['tris'])[:15]:print(g)
         print('Calls',sum(x['count'] for x in sample[-1]),'Tris',sum(x['tris'] for x in sample[-1]))
+        if os.getenv('PIXEL_CHECK')=='1':
+            # Paired, synchronous color-buffer comparisons, excluded from all FPS results.
+            pairs=page.evaluate("""()=>{
+               const {scene,renderer,cam,player,faceVisibility61:vis}=__qa.state.world.trace61
+               const head=player.head,gl=renderer.getContext()
+               const before=cam.clone(),samples=[]
+               const buf=()=>new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4)
+               function capture(out,flag){
+                  vis.enabled=flag
+                  renderer.render(scene,cam)
+                  const tris=renderer.info.render.triangles
+                  gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,out)
+                  return tris
+               }
+               const a=buf(),b=buf(),c=cam.position.clone()
+               for(const [x,y,z] of [[0,0,0],[0,0,-1420],[-.095,.11,-1000],[.099,-.11,-1800],[.24,0,-1000],[0,0,1300]]){
+                  if(z){
+                     const target=head.localToWorld(c.clone().set(0,83,0))
+                     cam.position.copy(head.localToWorld(c.clone().set(x*Math.abs(z),83+y*Math.abs(z),z)))
+                     cam.lookAt(target)
+                  }
+                  const all=capture(a,false),cut=capture(b,true)
+                  let pixels=0,worst=0
+                  for(let i=0;i<a.length;i+=4){
+                     const diff=Math.max(...[0,1,2,3].map(j=>Math.abs(a[i+j]-b[i+j])))
+                     if(diff)pixels++
+                     worst=Math.max(worst,diff)
+                  }
+                  samples.push({x,y,z,all,cut,pixels,worst,active:vis.active})
+               }
+               cam.copy(before)
+               return samples
+            }""")
+            (out/'coverage.json').write_text(json.dumps(pairs,indent=2))
+            print('Pixel comparisons',pairs)
+            assert all(row['pixels']==0 for row in pairs) and sum(row['cut']<row['all'] for row in pairs)>=3
         assert not errors,errors
     finally:
         browser.close()
