@@ -1,6 +1,10 @@
 # Журнал обновлений «Тихого берега»
 
-## Цикл 01
+## Цикл 01 · опубликован 18 декабря 2026 года
+
+[Играть](https://tihiy-bereg-aysu.onrender.com/) · [Поставка в main](https://github.com/gggghhhguffjf-cloud/test/commit/d7025a3386b4b288cb147f606da66000aa91ce27) · [Результаты проверок](release61/evidence/40e0069/checks.json) · [Проверка действующего сайта](https://github.com/gggghhhguffjf-cloud/test/actions/runs/50357931242)
+
+Доступна промежуточная версия 6.1.0-world-preview.2. На экране игры сохранён прежний номер. Точную ревизию можно сверить по [build-revision.txt](https://tihiy-bereg-aysu.onrender.com/build-revision.txt). Файлы исходной игры для последующих сборок находятся в ветке разработки. В main обновлены только две части собранного статического сайта. Для сборки следующего обновления используйте исходную ветку world-expansion-6.1, где остаётся исходный архив 6.0 Preview 1. Проверки, журнал и инструменты контроля в состав игрового сайта не входят.
 
 Основа · [f61395b](https://github.com/gggghhhguffjf-cloud/test/commit/f61395b). Игровая сборка · [40e0069](https://github.com/gggghhhguffjf-cloud/test/commit/40e0069a80641c0a9209e07af2e23de7b786b192). Сохранения и файлы игры остаются в существующем проекте. Нумерация в таблице относится к очереди публикации. Критерии большого ТЗ по-прежнему отслеживаются в [TASKS.md](TASKS.md).
 

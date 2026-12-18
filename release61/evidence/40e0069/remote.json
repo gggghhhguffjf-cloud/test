@@ -1,0 +1,86 @@
+{
+  "url": "https://tihiy-bereg-aysu.onrender.com/",
+  "revision": "40e0069a80641c0a9209e07af2e23de7b786b192",
+  "checks": [
+    {
+      "file": "index.html",
+      "bytes": 4046,
+      "sha256": "fc1cebd5c627a506cf58860e99fe5685e6076e8a927c286e9b2216bed3f87d6b"
+    },
+    {
+      "file": "game.js",
+      "bytes": 2003759,
+      "sha256": "d840106d26b35cda55d27a2394c3fc02a97036da287f3a3930adb7383b881d06"
+    },
+    {
+      "file": "checksums.json",
+      "bytes": 59150,
+      "sha256": "b462683c46264bb6507c311874d11bd529b0ffe06a20ede5532437bfdf1798a1"
+    },
+    {
+      "file": "build-revision.txt",
+      "bytes": 41,
+      "sha256": "e15e913408e3acb110654c66a2e84ee756a4cf5ad29e29da023dfa1d8520ce79"
+    },
+    {
+      "file": "assets/cover.webp",
+      "bytes": 368454,
+      "sha256": "57b1d1988dc77cc0c5393182ddaee788fac4595e4e411114a131b1b214d9ed7d"
+    },
+    {
+      "file": "assets/face.webp",
+      "bytes": 1088684,
+      "sha256": "3fb7b582000ed4e80e1cc54061cb1ddb79680afe92295ab425a3edbf27ce0b8e"
+    },
+    {
+      "file": "assets/damir.webp",
+      "bytes": 133182,
+      "sha256": "e868736977ae625cbb20fa73c80ce446cb001e07cb3680bfd1a3a6b174313c0b"
+    },
+    {
+      "file": "assets/models/car-concept.glb",
+      "bytes": 11778688,
+      "sha256": "c272098089d78c5cd9fd9f24ff50ee8acf8d932c55f2d55fc10adb6c8998966b"
+    },
+    {
+      "file": "assets/scans/4k/leafy_grass_nor_gl.webp",
+      "bytes": 11188806,
+      "sha256": "7fd382193e8bfc84565c8d7907772e789cfa707df2db1bf33d8135a28194a36f"
+    },
+    {
+      "file": "assets/scans/2k/leafy_grass_nor_gl.webp",
+      "bytes": 2922048,
+      "sha256": "1ac7bd1276bc156ce5b22d87a66b4cbbe605d5d21db6c48bc57f1bad1b152282"
+    },
+    {
+      "file": "assets/places60.js",
+      "bytes": 36078,
+      "sha256": "508f7afaf2a881afa1f29ddc61e1341777473c3bc77a51561796211fdbce4d8c"
+    },
+    {
+      "file": "assets/grid61.js",
+      "bytes": 22596,
+      "sha256": "51c6419935e77744a7eb8b94ae70af56f605233c2e6369c6758cdb664187dfb1"
+    },
+    {
+      "file": "assets/life50.js",
+      "bytes": 52138,
+      "sha256": "caea396863d6fab4c68c1f76eb456776b9dc8793d268a42936c26de727171c6b"
+    },
+    {
+      "file": "assets/world61.js",
+      "bytes": 21606,
+      "sha256": "321e0f48c993c42814642cf6dc4919a48701e5f18ccf79c1e737a38a2b358489"
+    },
+    {
+      "file": "assets/character61.js",
+      "bytes": 7138,
+      "sha256": "07dadea4ddffbd50de4a956c4cc74797968869abcfe72957e9e54aa91deab46e"
+    },
+    {
+      "file": "assets/perf-diagnostics.js",
+      "bytes": 8733,
+      "sha256": "3dd15c0fbee1b83b1fb999792da523f2fb5f77a6615e74e24134bb422cc9cc58"
+    }
+  ]
+}

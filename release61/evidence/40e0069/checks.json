@@ -1,0 +1,102 @@
+{
+  "revision": "40e0069a80641c0a9209e07af2e23de7b786b192",
+  "run": "https://github.com/gggghhhguffjf-cloud/test/actions/runs/50355889347",
+  "first_pixel_check": {
+    "job": 155345494021,
+    "status": "failure",
+    "pixels": 1,
+    "worstChannelDifference": 96,
+    "angle": [
+      0,
+      0,
+      -1420
+    ]
+  },
+  "checks": [
+    {
+      "name": "performance",
+      "status": "success",
+      "id": 155349379253
+    },
+    {
+      "name": "story (apartment-test)",
+      "status": "success",
+      "id": 155349381451
+    },
+    {
+      "name": "unit",
+      "status": "success",
+      "id": 155349382193
+    },
+    {
+      "name": "test (weather-browser)",
+      "status": "success",
+      "id": 155349383109
+    },
+    {
+      "name": "test (bulletin-browser)",
+      "status": "success",
+      "id": 155349383901
+    },
+    {
+      "name": "test (kit-browser)",
+      "status": "success",
+      "id": 155349386441
+    },
+    {
+      "name": "story (campaign)",
+      "status": "success",
+      "id": 155349434066
+    },
+    {
+      "name": "story (pub-browser)",
+      "status": "success",
+      "id": 155349442000
+    },
+    {
+      "name": "build",
+      "status": "success",
+      "id": 155349445507
+    },
+    {
+      "name": "story (legacy-browser)",
+      "status": "success",
+      "id": 155349451803
+    },
+    {
+      "name": "story (exploration)",
+      "status": "success",
+      "id": 155349458921
+    },
+    {
+      "name": "factions",
+      "status": "skipped",
+      "id": 155349460607
+    },
+    {
+      "name": "story (deliveries)",
+      "status": "success",
+      "id": 155349465859
+    },
+    {
+      "name": "story (shift)",
+      "status": "success",
+      "id": 155349469218
+    },
+    {
+      "name": "test (playtest)",
+      "status": "success",
+      "id": 155349481732
+    },
+    {
+      "name": "test (studio-test)",
+      "status": "success",
+      "id": 155349497828
+    },
+    {
+      "name": "soak",
+      "status": "skipped",
+      "id": 155350803601
+    }
+  ]
+}
