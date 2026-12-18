@@ -92,7 +92,13 @@ function northConnector(x,z){return Math.abs(x)<8&&z>=core.maxZ-8&&z<=core.maxZ+
 function inside(x,z){return northConnector(x,z)||(x>MINX+1&&x<MAXX-1&&z>MINZ+1&&z<MAXZ-1&&!coreInterior(x,z))}
 function road(x,z){if(!inside(x,z))return false;const dx=MINX+Math.round((x-MINX)/STEP)*STEP,dz=MINZ+Math.round((z-MINZ)/STEP)*STEP;return Math.abs(x-dx)<roadWidth(dx,true)/2||Math.abs(z-dz)<roadWidth(dz,false)/2}
 function gridSidewalk(v,vertical){return roadWidth(v,vertical)/2+1.4}
-function position(s,p,time,day){const len=STEP-48,q=((p.phase*len*2+((Math.max(0,day-1)*1440+time)/.68)*p.speed)%(len*2)+len*2)%(len*2),u=q<len?q:len*2-q;return p.axis==='x'?{x:s.x+24+u,z:s.z+(p.side?STEP-gridSidewalk(s.z+STEP,false):gridSidewalk(s.z,false)),yaw:q<len?Math.PI/2:-Math.PI/2}:{x:s.x+(p.side?STEP-gridSidewalk(s.x+STEP,true):gridSidewalk(s.x,true)),z:s.z+24+u,yaw:q<len?Math.PI:0}}
+function position(s,p,time,day,out={}){const len=STEP-48,q=((p.phase*len*2+((Math.max(0,day-1)*1440+time)/.68)*p.speed)%(len*2)+len*2)%(len*2),u=q<len?q:len*2-q;if(p.axis==='x'){
+ out.x=s.x+24+u;out.z=s.z+(p.side?STEP-gridSidewalk(s.z+STEP,false):gridSidewalk(s.z,false));out.yaw=q<len?Math.PI/2:-Math.PI/2
+}else{
+ out.x=s.x+(p.side?STEP-gridSidewalk(s.x+STEP,true):gridSidewalk(s.x,true));out.z=s.z+24+u;out.yaw=q<len?Math.PI:0
+}
+return out}
+
 function population(s,time,rain=0){if(s.excluded)return 0;const day=time>=420&&time<1200,night=s.theme[0]==='leisure';return Math.max(1,Math.round(s.people.length*(night?(day?.5:1):(day?1:.45))*(rain===2?.65:1)))}
 function nearest(p){let best=null,dist=Infinity;for(const e of edges){const a=nodes[e.a],b=nodes[e.b],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(e.length*e.length))),x=a.x+t*dx,z=a.z+t*dz,d=(p.x-x)**2+(p.z-z)**2;if(d<dist){dist=d;best={e,x,z,t,offset:Math.sqrt(d)}}}return best}
 function route(from,to){
@@ -232,23 +238,121 @@ function lanePose(s,d,p={}){
  p.x=x;p.z=z;p.yaw=yaw;p.turn=turn
  return p
 }
-function laneAdvance(car,s,dt,g,other){
+function laneAdvance(car,s,dt,g,other,weather){
+ const grip=weather?.grip??1,veil=weather?.veil??0
+ const response=Math.max(.46,Math.sqrt(grip)*(1-.48*veil))
+ const room=(1-grip)*2.4+veil*2.1
  const p=car.pose
  let gap=Infinity
  const sx=Math.sin(p.yaw),sz=Math.cos(p.yaw)
  function follow(x,z,r){
    const dx=x-p.x,dz=z-p.z,along=dx*sx+dz*sz
-   if(along>0&&along<40&&Math.abs(dx*sz-dz*sx)<1.15+r)gap=Math.min(gap,along-3-r)
+   if(along>0&&along<40&&Math.abs(dx*sz-dz*sx)<1.15+r)gap=Math.min(gap,along-3-r-room)
  }
  if(g.passenger61==null||g.passenger61<0)follow(g.x,g.z,g.drive?2.36:.46)
  for(const o of other)if(o!==car&&o.id)follow(o.pose.x,o.pose.z,2.35)
- const target=Math.min(car.limit,Math.sqrt(18+7*p.turn),Math.sqrt(10*Math.max(0,gap)))
- car.speed=Math.min(target,car.speed+dt*2.4)
+ const target=Math.min(car.limit*response,Math.sqrt((18+7*p.turn)*grip),Math.sqrt(10*grip*Math.max(0,gap)))
+ const before=car.speed
+ car.speed=Math.min(Math.sqrt(10*grip*Math.max(0,gap)),Math.max(before-dt*5.4*grip,Math.min(target,before+dt*2.4*grip)))
+ car.braking=car.speed<before-.005||gap<.8
+ car.indicator=p.turn<Math.max(8,1.8*car.speed)?-1:0
  const dx=Math.min(Math.max(0,gap),dt*car.speed)
  car.metres+=dx
  lanePose(s,car.metres,p)
  return dx
 }
-const api={localRoute,lanePose,laneAdvance,serviceState,serviceStep,transitLines,stops61,laneCount,streetsX,streetsZ,MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior,northConnector};
+// Direct mapped, bounded cache. A change in either map invalidates even
+// empty buckets. Repeated support and collision queries read the same list.
+function nearbyBuckets(local,regional){
+ const cache=new Array(128)
+ let generation=0
+ function reset(){generation++}
+ function query(x,z,r,revision){
+  const a=Math.floor((x-r)/16),b=Math.floor((z-r)/16)
+  const c=Math.floor((x+r)/16),d=Math.floor((z+r)/16)
+  const index=(a*31+b*13+(c-a)*7+(d-b)*17)&127
+  const old=cache[index]
+  if(old&&old.a===a&&old.b===b&&old.c===c&&old.d===d&&old.generation===generation&&old.revision===revision)return old.list
+  const matches=new Set()
+  for(let i=a;i<=c;i++)for(let j=b;j<=d;j++){
+   const key=i+','+j
+   const l=local.get(key),w=regional.get(key)
+   if(l)for(const o of l)matches.add(o)
+   if(w)for(const o of w)matches.add(o)
+  }
+  const list=[...matches]
+  cache[index]={a,b,c,d,generation,revision,list}
+  return list
+ }
+ return {query,reset}
+}
+// Population counts depend on four scheduling bands, never on the camera.
+const census=[420,1200].flatMap(t=>[0,2].map(r=>layouts.reduce((n,s)=>n+population(s,t,r),0)))
+function cityCount(t,r){return census[(t>=420&&t<1200?0:2)+(r===2?1:0)]}
+function residentScanner(){
+ const scratch=[],live=new Set(),seen=new Set()
+ const selected=[]
+ function update(active,pool,g,opt,stats){
+   live.clear();seen.clear();selected.length=0
+   for(const slot of pool)if(slot.id)live.add(slot.id)
+   let n=0
+   for(const {s} of active.values()){
+     const count=population(s,g.time,opt.rain)
+     for(let i=0;i<count;i++){
+       const p=s.people[i],known=live.has(p.id)
+       const item=scratch[n]??={v:{}}
+       const v=position(s,p,g.time,g.day,item.v),d=(v.x-g.x)**2+(v.z-g.z)**2
+       if(d>=(known?67600:48400)||(!known&&d<225))continue
+       item.id=p.id;item.role=p.role;item.d=d;selected.push(item);n++
+     }
+   }
+   selected.sort((a,b)=>a.d-b.d)
+   selected.length=Math.min(selected.length,opt.crowd===0?6:opt.crowd===1?12:24,pool.length)
+   for(const item of selected)seen.add(item.id)
+   for(const slot of pool)if(!seen.has(slot.id)){slot.id=null;slot.a.root.visible=false}
+   for(const item of selected){
+     let slot=pool.find(t=>t.id===item.id)
+     if(!slot){slot=pool.find(t=>!t.id);slot.id=item.id;slot.a.root.position.set(item.v.x,0,item.v.z)}
+     // Targets must stay independent of the sort buffer across sector swaps.
+     slot.target??={};Object.assign(slot.target,item.v)
+     slot.dist=Math.sqrt(item.d);slot.a.root.visible=true
+     slot.a.root.rotation.y=item.v.yaw;slot.a.root.name=item.role
+   }
+   stats.nearbyEligibleNPCs=n;stats.activeNPCs=selected.length
+   stats.logicalNPCs=cityCount(g.time,opt.rain)
+ }
+ return update
+}
+function trailTime(seconds){
+ const n=Math.max(0,Math.floor(seconds||0))
+ return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
+}
+function trailTick(g,seconds){
+ const t=g.northWalk
+ if(!t)return
+ if(g.drive||g.cruise||g.passenger61>=0&&g.passenger61!=null)t.assisted=true
+ if(!Number.isFinite(t.seconds))t.assisted=true
+ if(seconds>0&&Number.isFinite(seconds))t.seconds=(t.seconds||0)+seconds
+}
+function trailResult(g){
+ const t=g.northWalk
+ if(!t||t.assisted||!(t.seconds>0)||t.i!==5)return ''
+ const best=!g.parkBest61||t.seconds<g.parkBest61
+ if(best)g.parkBest61=t.seconds
+ return (best?'Личный рекорд · ':'Время · ')+trailTime(t.seconds)
+}
+// Rank is zero in a new game and stays bounded for imported profiles.
+const originRank={agility:5,endurance:4,luck:2,intelligence:7,composure:3,resilience:2}
+function training(g,key){
+ const base=originRank[key],level=g?.life60?.skills?.[key]
+ if(!Number.isFinite(level)||!base)return 0
+ return Math.min(1,Math.max(0,(level-base)/(49-base)))
+}
+function officeClue(g,station){
+ const rank=training(g,'intelligence')
+ if(!rank||rank<(station*4+1)/42)return ''
+ return '\nЗаметка Отабека · '+['На складе не хватает трёх коробок.','В накладной на две единицы больше.','Выполнить оба заказа одновременно не получится.'][station]
+}
+const api={training,officeClue,trailTime,trailTick,trailResult,cityCount,residentScanner,nearbyBuckets,localRoute,lanePose,laneAdvance,serviceState,serviceStep,transitLines,stops61,laneCount,streetsX,streetsZ,MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior,northConnector};
 globalThis.__aysuGrid61=api;if(typeof module!=='undefined')module.exports=api;
 })();

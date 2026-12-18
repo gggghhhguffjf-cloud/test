@@ -1,5 +1,6 @@
 function routeLabel61(g,to) {
   if(!to)return 'Коснитесь карты, чтобы поставить метку'
+  if(to.trail61)return Math.round(Math.hypot(g.x-to.x,g.z-to.z))+' м'
   const route=__aysuGrid61.cachedRoute(g,to)
   if(!route)return 'Нет пути по дорогам'
   const m=route.length+route.accessOffset

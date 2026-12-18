@@ -4,8 +4,23 @@ function cityVisibility(T,scene,camera) {
   const frustum=new T.Frustum(),vp=new T.Matrix4(),last=new T.Matrix4()
   const matrix=new T.Matrix4(),sphere=new T.Sphere()
   const batches=new Map(),cache=new WeakMap(),extent=new T.Box3()
-  const stats={batches:0,total:0,submitted:0,updated:0,skippedGroups:0}
+  const stats={batches:0,total:0,submitted:0,updated:0,skippedGroups:0,acceptedGroups:0,sphereTests:0}
   let dirty=false,full=true
+  // Test the support vertices once per block. A group wholly in the
+  // frustum can be submitted without checking its instances separately.
+  function classify(box){
+    let inside=1
+    for(let i=0;i<6;i++){
+      const p=frustum.planes[i],{x,y,z}=p.normal,a=box.min,b=box.max
+      const hi=x*(x>=0?b:a).x+y*(y>=0?b:a).y+z*(z>=0?b:a).z+p.constant
+      if(hi<-.001)return -1
+      if(inside){
+        const lo=x*(x>=0?a:b).x+y*(y>=0?a:b).y+z*(z>=0?a:b).z+p.constant
+        if(lo<=.001)inside=0
+      }
+    }
+    return inside
+  }
   function prepare(m){
     const n=m.count, bounds=new Float32Array(n*4)
     m.computeBoundingSphere()
@@ -64,14 +79,17 @@ function cityVisibility(T,scene,camera) {
       last.copy(vp)
       frustum.setFromProjectionMatrix(vp)
     }
-    stats.submitted=stats.updated=stats.skippedGroups=0
+    stats.submitted=stats.updated=stats.skippedGroups=stats.acceptedGroups=stats.sphereTests=0
     for(const {m,n,bounds,sources,groups,matrices,colors} of batches.values()){
       const mm=m.instanceMatrix,mc=m.instanceColor
       let dst=0,first=n,end=0
       for(const group of groups){
-        if(!all&&!frustum.intersectsBox(group.box)){stats.skippedGroups++;continue}
+        const state=all?1:classify(group.box)
+        if(state===-1){stats.skippedGroups++;continue}
+        if(state===1)stats.acceptedGroups++
         for(let i=group.start;i<group.end;i++){
-          if(!all){
+          if(!state){
+            stats.sphereTests++
             sphere.center.fromArray(bounds,i*4)
             sphere.radius=bounds[i*4+3]
             if(!frustum.intersectsSphere(sphere))continue

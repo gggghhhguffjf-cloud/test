@@ -68,10 +68,18 @@
  coffee.add(linen,21.53,1.303,38.76,.14,.15,.15)
  coffee.add(brass,21.53,1.72,38.86,.05,.05,.085)
  const furniture={lamp:lamp.build(),shelf:shelf.build(),espresso:coffee.build()}
+ // Refrigerator gauge mounted on the front door. One illuminated bar per slot.
+ const gauge=suite('stock')
+ for(let i=0;i<12;i++)gauge.add(i<9?0x3db2ad:0xe4b255,15.08+i*.041,1.71,38.722,.029,.055,.023)
+ const lit=gauge.build()
+ lit.name='kitchenStock61'
+ const bars=lit.children[0]
  let waterTime=0
  const water=mesh(home.group,'screen',-4.98,1.172,-5.31,.025,.224,.025)
  function refreshSuite(){
    const f=g.fittings61
+   bars.count=Math.min(12,__aysuHome61.filled(g))
+   lit.visible=bars.count>0
    for(const k in furniture)furniture[k].visible=!!f?.[k]
    bulb.visible=!!(f?.lamp&&f.on)
    water.visible=performance.now()<waterTime

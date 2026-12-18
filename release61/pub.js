@@ -26,6 +26,32 @@ function bar(){
    ['Чай и закуска · 12 ₽',()=>service(false),g.money<12],
    ['Отойти от стойки',()=>{}]])
 }
+// Only a new round after registration counts. A winning slip survives a
+// second round and a save/reload until the prize is collected in person.
+function cup61(g,day,action){
+ const s=g.pub61
+ if(!s||!s.settled)return false
+ if(action==='enter'){
+  if(s.chit||s.cupDay===day)return false
+  s.chit={from:s.rounds,day,target:60+5*((day-1)%3)}
+  return true
+ }
+ const ch=s.chit
+ if(!ch)return false
+ if(action==='score'){
+  if(s.rounds<=ch.from||s.last<ch.target||ch.won)return false
+  ch.won=s.last;return true
+ }
+ if(!ch.won||!['donate','collect'].includes(action))return false
+ s.cupDay=day;s.cupWins=(s.cupWins||0)+1;s.chit=null;s.lastCup=action
+ if(action==='donate')g.reputation=clamp(g.reputation+4,-50,100)
+ else{
+   g.money+=95
+   if(g.paymentHistory)g.paymentHistory.unshift({at:'День '+day,n:95,reason:'Кубок «Севера»',balance:g.money})
+   if(g.paymentHistory?.length>50)g.paymentHistory.length=50
+ }
+ return true
+}
 function regular61(name,id){
  const g=api.g(),d=data(),friendly=(d.relations[name]?.trust||0)>0
  const near=()=>!g.drive&&globalThis.__aysuPlaces60Active?.canUse(id)
@@ -59,6 +85,26 @@ function regular61(name,id){
      respond({trust:3,liking:3},'Отабек поддержал в споре','Доверие · '+other+' −3')
      opinion(other,{trust:-3,irritation:4},'Отабек принял другую сторону')
    }])
+ }
+ const ticket=state.chit
+ if(dine&&state.settled&&!ticket&&state.cupDay!==g.day)
+   choices.push(['Записаться на Кубок «Севера»',()=>{
+     if(near()&&cup61(g,g.day,'enter'))api.toast('Дина · Набери '+state.chit.target+' за три броска и подойди к Эмилю.',5400)
+   }])
+ if(ticket&&!ticket.won)choices.push(['Уточнить правила турнира',()=>{
+   if(near())api.toast('Одна партия · от '+ticket.target+' очков. Попытки не ограничены.',4700)
+ }])
+ if(ticket?.won){
+   if(dine)choices.push(['Показать турнирный счёт',()=>api.toast('За призом к Эмилю. Он за соседним столиком.')])
+   else for(const [action,label] of [['collect','Забрать приз · 95 ₽'],['donate','Отдать приз на ремонт сцены · +4 репутации']]){
+     choices.push([label,()=>{
+       if(!near()||!cup61(g,g.day,action))return
+       const gift=action==='donate'
+       respond({respect:4,liking:gift?4:1},'выиграл Кубок «Севера»',gift?'Эмиль · Спасибо! Закажу доски утром.':'Кубок «Севера» · +95 ₽')
+       opinion('Дина',{trust:gift?4:1},gift?'помог со сценой':'выиграл кубок')
+       xp(25)
+     }])
+   }
  }
  if(state.rounds&&!state.claimed&&state.best>=60){
    choices.push(['Показать результат · '+state.best+' очк.',()=>{

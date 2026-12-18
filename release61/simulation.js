@@ -22,7 +22,7 @@
             people(2*h,t)
             cars.progress(2*h)
             drivers.update(2*h,t)
-            world61.advance(2*h,t)
+            world61.advance(2*h,t,(0,climate_1.climate)(g.day,g.time,base_2.opt.rain))
             transit61.advance(2*h)
         }
         if(transit61.riding()){walk=0;speed=0}
@@ -41,6 +41,7 @@
         if(!playing61()){if(lastActive61!==null)resetClock61();return}
         const g=base_2.g
         if(g.incident)__aysuFixed61.remaining(g.incident,lastActive61===null?0:(start-lastActive61)/1000)
+        if(g.northWalk)__aysuGrid61.trailTick(g,lastActive61===null?0:(start-lastActive61)/1000)
         lastActive61=start
         // Load the current and adjacent cells before checking contacts.
         world61.stream()

@@ -203,11 +203,13 @@ sub("            for(const o of solids){\n                for(let i=", """      
 sub("        const regionKey=(region.stats.revision||0)+\u0022:\u0022+world61.stats.revision;", """        const regionKey=region.stats.revision||0;""")
 sub('if(collisionCount60!==solids.length||collisionRegion60!==regionKey)','if(collisionCount60!==solids.length-world61.stats.colliders||collisionRegion60!==regionKey)')
 sub('collisionCount60=solids.length;','collisionCount60=solids.length-world61.stats.colliders;')
-sub("return collisionGrid60.get(x0+','+z0)||[];", """{
-            const k=x0+','+z0,local=collisionGrid60.get(k),extra=world61.spatial.get(k)
-            return local&&extra?local.concat(extra):local||extra||[]
-        }""")
-sub("const b=collisionGrid60.get(i+','+j);if(b)a.push(...b);","const k=i+','+j,b=collisionGrid60.get(k),extra=world61.spatial.get(k);if(b)a.push(...b);if(extra)a.push(...extra);")
+sub('    function localSolids60(x,z,r){','''    const nearby61=__aysuGrid61.nearbyBuckets(collisionGrid60,world61.spatial)
+    function localSolids60(x,z,r){''')
+sub('            collisionGrid60.clear();','            nearby61.reset();collisionGrid60.clear();')
+first=s.index('        const x0=Math.floor((x-r)/16)',s.index('    function localSolids60(x,z,r){'))
+sub(s[first:s.index('    function blocked(x, z, r,',first)],'''        return nearby61.query(x,z,r,world61.stats.revision)
+    }
+''')
 p.write_text(s)
 sub('        if (!sectionId && geo === cube && arr.length > 56) {',"""        m.userData.static61 = !sectionId
         if (!sectionId && geo === cube && arr.length > 56) {""")
@@ -657,7 +659,7 @@ q.write_text(d)
 q=p.parent/'assets'/'life50.js'
 d=q.read_text()
 patch_venue(d[d.index('function bar(){'):d.index('function weather(){')],(src/'pub.js').read_text())
-patch_venue('globalThis.__aysuLife50={homeMenu:menu,','globalThis.__aysuLife50={regular61,homeMenu:menu,')
+patch_venue('globalThis.__aysuLife50={homeMenu:menu,','globalThis.__aysuLife50={cup61,regular61,homeMenu:menu,')
 q.write_text(d)
 sub("        cruise(dt, t, cam);",'''        cruise(dt, t, cam);
         if(places60.darts.active)places60.darts.camera(cam,player,dt)''')
@@ -765,4 +767,95 @@ sub("function opening(p, m) {","""function opening(p, m) {
         if(p.profile?.fear>.64)return 'Я тебя узнал по ориентировке. Пожалуйста, отойди.'
         return 'Твоё лицо на всех экранах. Что случилось?'
     }""")
+p.write_text(s)
+# Weather uses the same shader set for all ten conditions.
+weatherSource=(src/'weather.js').read_text().split("if(typeof module")[0]
+sub('function climate(day = 1, minute = 0, override = 3) {',weatherSource+'''exports.rainField61=rainField61
+function climate(day = 1, minute = 0, override = 3) {''')
+span('    if (override !== 3) {','    const leaf = smooth(245', '')
+i=s.index('    return lastValue = { date, season, sunrise, sunset')
+sub(s[i:s.index('\n',i)],'''    return lastValue={date,season,sunrise,sunset,light,leaf,dormant,
+        ...conditions61(override,minute,fronts,temperature,cloud,wet,pRain,pSnow,snow)}
+''')
+sub("            'Динамическая погода',","            'Динамическая погода','Облачно','Морось','Ливень','Гроза','Туман','Снег','Сильный ветер',")
+sub("    const drops = new T.LineSegments(rainGeo,", """    const moveRain61=climate_1.rainField61(data)
+    const drops = new T.LineSegments(rainGeo,""")
+sub("&& !(0, district_1.room)();\n        drops.material", "&& !(0, district_1.room)()&&!globalThis.__aysuPlaces60Active?.roomAt(base_1.g.x,base_1.g.z)&&!globalThis.__aysuWorld61Active?.roomAt(base_1.g.x,base_1.g.z);\n        drops.material")
+span("            for (let i = 0; i < data.length; i += 6) {\n                const x = Math.sin(i * 917.2)",'            rainGeo.attributes.position.needsUpdate',"""            moveRain61(t,cam.position,weatherNow,snowy)
+""")
+sub('        scene.fog.color.set(0x27374a)',"""        const veil=inside?0:weather.veil
+        scene.fog.near=base_2.opt.far*.48*(1-veil)
+        scene.fog.far=base_2.opt.far*(1-veil*.78)
+        if(!inside){
+          sun.intensity*=1-.42*weather.cloud
+          if(weather.storm&&Math.sin(t*.53)>.999)hemi.intensity+=.66
+        }
+        scene.fog.color.set(0x27374a)""")
+sub('wind.value = .5 + climate.rain * 2;', 'wind.value = .5 + climate.rain * 2 + climate.wind * 1.6;')
+sub("(0.077 + 0.075 * park", "(0.055 + climateState.wind*.15 + 0.075 * park")
+sub("const boat = !!g.cruise, raining = weather === 2,", "const boat = !!g.cruise, raining = climateState.rain > .1,")
+sub("track('rain', 'rain', raining ?", "track('rain', 'rain', raining ? climateState.rain*")
+sub("track('rain2', 'rain', raining ?", "track('rain2', 'rain', raining ? climateState.rain*")
+sub("opt:base_1.opt,save:base_1.save,toast:base_1.toast", "opt:base_1.opt,storeWeather:()=>base_1.write('settings',base_1.opt),save:base_1.save,toast:base_1.toast")
+q=p.parent/'assets'/'life50.js'
+d=q.read_text()
+patch_venue(d[d.index('function weather(){'):d.index('function homeNews(){')],weatherSource.split('function conditions61')[0]+"""
+function weather(){
+ menu('Погода Айсу','Сейчас · '+weatherNames61[api.opt.rain],
+  [...weatherNames61.map((name,i)=>[name,()=>{
+    api.opt.rain=i;api.storeWeather();api.toast('Погода · '+name)
+  }]),['Закрыть',()=>{}]])
+}
+""")
+q.write_text(d)
+p.write_text(s)
+
+# Walking trail. Use actual endpoints on both maps, keep old saves playable
+# and do not set a time record after taking a car or a bus.
+sub("    northWalks: 0,", "    northWalks: 0, parkBest61:null,")
+sub("const trailPoint = () => exports.g.northWalk", """exports.northTrail.forEach((p,i)=>{p.trail61=true;p.name=['Западная аллея','Южный вход','Северный вход','Восточная аллея','Финиш'][i]})
+const trailPoint = () => exports.g.northWalk""")
+sub("base_1.g.northWalk = { i: 0 };","base_1.g.northWalk = { i: 0, seconds:0 };")
+sub("маршрут из пяти точек.', b('northRest'", """маршрут из пяти точек. Рекорд учитывается только пешком.'+(base_1.g.parkBest61?' Лучшее время · '+__aysuGrid61.trailTime(base_1.g.parkBest61):''), b('northRest'""")
+sub('            base_2.g.northWalk = null;', '            const result61=__aysuGrid61.trailResult(base_2.g)\n            base_2.g.northWalk = null;')
+sub("'Прогулка завершена · настроение +12'", "result61||'Прогулка завершена · настроение +12'")
+sub("'До точки ' + Math.round((0, base_2.dist)(base_2.g, (0, base_1.trailPoint)())) + ' м'", """(0,base_1.trailPoint)().name+' · '+Math.round((0,base_2.dist)(base_2.g,(0,base_1.trailPoint)()))+' м'+(base_2.g.northWalk.assisted?'':' · '+__aysuGrid61.trailTime(base_2.g.northWalk.seconds))""")
+sub("const graph61=globalThis.__aysuGrid61.cachedRoute(base_2.g,dest);","""const graph61=dest.trail61?null:globalThis.__aysuGrid61.cachedRoute(base_2.g,dest);
+            if(dest.trail61){ctx.strokeStyle='#71e7bc';c.route61=null}""")
+sub("else if(dest.z>246||base_2.g.z>246)", "else if(!dest.trail61&&(dest.z>246||base_2.g.z>246))")
+p.write_text(s)
+
+# Apply learned ranks at the action itself without altering a fresh profile.
+sub("base_1.g.energy - (a.vault ? 1.25 : 2.5)", "base_1.g.energy - (a.vault ? 1.25 : 2.5)*(1-.42*__aysuGrid61.training(base_1.g,'agility'))")
+sub("base_1.g.energy - dt * 0.125", "base_1.g.energy - dt * 0.125*(1-.35*__aysuGrid61.training(base_1.g,'endurance'))")
+sub("wait: 1 + Math.random() * 2.1,", "wait: 1 + Math.random() * 2.1*(1-.5*__aysuGrid61.training(base_2.g,'luck')),")
+sub("let notice;\nfunction toast(t, delay = 3000) {","""let notice,rankUntil61=0,rankText61='';
+function toast(t, delay = 3000) {
+    if(typeof t==='string'&&t.startsWith('Новый уровень · ')){
+        rankText61=t;rankUntil61=performance.now()+3800;delay=4000
+    }else if(performance.now()<rankUntil61)t=t+' · '+rankText61;""")
+q=p.parent/'assets'/'life50.js'
+d=q.read_text()
+patch_venue('const d=data();d.xp+=Math.floor(n);','const d=data(),before=d.level;d.xp+=Math.floor(n);')
+patch_venue('d.level++;d.points+=2;}sync(d);persist()',"""d.level++;d.points+=2;}sync(d);persist()
+ if(d.level>before)api.toast?.('Новый уровень · '+d.level+' · Очки навыков +'+(2*(d.level-before)))""")
+patch_venue("j[0],j[1],[[j[2]", "j[0],j[1]+__aysuGrid61.officeClue(g,i),[[j[2]")
+patch_venue("else {const first=choice==='first';opinion", """else {const first=choice==='first';g.mood=clamp(g.mood-4*(1-__aysuGrid61.training(g,'resilience')),0,100);opinion""")
+for old,new in [('Управление телом','Меньше сил на прыжки и перелезание'),('Реакция на провокации','Точнее прицел в дартсе'),('Вероятность удачного исхода','Быстрее клюёт рыба'),('Рабочие задачи и документы','Подсказки в офисе на 8, 12 и 16'),('Работа и расход энергии','Меньше усталости на работе и при беге')]:
+ patch_venue(old,new)
+q.write_text(d)
+p.write_text(s)
+
+q=p.parent/'assets'/'life50.js'
+d=q.read_text()
+patch_venue(next(line for line in d.splitlines() if line.startswith("function fridge(){")), """function fridge(){
+ __aysuHome61.kitchen(api.g(),menu,()=>!!globalThis.__aysuPlaces60Active?.canUse('home-fridge'),api.toast)
+}""")
+q.write_text(d)
+
+span("const savePrefix61=location.hostname", "exports.opt = {", (src/'storage.js').read_text()+"""
+const store61=saveStore61(location.hostname,()=>localStorage)
+function read(key){return store61.read(key)}
+function write(key,o){return store61.write(key,o)}
+""")
 p.write_text(s)

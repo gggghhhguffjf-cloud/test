@@ -84,8 +84,9 @@ function darts61(T,pub,g,mesh,cyl,prop,save,toast,sign,solid){
       const record=g.pub61??={rounds:0,best:0}
       const xp=score>0?(score>=60?18:6):0
       record.rounds++;record.best=Math.max(record.best,score);record.last=score
+      const win=globalThis.__aysuLife50.cup61(g,g.day,'score')
       layer.querySelector('i').hidden=true
-      layer.querySelector('small').textContent='Рекорд '+record.best+' · +'+xp+' опыта'
+      layer.querySelector('small').textContent=win?'Кубок · приз у Эмиля':record.chit&&!record.chit.won?'Нужно '+record.chit.target+' · повтори партию':'Рекорд '+record.best+' · +'+xp+' опыта'
       layer.querySelector('footer button').textContent='К стойке'
       if(xp)globalThis.__aysuLife50.xp(xp)
       save()
@@ -99,6 +100,7 @@ function darts61(T,pub,g,mesh,cyl,prop,save,toast,sign,solid){
    const ui=layer=document.createElement('section')
    ui.id='darts61'
    ui.innerHTML='<header><span>СЕВЕР　/　ДАРТС</span><strong>0 / 3　·　0 очк.</strong><button aria-label="Выйти из дартса">✕</button></header><i></i><footer><small>Целься пальцем, мышью или стрелками</small><button>Бросить　␣</button></footer>'
+   if(g.pub61?.chit&&!g.pub61.chit.won)ui.querySelector('small').textContent='Кубок «Севера» · цель '+g.pub61.chit.target+' очк.'
    document.body.append(ui)
    if(document.pointerLockElement)document.exitPointerLock()
    ui.querySelector('header button').onclick=finish
@@ -133,7 +135,7 @@ function darts61(T,pub,g,mesh,cyl,prop,save,toast,sign,solid){
    const speed=Math.min(.11,dt)*.78
    aimX=limit(aimX+speed*(pressed.has('ArrowRight')-pressed.has('ArrowLeft')))
    aimY=limit(aimY+speed*(pressed.has('ArrowUp')-pressed.has('ArrowDown')))
-   const sway=.047+(g.life60?.intox||0)*.0021
+   const sway=.047*(1-.46*globalThis.__aysuGrid61.training(g,'composure'))+(g.life60?.intox||0)*.0021
    const x=aimX+Math.sin(phase*2.9)*sway,y=aimY+Math.sin(phase*3.7+.6)*sway
    const r=Math.min(innerWidth,innerHeight)*.277
    last={x,y}
