@@ -1,0 +1,559 @@
+{
+  "protocol": {
+    "samples": 360,
+    "x": 2,
+    "z": 9,
+    "measurement": "continuous RAF, final frames, no in-test capture",
+    "api": "WebGL2",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "width": 480,
+    "height": 270
+  },
+  "runs": [
+    {
+      "revision": "a028105c21ca269a6baf4aef9e266dd8fc4e8be9",
+      "fps": 2.687,
+      "low1": 0.984,
+      "over50": 334,
+      "over100": 272,
+      "programGrowth": 0,
+      "queuePeak": 0,
+      "rafMs": {
+        "samples": 360,
+        "mean": 372.115,
+        "p50": 366.7,
+        "p95": 783.3,
+        "p99": 999.9,
+        "peak": 1049.9
+      },
+      "cpuMs": {
+        "samples": 360,
+        "mean": 25.97,
+        "p50": 19.2,
+        "p95": 57.6,
+        "p99": 68.1,
+        "peak": 100.3
+      },
+      "gpuMs": {
+        "samples": 358,
+        "mean": 303.703,
+        "p50": 299.146,
+        "p95": 380.21,
+        "p99": 411.294,
+        "peak": 577.793
+      },
+      "triangles": {
+        "samples": 360,
+        "mean": 297789.256,
+        "p50": 296840,
+        "p95": 308774,
+        "p99": 308996,
+        "peak": 308996
+      },
+      "drawCalls": {
+        "samples": 360,
+        "mean": 276.7,
+        "p50": 276,
+        "p95": 296,
+        "p99": 298,
+        "peak": 298
+      },
+      "heap": {
+        "samples": 360,
+        "mean": 250670846.394,
+        "p50": 226550481,
+        "p95": 289922811,
+        "p99": 292081771,
+        "peak": 293178703
+      },
+      "activeNPCs": {
+        "samples": 360,
+        "mean": 11.914,
+        "p50": 12,
+        "p95": 13,
+        "p99": 13,
+        "peak": 13
+      },
+      "trafficCount": {
+        "samples": 360,
+        "mean": 4.322,
+        "p50": 4,
+        "p95": 8,
+        "p99": 9,
+        "peak": 9
+      },
+      "stages": {
+        "hud": {
+          "samples": 360,
+          "mean": 3.74,
+          "p50": 1.9,
+          "p95": 9,
+          "p99": 33.7,
+          "peak": 37.5
+        },
+        "physics": {
+          "samples": 360,
+          "mean": 0.014,
+          "p50": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 0.2
+        },
+        "presentation": {
+          "samples": 360,
+          "mean": 2.621,
+          "p50": 1.2,
+          "p95": 6.7,
+          "p99": 33.9,
+          "peak": 37.1
+        },
+        "render": {
+          "samples": 360,
+          "mean": 17.307,
+          "p50": 12.2,
+          "p95": 47.3,
+          "p99": 54.8,
+          "peak": 90.7
+        },
+        "services": {
+          "samples": 360,
+          "mean": 0.009,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0.1,
+          "peak": 1.6
+        },
+        "streaming": {
+          "samples": 360,
+          "mean": 0.368,
+          "p50": 0.1,
+          "p95": 0.4,
+          "p99": 4.9,
+          "peak": 32.3
+        }
+      },
+      "slowest": [
+        {
+          "at": 140471,
+          "rafMs": 1049.8999999999942,
+          "cpuMs": 43.700000000186265,
+          "gpuMs": 297.497737,
+          "drawCalls": 282,
+          "triangles": 305432,
+          "shaderPrograms": 0,
+          "loadQueue": 0
+        },
+        {
+          "at": 153754,
+          "rafMs": 1016.6000000000058,
+          "cpuMs": 23.4000000001397,
+          "gpuMs": 291.327172,
+          "drawCalls": 294,
+          "triangles": 308606,
+          "shaderPrograms": 0,
+          "loadQueue": 0
+        },
+        {
+          "at": 72441,
+          "rafMs": 1000,
+          "cpuMs": 29.5,
+          "gpuMs": 294.98343,
+          "drawCalls": 267,
+          "triangles": 277674,
+          "shaderPrograms": 0,
+          "loadQueue": 0
+        },
+        {
+          "at": 67574,
+          "rafMs": 999.8999999999942,
+          "cpuMs": 53.90000000002328,
+          "gpuMs": 226.606515,
+          "drawCalls": 267,
+          "triangles": 285408,
+          "shaderPrograms": 0,
+          "loadQueue": 0
+        },
+        {
+          "at": 166254,
+          "rafMs": 983.2999999999884,
+          "cpuMs": 29.5,
+          "gpuMs": 244.870411,
+          "drawCalls": 297,
+          "triangles": 308984,
+          "shaderPrograms": 0,
+          "loadQueue": 0
+        }
+      ]
+    },
+    {
+      "revision": "62b9724c89d4d3567dcb5ab9e0ebb39c1122480d",
+      "fps": 2.457,
+      "low1": 0.816,
+      "over50": 334,
+      "over100": 293,
+      "programGrowth": 0,
+      "queuePeak": 0,
+      "rafMs": {
+        "samples": 360,
+        "mean": 407.021,
+        "p50": 400,
+        "p95": 849.9,
+        "p99": 1150,
+        "peak": 1300
+      },
+      "cpuMs": {
+        "samples": 360,
+        "mean": 27.317,
+        "p50": 21.2,
+        "p95": 59.7,
+        "p99": 76.2,
+        "peak": 92.9
+      },
+      "gpuMs": {
+        "samples": 359,
+        "mean": 330.886,
+        "p50": 317.726,
+        "p95": 428.844,
+        "p99": 515.354,
+        "peak": 633.207
+      },
+      "triangles": {
+        "samples": 360,
+        "mean": 292536.05,
+        "p50": 291198,
+        "p95": 303030,
+        "p99": 303246,
+        "peak": 303258
+      },
+      "drawCalls": {
+        "samples": 360,
+        "mean": 276.983,
+        "p50": 276,
+        "p95": 295,
+        "p99": 298,
+        "peak": 298
+      },
+      "heap": {
+        "samples": 360,
+        "mean": 243830362.178,
+        "p50": 225421840,
+        "p95": 286106162,
+        "p99": 290122058,
+        "peak": 292617458
+      },
+      "activeNPCs": {
+        "samples": 360,
+        "mean": 11.986,
+        "p50": 12,
+        "p95": 13,
+        "p99": 13,
+        "peak": 13
+      },
+      "trafficCount": {
+        "samples": 360,
+        "mean": 4.45,
+        "p50": 5,
+        "p95": 8,
+        "p99": 9,
+        "peak": 9
+      },
+      "stages": {
+        "hud": {
+          "samples": 360,
+          "mean": 4.019,
+          "p50": 2,
+          "p95": 10.2,
+          "p99": 33.9,
+          "peak": 41.8
+        },
+        "physics": {
+          "samples": 360,
+          "mean": 0.034,
+          "p50": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 5.9
+        },
+        "presentation": {
+          "samples": 360,
+          "mean": 2.259,
+          "p50": 1,
+          "p95": 5.5,
+          "p99": 34,
+          "peak": 37.1
+        },
+        "render": {
+          "samples": 360,
+          "mean": 18.05,
+          "p50": 14.1,
+          "p95": 47.5,
+          "p99": 54.3,
+          "peak": 83.5
+        },
+        "services": {
+          "samples": 360,
+          "mean": 0.004,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0.1,
+          "peak": 0.1
+        },
+        "streaming": {
+          "samples": 360,
+          "mean": 0.181,
+          "p50": 0.1,
+          "p95": 0.3,
+          "p99": 2.3,
+          "peak": 3.1
+        }
+      },
+      "slowest": [
+        {
+          "at": 147217,
+          "rafMs": 1300,
+          "cpuMs": 12.900000000372529,
+          "gpuMs": 380.107859,
+          "drawCalls": 259,
+          "triangles": 287814,
+          "shaderPrograms": 0,
+          "loadQueue": 0
+        },
+        {
+          "at": 135601,
+          "rafMs": 1283.2000000000116,
+          "cpuMs": 63.60000000009313,
+          "gpuMs": 340.24501,
+          "drawCalls": 276,
+          "triangles": 291222,
+          "shaderPrograms": 0,
+          "loadQueue": 0
+        },
+        {
+          "at": 184532,
+          "rafMs": 1166.6999999999825,
+          "cpuMs": 46.89999999990687,
+          "gpuMs": 356.087749,
+          "drawCalls": 281,
+          "triangles": 300042,
+          "shaderPrograms": 0,
+          "loadQueue": 0
+        },
+        {
+          "at": 74420,
+          "rafMs": 1150,
+          "cpuMs": 53.199999999953434,
+          "gpuMs": 309.93686,
+          "drawCalls": 278,
+          "triangles": 288512,
+          "shaderPrograms": 0,
+          "loadQueue": 0
+        },
+        {
+          "at": 59421,
+          "rafMs": 1083.300000000003,
+          "cpuMs": 61.9000000001397,
+          "gpuMs": 289.264223,
+          "drawCalls": 289,
+          "triangles": 291026,
+          "shaderPrograms": 0,
+          "loadQueue": 0
+        }
+      ],
+      "delta": {
+        "fps": -0.23,
+        "low1": -0.168,
+        "rafMs.p99": 150.1,
+        "rafMs.p95": 66.6,
+        "cpuMs.mean": 1.347,
+        "gpuMs.mean": 27.183,
+        "drawCalls.mean": 0.283,
+        "triangles.mean": -5253.206
+      }
+    },
+    {
+      "revision": "f61395b2f2aaf6def390903a79d111dab3110a18",
+      "fps": 2.402,
+      "low1": 0.916,
+      "over50": 339,
+      "over100": 286,
+      "programGrowth": 0,
+      "queuePeak": 0,
+      "rafMs": {
+        "samples": 360,
+        "mean": 416.372,
+        "p50": 400,
+        "p95": 833.2,
+        "p99": 966.7,
+        "peak": 1166.6
+      },
+      "cpuMs": {
+        "samples": 360,
+        "mean": 22.996,
+        "p50": 17.1,
+        "p95": 52.7,
+        "p99": 58.4,
+        "peak": 136
+      },
+      "gpuMs": {
+        "samples": 358,
+        "mean": 336.326,
+        "p50": 326.089,
+        "p95": 421.692,
+        "p99": 476.313,
+        "peak": 633.231
+      },
+      "triangles": {
+        "samples": 360,
+        "mean": 292845.942,
+        "p50": 291246,
+        "p95": 303036,
+        "p99": 303258,
+        "peak": 303258
+      },
+      "drawCalls": {
+        "samples": 360,
+        "mean": 277.519,
+        "p50": 277,
+        "p95": 295,
+        "p99": 298,
+        "peak": 298
+      },
+      "heap": {
+        "samples": 360,
+        "mean": 244307764.989,
+        "p50": 225749452,
+        "p95": 287797019,
+        "p99": 292474655,
+        "peak": 295235795
+      },
+      "activeNPCs": {
+        "samples": 360,
+        "mean": 12.069,
+        "p50": 12,
+        "p95": 13,
+        "p99": 14,
+        "peak": 14
+      },
+      "trafficCount": {
+        "samples": 360,
+        "mean": 4.578,
+        "p50": 5,
+        "p95": 8,
+        "p99": 9,
+        "peak": 9
+      },
+      "stages": {
+        "hud": {
+          "samples": 360,
+          "mean": 3.757,
+          "p50": 2,
+          "p95": 10.4,
+          "p99": 36.2,
+          "peak": 39.3
+        },
+        "physics": {
+          "samples": 360,
+          "mean": 0.018,
+          "p50": 0,
+          "p95": 0.1,
+          "p99": 0.2,
+          "peak": 1.5
+        },
+        "presentation": {
+          "samples": 360,
+          "mean": 2.056,
+          "p50": 1.1,
+          "p95": 4.3,
+          "p99": 32.9,
+          "peak": 36.2
+        },
+        "render": {
+          "samples": 360,
+          "mean": 15.392,
+          "p50": 11.1,
+          "p95": 41.9,
+          "p99": 52.1,
+          "peak": 133.1
+        },
+        "services": {
+          "samples": 360,
+          "mean": 0.004,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0.1,
+          "peak": 0.1
+        },
+        "streaming": {
+          "samples": 360,
+          "mean": 0.176,
+          "p50": 0.1,
+          "p95": 0.3,
+          "p99": 2.3,
+          "peak": 4
+        }
+      },
+      "slowest": [
+        {
+          "at": 196333,
+          "rafMs": 1166.5999999999767,
+          "cpuMs": 13.700000000186265,
+          "gpuMs": 348.443107,
+          "drawCalls": 278,
+          "triangles": 299502,
+          "shaderPrograms": 0,
+          "loadQueue": 0
+        },
+        {
+          "at": 105236,
+          "rafMs": 1133.300000000003,
+          "cpuMs": 40.39999999990687,
+          "gpuMs": 377.752694,
+          "drawCalls": 262,
+          "triangles": 287964,
+          "shaderPrograms": 0,
+          "loadQueue": 0
+        },
+        {
+          "at": 134902,
+          "rafMs": 1100,
+          "cpuMs": 16.399999999906868,
+          "gpuMs": 320.969514,
+          "drawCalls": 275,
+          "triangles": 291186,
+          "shaderPrograms": 0,
+          "loadQueue": 0
+        },
+        {
+          "at": 103503,
+          "rafMs": 966.6999999999971,
+          "cpuMs": 20.899999999906868,
+          "gpuMs": 370.330574,
+          "drawCalls": 262,
+          "triangles": 287976,
+          "shaderPrograms": 0,
+          "loadQueue": 0
+        },
+        {
+          "at": 110236,
+          "rafMs": 966.6000000000058,
+          "cpuMs": 50.10000000009313,
+          "gpuMs": 428.856414,
+          "drawCalls": 263,
+          "triangles": 288060,
+          "shaderPrograms": 0,
+          "loadQueue": 0
+        }
+      ],
+      "delta": {
+        "fps": -0.285,
+        "low1": -0.068,
+        "rafMs.p99": -33.2,
+        "rafMs.p95": 49.9,
+        "cpuMs.mean": -2.974,
+        "gpuMs.mean": 32.623,
+        "drawCalls.mean": 0.819,
+        "triangles.mean": -4943.314
+      }
+    }
+  ]
+}

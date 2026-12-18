@@ -1,0 +1,229 @@
+{
+  "revision": "ce9ffccdf0fa72de17de0b8887a74f55973483e0",
+  "errors": [],
+  "events": [
+    {
+      "pub": {
+        "rounds": 0,
+        "best": 0
+      },
+      "x": -24.15,
+      "z": 554.36,
+      "money": 920,
+      "rep": 0,
+      "energy": 87.688832,
+      "beers": 0,
+      "intox": 0,
+      "trust": [
+        2,
+        null
+      ],
+      "xp": 0,
+      "active": false,
+      "action": "Познакомиться"
+    },
+    {
+      "pub": {
+        "rounds": 0,
+        "best": 0
+      },
+      "x": -31.85,
+      "z": 554.36,
+      "money": 920,
+      "rep": 0,
+      "energy": 87.57296000000001,
+      "beers": 0,
+      "intox": 0,
+      "trust": [
+        2,
+        2
+      ],
+      "xp": 0,
+      "active": false,
+      "action": "Познакомиться"
+    },
+    {
+      "pub": {
+        "rounds": 0,
+        "best": 0,
+        "settled": "replay"
+      },
+      "x": -24.15,
+      "z": 554.36,
+      "money": 920,
+      "rep": 2,
+      "energy": 87.27430400000001,
+      "beers": 0,
+      "intox": 0,
+      "trust": [
+        6,
+        6
+      ],
+      "xp": 15,
+      "active": false,
+      "action": "Предложить переиграть от линии"
+    },
+    {
+      "pub": {
+        "rounds": 1,
+        "best": 150,
+        "settled": "replay",
+        "last": 150
+      },
+      "x": -21.88,
+      "z": 558.17,
+      "money": 920,
+      "rep": 2,
+      "energy": 86.7488,
+      "beers": 0,
+      "intox": 0,
+      "trust": [
+        6,
+        6
+      ],
+      "xp": 33,
+      "active": true,
+      "action": "score"
+    },
+    {
+      "pub": {
+        "rounds": 1,
+        "best": 150,
+        "settled": "replay",
+        "last": 150,
+        "claimed": true
+      },
+      "x": -31.85,
+      "z": 554.36,
+      "money": 920,
+      "rep": 2,
+      "energy": 86.08620800000003,
+      "beers": 0,
+      "intox": 0,
+      "trust": [
+        6,
+        6
+      ],
+      "xp": 33,
+      "active": false,
+      "action": "Показать результат · 150 очк."
+    },
+    {
+      "pub": {
+        "rounds": 1,
+        "best": 150,
+        "settled": "replay",
+        "last": 150,
+        "claimed": true
+      },
+      "x": -28,
+      "z": 557.83,
+      "money": 900,
+      "rep": 2,
+      "energy": 100,
+      "beers": 1,
+      "intox": 22,
+      "trust": [
+        6,
+        6
+      ],
+      "xp": 33,
+      "active": false,
+      "action": "Пиво · 20 ₽"
+    },
+    {
+      "pub": {
+        "rounds": 1,
+        "best": 150,
+        "settled": "replay",
+        "last": 150,
+        "claimed": true
+      },
+      "x": -28,
+      "z": 557.83,
+      "money": 880,
+      "rep": 2,
+      "energy": 100,
+      "beers": 2,
+      "intox": 41.60000000000001,
+      "trust": [
+        6,
+        6
+      ],
+      "xp": 33,
+      "active": false,
+      "action": "Пиво · 20 ₽"
+    },
+    {
+      "pub": {
+        "rounds": 1,
+        "best": 150,
+        "settled": "replay",
+        "last": 150,
+        "claimed": true
+      },
+      "x": -28,
+      "z": 557.83,
+      "money": 860,
+      "rep": 2,
+      "energy": 100,
+      "beers": 3,
+      "intox": 62.000000000000014,
+      "trust": [
+        6,
+        6
+      ],
+      "xp": 33,
+      "active": false,
+      "action": "Пиво · 20 ₽"
+    },
+    {
+      "pub": {
+        "rounds": 1,
+        "best": 150,
+        "settled": "replay",
+        "last": 150,
+        "claimed": true
+      },
+      "x": -28,
+      "z": 557.83,
+      "money": 848,
+      "rep": 2,
+      "energy": 100,
+      "beers": 3,
+      "intox": 52.00000000000002,
+      "trust": [
+        6,
+        6
+      ],
+      "xp": 33,
+      "active": false,
+      "action": "Чай и закуска · 12 ₽"
+    },
+    {
+      "pub": {
+        "rounds": 1,
+        "best": 150,
+        "settled": "replay",
+        "last": 150,
+        "claimed": true
+      },
+      "x": -28,
+      "z": 557.83,
+      "money": 848,
+      "rep": 2,
+      "energy": 99.784576,
+      "beers": 3,
+      "intox": 50.800000000000026,
+      "trust": [
+        6,
+        6
+      ],
+      "xp": 33,
+      "active": false,
+      "action": "reload"
+    }
+  ],
+  "scope": "Independent starting coordinates at each scene. All objectives performed through controls.",
+  "restored": true
+}

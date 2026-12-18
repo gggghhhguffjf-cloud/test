@@ -1,0 +1,305 @@
+{
+  "revision": "2214274927ef6e41dab461e985baeb5f5b37d029",
+  "errors": [],
+  "events": [
+    {
+      "money": 920,
+      "items": null,
+      "energy": 88,
+      "mood": 65,
+      "day": 1,
+      "layers": [
+        [
+          "home61-bath",
+          true
+        ],
+        [
+          "home61-lamp",
+          false
+        ],
+        [
+          "home61-shelf",
+          false
+        ],
+        [
+          "home61-espresso",
+          false
+        ]
+      ],
+      "xp": 0,
+      "event": "start"
+    },
+    {
+      "money": 380,
+      "items": {
+        "lamp": true,
+        "on": true,
+        "shelf": true,
+        "espresso": true
+      },
+      "energy": 87.723648,
+      "mood": 65,
+      "day": 1,
+      "layers": [
+        [
+          "home61-bath",
+          true
+        ],
+        [
+          "home61-lamp",
+          true
+        ],
+        [
+          "home61-shelf",
+          true
+        ],
+        [
+          "home61-espresso",
+          true
+        ]
+      ],
+      "xp": 0,
+      "event": "bought"
+    },
+    {
+      "money": 380,
+      "items": {
+        "lamp": true,
+        "on": false,
+        "shelf": true,
+        "espresso": true
+      },
+      "energy": 87.702432,
+      "mood": 65,
+      "day": 1,
+      "layers": [
+        [
+          "home61-bath",
+          true
+        ],
+        [
+          "home61-lamp",
+          true
+        ],
+        [
+          "home61-shelf",
+          true
+        ],
+        [
+          "home61-espresso",
+          true
+        ]
+      ],
+      "xp": 0,
+      "event": "lamp"
+    },
+    {
+      "money": 380,
+      "items": {
+        "lamp": true,
+        "on": false,
+        "shelf": true,
+        "espresso": true,
+        "washDay": 1
+      },
+      "energy": 91.571872,
+      "mood": 71,
+      "day": 1,
+      "layers": [
+        [
+          "home61-bath",
+          true
+        ],
+        [
+          "home61-lamp",
+          true
+        ],
+        [
+          "home61-shelf",
+          true
+        ],
+        [
+          "home61-espresso",
+          true
+        ]
+      ],
+      "xp": 0,
+      "event": "water"
+    },
+    {
+      "money": 380,
+      "items": {
+        "lamp": true,
+        "on": false,
+        "shelf": true,
+        "espresso": true,
+        "washDay": 1,
+        "shelfDay": 1
+      },
+      "energy": 91.543584,
+      "mood": 79,
+      "day": 1,
+      "layers": [
+        [
+          "home61-bath",
+          true
+        ],
+        [
+          "home61-lamp",
+          true
+        ],
+        [
+          "home61-shelf",
+          true
+        ],
+        [
+          "home61-espresso",
+          true
+        ]
+      ],
+      "xp": 12,
+      "event": "chapter"
+    },
+    {
+      "money": 380,
+      "items": {
+        "lamp": true,
+        "on": false,
+        "shelf": true,
+        "espresso": true,
+        "washDay": 1,
+        "shelfDay": 1
+      },
+      "energy": 91.543584,
+      "mood": 79,
+      "day": 1,
+      "layers": [
+        [
+          "home61-bath",
+          true
+        ],
+        [
+          "home61-lamp",
+          true
+        ],
+        [
+          "home61-shelf",
+          true
+        ],
+        [
+          "home61-espresso",
+          true
+        ]
+      ],
+      "xp": 12,
+      "event": "repeat"
+    },
+    {
+      "money": 380,
+      "items": {
+        "lamp": true,
+        "on": false,
+        "shelf": true,
+        "espresso": true,
+        "washDay": 1,
+        "shelfDay": 1,
+        "espressoDay": 1
+      },
+      "energy": 100,
+      "mood": 79,
+      "day": 1,
+      "layers": [
+        [
+          "home61-bath",
+          true
+        ],
+        [
+          "home61-lamp",
+          true
+        ],
+        [
+          "home61-shelf",
+          true
+        ],
+        [
+          "home61-espresso",
+          true
+        ]
+      ],
+      "xp": 12,
+      "event": "coffee"
+    },
+    {
+      "money": 380,
+      "items": {
+        "lamp": true,
+        "on": false,
+        "shelf": true,
+        "espresso": true,
+        "washDay": 1,
+        "shelfDay": 1,
+        "espressoDay": 1
+      },
+      "energy": 99.74975999999998,
+      "mood": 79,
+      "day": 1,
+      "layers": [
+        [
+          "home61-bath",
+          true
+        ],
+        [
+          "home61-lamp",
+          true
+        ],
+        [
+          "home61-shelf",
+          true
+        ],
+        [
+          "home61-espresso",
+          true
+        ]
+      ],
+      "xp": 12,
+      "event": "saved"
+    },
+    {
+      "money": 380,
+      "items": {
+        "lamp": true,
+        "on": false,
+        "shelf": true,
+        "espresso": true,
+        "washDay": 1,
+        "shelfDay": 1,
+        "espressoDay": 1
+      },
+      "energy": 99.74975999999998,
+      "mood": 79,
+      "day": 1,
+      "layers": [
+        [
+          "home61-bath",
+          true
+        ],
+        [
+          "home61-lamp",
+          true
+        ],
+        [
+          "home61-shelf",
+          true
+        ],
+        [
+          "home61-espresso",
+          true
+        ]
+      ],
+      "xp": 12,
+      "event": "reload"
+    }
+  ],
+  "scope": "Independent starting coordinates at each scene. All objectives performed through controls.",
+  "restored": true
+}

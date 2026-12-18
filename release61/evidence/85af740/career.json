@@ -1,0 +1,47 @@
+{
+  "money": 110,
+  "record": {
+    "schedule": 0,
+    "next": 1,
+    "since": 2,
+    "leave": 0,
+    "worked": 0,
+    "paid": -1,
+    "history": [
+      {
+        "day": 1,
+        "title": "Закрыт возврат · разовая премия",
+        "amount": 110
+      },
+      {
+        "day": 1,
+        "title": "Начато дело о возврате",
+        "amount": 0
+      }
+    ],
+    "reviews": 2,
+    "stage": 4,
+    "fair": true,
+    "proof": true,
+    "outcome": "evidence",
+    "score": 23
+  },
+  "client": {
+    "trust": 7,
+    "respect": 0,
+    "liking": 0,
+    "irritation": 0,
+    "attachment": 0,
+    "hurt": 0,
+    "memory": [
+      {
+        "day": 1,
+        "reason": "возврат"
+      },
+      {
+        "day": 1,
+        "reason": "решение по накладной"
+      }
+    ]
+  }
+}

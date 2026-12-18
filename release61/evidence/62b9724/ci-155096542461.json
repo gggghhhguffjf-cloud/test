@@ -1,0 +1,79 @@
+{
+  "job": "https://github.com/gggghhhguffjf-cloud/test/actions/runs/50282979277/job/155096542461",
+  "series": {
+    "file": "world61-results/stationary.json",
+    "revision": "62b9724c89d4d3567dcb5ab9e0ebb39c1122480d",
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "n": 120,
+    "fps": 4.636,
+    "low1": 1.463,
+    "low01": null,
+    "p95": 550,
+    "p99": 633.3,
+    "calls": 280.14,
+    "peak": 295,
+    "lost": 2.0951333333333535
+  },
+  "comparisons": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "all": 296682,
+      "cut": 290944,
+      "pixels": 0,
+      "worst": 0,
+      "active": true
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": -1420,
+      "all": 290712,
+      "cut": 284974,
+      "pixels": 0,
+      "worst": 0,
+      "active": true
+    },
+    {
+      "x": -0.095,
+      "y": 0.11,
+      "z": -1000,
+      "all": 286780,
+      "cut": 281042,
+      "pixels": 0,
+      "worst": 0,
+      "active": true
+    },
+    {
+      "x": 0.099,
+      "y": -0.11,
+      "z": -1800,
+      "all": 295098,
+      "cut": 289360,
+      "pixels": 0,
+      "worst": 0,
+      "active": true
+    },
+    {
+      "x": 0.24,
+      "y": 0,
+      "z": -1000,
+      "all": 302962,
+      "cut": 302962,
+      "pixels": 0,
+      "worst": 0,
+      "active": false
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 1300,
+      "all": 696978,
+      "cut": 696978,
+      "pixels": 0,
+      "worst": 0,
+      "active": false
+    }
+  ]
+}

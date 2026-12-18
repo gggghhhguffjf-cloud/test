@@ -1,0 +1,56 @@
+[
+  {
+    "x": 1.4980240393602215e-15,
+    "z": 1102.2322945718174,
+    "drive": true,
+    "stats": {
+      "colliders": 200,
+      "loaded": 5,
+      "peak": 5,
+      "queued": 0,
+      "activeNPCs": 4,
+      "logicalNPCs": 1397,
+      "revision": 15,
+      "maxBuildMs": 48.5,
+      "cached": 6,
+      "nearbyEligibleNPCs": 4,
+      "activeTraffic": 2
+    },
+    "oldLoaded": 2,
+    "render": {
+      "triangles": 257722,
+      "drawCalls": 142,
+      "geometries": 668,
+      "textures": 88,
+      "scale": 1
+    },
+    "elapsed": 2.03
+  },
+  {
+    "x": 5.3463244000762115e-15,
+    "z": 1133.6560517187286,
+    "drive": true,
+    "stats": {
+      "colliders": 277,
+      "loaded": 7,
+      "peak": 7,
+      "queued": 0,
+      "activeNPCs": 5,
+      "logicalNPCs": 1397,
+      "revision": 19,
+      "maxBuildMs": 48.5,
+      "cached": 9,
+      "nearbyEligibleNPCs": 5,
+      "activeTraffic": 2
+    },
+    "oldLoaded": 1,
+    "render": {
+      "triangles": 315372,
+      "drawCalls": 177,
+      "geometries": 678,
+      "textures": 91,
+      "scale": 1
+    },
+    "elapsed": 4.04
+  }
+]

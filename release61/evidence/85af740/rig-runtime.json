@@ -1,0 +1,67 @@
+{
+  "fixture": "synthetic CI rig, NOT Otabek",
+  "loaded": {
+    "triangles": 1,
+    "clips": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "drive",
+      "punch",
+      "kick",
+      "aim",
+      "fire",
+      "enter",
+      "exit"
+    ],
+    "missingOptional": [
+      "sprint",
+      "fall",
+      "crouch",
+      "phone",
+      "eat",
+      "drink",
+      "sit",
+      "talk",
+      "hurt",
+      "balance"
+    ],
+    "bones": 15,
+    "skins": 1
+  },
+  "runtime": {
+    "active": true,
+    "triangles": 1,
+    "clips": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "drive",
+      "punch",
+      "kick",
+      "aim",
+      "fire",
+      "enter",
+      "exit"
+    ],
+    "missingOptional": [
+      "sprint",
+      "fall",
+      "crouch",
+      "phone",
+      "eat",
+      "drink",
+      "sit",
+      "talk",
+      "hurt",
+      "balance"
+    ],
+    "bones": 15,
+    "skins": 1,
+    "action": "idle",
+    "animationTime": 0.11
+  },
+  "restored": true
+}

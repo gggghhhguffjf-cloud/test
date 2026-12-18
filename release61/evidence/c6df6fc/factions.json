@@ -1,0 +1,2772 @@
+{
+  "revision": "c6df6fc5eeb343d00e1b24217bbd1dd0e312c257",
+  "errors": [],
+  "events": [
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "loyalty": [
+        0,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {},
+        "rewards": {},
+        "practice": 0
+      },
+      "crews": [
+        0,
+        0
+      ],
+      "task": null,
+      "target": "lena",
+      "screen": "crew0",
+      "choices": [
+        null,
+        null
+      ],
+      "x": -32,
+      "z": 11.27,
+      "drive": false,
+      "action": "visit-tide"
+    },
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "loyalty": [
+        0,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {},
+        "rewards": {},
+        "practice": 0
+      },
+      "crews": [
+        0,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 0,
+        "step": 0
+      },
+      "target": "outlook",
+      "screen": "",
+      "choices": [
+        null,
+        null
+      ],
+      "x": -32,
+      "z": 11.27,
+      "drive": false,
+      "action": "town:join0"
+    },
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "loyalty": [
+        0,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {},
+        "rewards": {},
+        "practice": 0
+      },
+      "crews": [
+        0,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 0,
+        "step": 0
+      },
+      "target": "outlook",
+      "screen": "crewStep",
+      "choices": [
+        null,
+        null
+      ],
+      "x": 37,
+      "z": 3.25,
+      "drive": false,
+      "action": "choose:0"
+    },
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "loyalty": [
+        0,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {},
+        "rewards": {},
+        "practice": 0
+      },
+      "crews": [
+        0,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 0,
+        "step": 0
+      },
+      "target": "outlook",
+      "screen": "crewStep",
+      "choices": [
+        null,
+        null
+      ],
+      "x": 37,
+      "z": 3.25,
+      "drive": false,
+      "action": "visit-outlook"
+    },
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "loyalty": [
+        0,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {},
+        "rewards": {},
+        "practice": 0
+      },
+      "crews": [
+        0,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 0,
+        "step": 1
+      },
+      "target": "stand",
+      "screen": "",
+      "choices": [
+        null,
+        null
+      ],
+      "x": 37,
+      "z": 3.25,
+      "drive": false,
+      "action": "town:next"
+    },
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "loyalty": [
+        0,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {},
+        "rewards": {},
+        "practice": 0
+      },
+      "crews": [
+        0,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 0,
+        "step": 1
+      },
+      "target": "stand",
+      "screen": "crewStep",
+      "choices": [
+        null,
+        null
+      ],
+      "x": -3.6,
+      "z": 9.25,
+      "drive": false,
+      "action": "choose:0"
+    },
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "loyalty": [
+        0,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {},
+        "rewards": {},
+        "practice": 0
+      },
+      "crews": [
+        0,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 0,
+        "step": 1
+      },
+      "target": "stand",
+      "screen": "crewStep",
+      "choices": [
+        null,
+        null
+      ],
+      "x": -3.6,
+      "z": 9.25,
+      "drive": false,
+      "action": "visit-stand"
+    },
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "loyalty": [
+        0,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {},
+        "rewards": {},
+        "practice": 0
+      },
+      "crews": [
+        0,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 0,
+        "step": 2
+      },
+      "target": "tide",
+      "screen": "",
+      "choices": [
+        null,
+        null
+      ],
+      "x": -3.6,
+      "z": 9.25,
+      "drive": false,
+      "action": "town:next"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": null,
+      "target": "tide",
+      "screen": "crewReward",
+      "choices": [
+        null,
+        null
+      ],
+      "x": -32,
+      "z": 11.27,
+      "drive": false,
+      "action": "choose:0"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": null,
+      "target": "tide",
+      "screen": "crewReward",
+      "choices": [
+        null,
+        null
+      ],
+      "x": -32,
+      "z": 11.27,
+      "drive": false,
+      "action": "visit-tide"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": null,
+      "target": "tide",
+      "screen": "",
+      "choices": [
+        null,
+        null
+      ],
+      "x": -32,
+      "z": 11.27,
+      "drive": false,
+      "action": "close"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": null,
+      "target": "tide",
+      "screen": "crew0",
+      "choices": [
+        null,
+        null
+      ],
+      "x": -32,
+      "z": 11.27,
+      "drive": false,
+      "action": "visit-tide"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 1,
+        "step": 0
+      },
+      "target": "post",
+      "screen": "",
+      "choices": [
+        null,
+        null
+      ],
+      "x": -32,
+      "z": 11.27,
+      "drive": false,
+      "action": "town:join0"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 1,
+        "step": 0
+      },
+      "target": "post",
+      "screen": "crewStep",
+      "choices": [
+        null,
+        null
+      ],
+      "x": 65,
+      "z": 66.25,
+      "drive": false,
+      "action": "choose:0"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 1,
+        "step": 0
+      },
+      "target": "post",
+      "screen": "crewStep",
+      "choices": [
+        null,
+        null
+      ],
+      "x": 65,
+      "z": 66.25,
+      "drive": false,
+      "action": "visit-post"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 1,
+        "step": 1
+      },
+      "target": "beach",
+      "screen": "",
+      "choices": [
+        null,
+        null
+      ],
+      "x": 65,
+      "z": 66.25,
+      "drive": false,
+      "action": "town:next"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 1,
+        "step": 1
+      },
+      "target": "beach",
+      "screen": "crewStep",
+      "choices": [
+        null,
+        null
+      ],
+      "x": -65,
+      "z": 5.3,
+      "drive": false,
+      "action": "choose:0"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 1,
+        "step": 1
+      },
+      "target": "beach",
+      "screen": "crewStep",
+      "choices": [
+        null,
+        null
+      ],
+      "x": -65,
+      "z": 5.3,
+      "drive": false,
+      "action": "visit-beach"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 1,
+        "step": 2
+      },
+      "target": "arc",
+      "screen": "",
+      "choices": [
+        null,
+        null
+      ],
+      "x": -65,
+      "z": 5.3,
+      "drive": false,
+      "action": "town:next"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 1,
+        "step": 2
+      },
+      "target": "arc",
+      "screen": "crewStep",
+      "choices": [
+        null,
+        null
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "choose:0"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 1,
+        "step": 2
+      },
+      "target": "arc",
+      "screen": "crewStep",
+      "choices": [
+        null,
+        null
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "visit-arc"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 1,
+        "step": 3
+      },
+      "target": "tide",
+      "screen": "",
+      "choices": [
+        null,
+        null
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "town:next"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 1,
+        "step": 3
+      },
+      "target": "tide",
+      "screen": "crewChoice",
+      "choices": [
+        null,
+        null
+      ],
+      "x": -32,
+      "z": 11.27,
+      "drive": false,
+      "action": "choose:0"
+    },
+    {
+      "money": 1340,
+      "rep": 4,
+      "xp": 0,
+      "loyalty": [
+        15,
+        0
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          }
+        },
+        "rewards": {
+          "0-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        1,
+        0
+      ],
+      "task": {
+        "i": 0,
+        "j": 1,
+        "step": 3
+      },
+      "target": "tide",
+      "screen": "crewChoice",
+      "choices": [
+        null,
+        null
+      ],
+      "x": -32,
+      "z": 11.27,
+      "drive": false,
+      "action": "visit-tide"
+    },
+    {
+      "money": 2120,
+      "rep": 13,
+      "xp": 0,
+      "loyalty": [
+        30,
+        5
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        0
+      ],
+      "task": null,
+      "target": "tide",
+      "screen": "crewReward",
+      "choices": [
+        true,
+        null
+      ],
+      "x": -32,
+      "z": 11.27,
+      "drive": false,
+      "action": "town:share"
+    },
+    {
+      "money": 2120,
+      "rep": 13,
+      "xp": 0,
+      "loyalty": [
+        30,
+        5
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        0
+      ],
+      "task": null,
+      "target": "tide",
+      "screen": "",
+      "choices": [
+        true,
+        null
+      ],
+      "x": -32,
+      "z": 11.27,
+      "drive": false,
+      "action": "close"
+    },
+    {
+      "money": 2120,
+      "rep": 13,
+      "xp": 0,
+      "loyalty": [
+        30,
+        5
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        0
+      ],
+      "task": null,
+      "target": "tide",
+      "screen": "crew1",
+      "choices": [
+        true,
+        null
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "choose:0"
+    },
+    {
+      "money": 2120,
+      "rep": 13,
+      "xp": 0,
+      "loyalty": [
+        30,
+        5
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        0
+      ],
+      "task": null,
+      "target": "tide",
+      "screen": "crew1",
+      "choices": [
+        true,
+        null
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "visit-arc"
+    },
+    {
+      "money": 2120,
+      "rep": 13,
+      "xp": 0,
+      "loyalty": [
+        30,
+        5
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        0
+      ],
+      "task": {
+        "i": 1,
+        "j": 0,
+        "step": 0
+      },
+      "target": "race",
+      "screen": "",
+      "choices": [
+        true,
+        null
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "town:join1"
+    },
+    {
+      "money": 2120,
+      "rep": 13,
+      "xp": 0,
+      "loyalty": [
+        30,
+        5
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        0
+      ],
+      "task": {
+        "i": 1,
+        "j": 0,
+        "step": 0
+      },
+      "target": "race",
+      "screen": "",
+      "choices": [
+        true,
+        null
+      ],
+      "x": -32,
+      "z": 19.4,
+      "drive": true,
+      "action": "choose:1"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": null,
+      "target": "arc",
+      "screen": "crewReward",
+      "choices": [
+        true,
+        null
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "choose:0"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": null,
+      "target": "arc",
+      "screen": "crewReward",
+      "choices": [
+        true,
+        null
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "visit-arc"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": null,
+      "target": "arc",
+      "screen": "",
+      "choices": [
+        true,
+        null
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "close"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": null,
+      "target": "arc",
+      "screen": "crew1",
+      "choices": [
+        true,
+        null
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "visit-arc"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": {
+        "i": 1,
+        "j": 1,
+        "step": 0
+      },
+      "target": "cafe",
+      "screen": "",
+      "choices": [
+        true,
+        null
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "town:join1"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": {
+        "i": 1,
+        "j": 1,
+        "step": 0
+      },
+      "target": "cafe",
+      "screen": "crewStep",
+      "choices": [
+        true,
+        null
+      ],
+      "x": -18,
+      "z": 25.2,
+      "drive": false,
+      "action": "choose:0"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": {
+        "i": 1,
+        "j": 1,
+        "step": 0
+      },
+      "target": "cafe",
+      "screen": "crewStep",
+      "choices": [
+        true,
+        null
+      ],
+      "x": -18,
+      "z": 25.2,
+      "drive": false,
+      "action": "visit-cafe"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": {
+        "i": 1,
+        "j": 1,
+        "step": 1
+      },
+      "target": "tide",
+      "screen": "",
+      "choices": [
+        true,
+        null
+      ],
+      "x": -18,
+      "z": 25.2,
+      "drive": false,
+      "action": "town:next"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": {
+        "i": 1,
+        "j": 1,
+        "step": 1
+      },
+      "target": "tide",
+      "screen": "crewStep",
+      "choices": [
+        true,
+        null
+      ],
+      "x": -32,
+      "z": 11.27,
+      "drive": false,
+      "action": "choose:0"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": {
+        "i": 1,
+        "j": 1,
+        "step": 1
+      },
+      "target": "tide",
+      "screen": "crewStep",
+      "choices": [
+        true,
+        null
+      ],
+      "x": -32,
+      "z": 11.27,
+      "drive": false,
+      "action": "visit-tide"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": {
+        "i": 1,
+        "j": 1,
+        "step": 2
+      },
+      "target": "post",
+      "screen": "",
+      "choices": [
+        true,
+        null
+      ],
+      "x": -32,
+      "z": 11.27,
+      "drive": false,
+      "action": "town:next"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": {
+        "i": 1,
+        "j": 1,
+        "step": 2
+      },
+      "target": "post",
+      "screen": "crewStep",
+      "choices": [
+        true,
+        null
+      ],
+      "x": 65,
+      "z": 66.25,
+      "drive": false,
+      "action": "choose:0"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": {
+        "i": 1,
+        "j": 1,
+        "step": 2
+      },
+      "target": "post",
+      "screen": "crewStep",
+      "choices": [
+        true,
+        null
+      ],
+      "x": 65,
+      "z": 66.25,
+      "drive": false,
+      "action": "visit-post"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": {
+        "i": 1,
+        "j": 1,
+        "step": 3
+      },
+      "target": "arc",
+      "screen": "",
+      "choices": [
+        true,
+        null
+      ],
+      "x": 65,
+      "z": 66.25,
+      "drive": false,
+      "action": "town:next"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": {
+        "i": 1,
+        "j": 1,
+        "step": 3
+      },
+      "target": "arc",
+      "screen": "crewChoice",
+      "choices": [
+        true,
+        null
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "choose:0"
+    },
+    {
+      "money": 2680,
+      "rep": 17,
+      "xp": 20,
+      "loyalty": [
+        30,
+        20
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        1
+      ],
+      "task": {
+        "i": 1,
+        "j": 1,
+        "step": 3
+      },
+      "target": "arc",
+      "screen": "crewChoice",
+      "choices": [
+        true,
+        null
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "visit-arc"
+    },
+    {
+      "money": 3600,
+      "rep": 26,
+      "xp": 20,
+      "loyalty": [
+        35,
+        35
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          },
+          "5": {
+            "source": "Красная дуга",
+            "loaded": 6,
+            "reserve": 12
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true,
+          "1-1": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        2
+      ],
+      "task": null,
+      "target": "arc",
+      "screen": "crewReward",
+      "choices": [
+        true,
+        true
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "town:share"
+    },
+    {
+      "money": 3600,
+      "rep": 26,
+      "xp": 20,
+      "loyalty": [
+        35,
+        35
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          },
+          "5": {
+            "source": "Красная дуга",
+            "loaded": 6,
+            "reserve": 12
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true,
+          "1-1": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        2
+      ],
+      "task": null,
+      "target": "arc",
+      "screen": "",
+      "choices": [
+        true,
+        true
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "close"
+    },
+    {
+      "money": 3600,
+      "rep": 26,
+      "xp": 20,
+      "loyalty": [
+        35,
+        35
+      ],
+      "gear": {
+        "selected": 0,
+        "stock": {
+          "1": {
+            "source": "Прилив",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "2": {
+            "source": "Красная дуга",
+            "loaded": 0,
+            "reserve": 0
+          },
+          "4": {
+            "source": "Прилив",
+            "loaded": 9,
+            "reserve": 18
+          },
+          "5": {
+            "source": "Красная дуга",
+            "loaded": 6,
+            "reserve": 12
+          }
+        },
+        "rewards": {
+          "0-0": true,
+          "0-1": true,
+          "1-0": true,
+          "1-1": true
+        },
+        "practice": 0
+      },
+      "crews": [
+        2,
+        2
+      ],
+      "task": null,
+      "target": "arc",
+      "screen": "",
+      "choices": [
+        true,
+        true
+      ],
+      "x": 37,
+      "z": 64.65,
+      "drive": false,
+      "action": "continue"
+    }
+  ],
+  "scope": "Independent starting coordinates at each scene. All objectives performed through controls.",
+  "branch": "share",
+  "race": [
+    {
+      "x": -32,
+      "z": 19.4,
+      "yaw": -1.5707963267948966,
+      "i": 0,
+      "v": 0,
+      "step": 0,
+      "event": null
+    },
+    {
+      "x": -34.988049655351475,
+      "z": 19.4,
+      "yaw": -1.5707963267948966,
+      "i": 0,
+      "v": 6.305642859093255,
+      "step": 0,
+      "event": null
+    },
+    {
+      "x": -41.96920708833116,
+      "z": 19.4,
+      "yaw": -1.5707963267948966,
+      "i": 0,
+      "v": 7.495331520921076,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -47.61988912334841,
+      "z": 19.4,
+      "yaw": -1.5707963267948966,
+      "i": 0,
+      "v": 7.580207334238247,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -53.23812297714343,
+      "z": 19.4,
+      "yaw": -1.5707963267948966,
+      "i": 0,
+      "v": 7.567025220363207,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -59.104589308003504,
+      "z": 19.4,
+      "yaw": -1.5707963267948966,
+      "i": 0,
+      "v": 7.544467338020494,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -64.86941219277996,
+      "z": 19.4,
+      "yaw": -1.5707963267948966,
+      "i": 0,
+      "v": 7.624736959326751,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -70.50253149065264,
+      "z": 19.4,
+      "yaw": -1.5707963267948966,
+      "i": 0,
+      "v": 7.411552274912181,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -75.94962300583495,
+      "z": 19.4,
+      "yaw": -1.5707963267948966,
+      "i": 0,
+      "v": 6.691264646157759,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -80.54304986781503,
+      "z": 19.4,
+      "yaw": -1.5707963267948966,
+      "i": 0,
+      "v": 4.903271153018504,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -84.22566163855947,
+      "z": 19.4,
+      "yaw": -1.5707963267948966,
+      "i": 0,
+      "v": 4.716072258916139,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -88.05636452709619,
+      "z": 20.107896549897543,
+      "yaw": -1.9915299442219596,
+      "i": 1,
+      "v": 4.858840419182098,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -91.24204081024341,
+      "z": 22.169157897448212,
+      "yaw": -2.2440122948956205,
+      "i": 1,
+      "v": 4.664023483657153,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -93.35892427385578,
+      "z": 23.740639969603915,
+      "yaw": -2.5325170145702027,
+      "i": 2,
+      "v": 4.2987373447694415,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -94.49348179662309,
+      "z": 27.736514882109212,
+      "yaw": -3.0472760488075976,
+      "i": 2,
+      "v": 7.4628707331006225,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -94.74574641396836,
+      "z": 33.473257249406025,
+      "yaw": -3.1080254259867988,
+      "i": 2,
+      "v": 7.532884210791017,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -94.88673007146059,
+      "z": 39.48184707400318,
+      "yaw": -3.1583503908247197,
+      "i": 2,
+      "v": 7.592299729519322,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -94.73342149986098,
+      "z": 45.2227598939072,
+      "yaw": -3.1703477375281337,
+      "i": 2,
+      "v": 7.56665507049862,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -94.56063916173765,
+      "z": 51.22011620728974,
+      "yaw": -3.1704036302801897,
+      "i": 2,
+      "v": 7.626365425109034,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -94.39833002096096,
+      "z": 56.852110703059225,
+      "yaw": -3.1704038382292117,
+      "i": 2,
+      "v": 7.4131612316501485,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -94.22615079572789,
+      "z": 62.82658132045728,
+      "yaw": -3.1704038393199325,
+      "i": 2,
+      "v": 7.56966715640637,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -94.17899609443602,
+      "z": 68.85588597155267,
+      "yaw": -3.1304978224610895,
+      "i": 2,
+      "v": 7.815636318680844,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -94.24761194279615,
+      "z": 74.6308487237393,
+      "yaw": -3.129544803366866,
+      "i": 2,
+      "v": 7.600152147256612,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -94.3140737857836,
+      "z": 80.14524249913539,
+      "yaw": -3.1295399448589762,
+      "i": 2,
+      "v": 6.681839095515472,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -94.37739330066526,
+      "z": 85.3985305124246,
+      "yaw": -3.129539922402472,
+      "i": 2,
+      "v": 6.4662435792549555,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -94.42184734904882,
+      "z": 89.08664857288323,
+      "yaw": -3.1295399223352103,
+      "i": 2,
+      "v": 4.691234037173853,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -94.27531070565655,
+      "z": 92.54869736057428,
+      "yaw": -3.37266294146569,
+      "i": 3,
+      "v": 4.975694968204457,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -92.55117378062319,
+      "z": 96.1334629972966,
+      "yaw": -3.7505803148031793,
+      "i": 3,
+      "v": 4.793081652521837,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -90.36246465486991,
+      "z": 98.88983287390423,
+      "yaw": -3.9174701772328953,
+      "i": 4,
+      "v": 4.611039572977466,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -87.01844687046848,
+      "z": 100.50704947760585,
+      "yaw": -4.534378544873248,
+      "i": 4,
+      "v": 6.3277619710187105,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -81.199605372777,
+      "z": 100.85126849911465,
+      "yaw": -4.713668542851244,
+      "i": 4,
+      "v": 7.507363773792594,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -75.46722954632114,
+      "z": 100.81058674920683,
+      "yaw": -4.720681821477261,
+      "i": 4,
+      "v": 7.4819639029042,
+      "step": 1,
+      "event": null
+    },
+    {
+      "x": -69.83100858015685,
+      "z": 100.76369315157591,
+      "yaw": -4.720714492016687,
+      "i": 4,
+      "v": 7.555802935374859,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -64.45625263772719,
+      "z": 100.7189437804228,
+      "yaw": -4.720714658827496,
+      "i": 4,
+      "v": 6.634139050138832,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -60.40238536597753,
+      "z": 100.68519180320266,
+      "yaw": -4.72071465943854,
+      "i": 4,
+      "v": 4.2454315969181,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -57.118990155874364,
+      "z": 100.65445325092557,
+      "yaw": -4.740123210610776,
+      "i": 5,
+      "v": 4.420370922984019,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -53.98309784574014,
+      "z": 99.68012700773862,
+      "yaw": -5.292007905870949,
+      "i": 5,
+      "v": 4.358852449710452,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -51.509190683718245,
+      "z": 97.42473430435018,
+      "yaw": -5.555470329012063,
+      "i": 6,
+      "v": 4.528989728287475,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -49.87819406720341,
+      "z": 93.63385086464926,
+      "yaw": -6.110025502995409,
+      "i": 6,
+      "v": 6.964071847051138,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -49.50608275865461,
+      "z": 88.02553772201654,
+      "yaw": -6.272769015868442,
+      "i": 6,
+      "v": 7.434832118303248,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -49.46990753475627,
+      "z": 82.42100178180301,
+      "yaw": -6.277568868156351,
+      "i": 6,
+      "v": 7.414157191825804,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -49.4399689038834,
+      "z": 77.07160576536548,
+      "yaw": -6.2775926880637005,
+      "i": 6,
+      "v": 6.4900865847637395,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -49.4170678078441,
+      "z": 72.97672358742584,
+      "yaw": -6.277592765720868,
+      "i": 6,
+      "v": 4.886059019578001,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -49.35443423684355,
+      "z": 69.3088874220639,
+      "yaw": -6.179536237889003,
+      "i": 7,
+      "v": 4.699037543112251,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -47.7531950603948,
+      "z": 65.27550378300394,
+      "yaw": -5.729270326949955,
+      "i": 7,
+      "v": 4.937250196087375,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -45.59833786107713,
+      "z": 62.25864939243386,
+      "yaw": -5.636319128456229,
+      "i": 7,
+      "v": 4.749700438750138,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -43.119573442270564,
+      "z": 59.85222505780848,
+      "yaw": -5.202689600638052,
+      "i": 8,
+      "v": 4.568092195714942,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -38.56242816106903,
+      "z": 58.81058564110144,
+      "yaw": -4.796412130554179,
+      "i": 8,
+      "v": 5.731165808420831,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -34.620176525055506,
+      "z": 58.70804308407507,
+      "yaw": -4.722431729072106,
+      "i": 8,
+      "v": 4.827529642295905,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -30.11505628392317,
+      "z": 58.75577841172046,
+      "yaw": -4.690768653301714,
+      "i": 9,
+      "v": 7.502845782539472,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -24.480321541038744,
+      "z": 58.88095180602833,
+      "yaw": -4.6900543627957925,
+      "i": 9,
+      "v": 6.689874868692811,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -19.46592058562566,
+      "z": 58.87410190686808,
+      "yaw": -4.726745597228834,
+      "i": 9,
+      "v": 5.953282399374648,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -15.6059839048628,
+      "z": 58.81753872405091,
+      "yaw": -4.7271005289648285,
+      "i": 9,
+      "v": 4.697303568643377,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -11.66991601023301,
+      "z": 58.9475108839353,
+      "yaw": -4.592697580645705,
+      "i": 10,
+      "v": 4.00776240242388,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -7.4017222480405644,
+      "z": 59.553171225538286,
+      "yaw": -4.527968016146863,
+      "i": 10,
+      "v": 5.846757932616608,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -3.8279209153487272,
+      "z": 60.29051149913448,
+      "yaw": -4.4864204312646,
+      "i": 10,
+      "v": 4.416868643556758,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": -0.08823032703432773,
+      "z": 60.974226158832415,
+      "yaw": -4.620020339492227,
+      "i": 11,
+      "v": 6.780754735672882,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": 5.705760924431161,
+      "z": 61.292684000273944,
+      "yaw": -4.682891846348393,
+      "i": 11,
+      "v": 7.5422431045096285,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": 11.692248394828612,
+      "z": 61.36091477629016,
+      "yaw": -4.704553120907929,
+      "i": 11,
+      "v": 7.50727244042192,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": 16.877218562541376,
+      "z": 61.40120904722507,
+      "yaw": -4.704632464455125,
+      "i": 11,
+      "v": 6.614959221409195,
+      "step": 2,
+      "event": null
+    },
+    {
+      "x": 22.12872208656687,
+      "z": 61.44194119348738,
+      "yaw": -4.70463292934947,
+      "i": 11,
+      "v": 4.802912121193849,
+      "step": 2,
+      "event": null
+    }
+  ],
+  "restored": true
+}

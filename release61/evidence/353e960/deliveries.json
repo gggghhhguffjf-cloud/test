@@ -1,0 +1,1831 @@
+{
+  "revision": "353e960d7f4d572dbfd14d0d6c8a7b905126e843",
+  "errors": [],
+  "events": [
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1
+      },
+      "fish": 0,
+      "done": {},
+      "task": {
+        "i": 0,
+        "pick": false
+      },
+      "target": "post",
+      "panel": "",
+      "jobs": 0,
+      "x": 2,
+      "z": 9,
+      "day": 1,
+      "action": "rp:take:0"
+    },
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1
+      },
+      "fish": 0,
+      "done": {},
+      "task": null,
+      "target": "lena",
+      "panel": "jobs",
+      "jobs": 0,
+      "x": 2,
+      "z": 9,
+      "day": 1,
+      "action": "rp:drop"
+    },
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1
+      },
+      "fish": 0,
+      "done": {},
+      "task": null,
+      "target": "lena",
+      "panel": "",
+      "jobs": 0,
+      "x": 2,
+      "z": 9,
+      "day": 1,
+      "action": "close"
+    },
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1
+      },
+      "fish": 0,
+      "done": {},
+      "task": {
+        "i": 0,
+        "pick": false
+      },
+      "target": "post",
+      "panel": "",
+      "jobs": 0,
+      "x": 2,
+      "z": 9,
+      "day": 1,
+      "action": "rp:take:0"
+    },
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1
+      },
+      "fish": 0,
+      "done": {},
+      "task": {
+        "i": 0,
+        "pick": false
+      },
+      "target": "post",
+      "panel": "place",
+      "jobs": 0,
+      "x": 65,
+      "z": 66.25,
+      "day": 1,
+      "action": "visit-post"
+    },
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {},
+      "task": {
+        "i": 0,
+        "pick": true
+      },
+      "target": "home",
+      "panel": "",
+      "jobs": 0,
+      "x": 65,
+      "z": 66.25,
+      "day": 1,
+      "action": "rp:job"
+    },
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {},
+      "task": {
+        "i": 0,
+        "pick": true
+      },
+      "target": "home",
+      "panel": "home",
+      "jobs": 0,
+      "x": 16,
+      "z": 25.2,
+      "day": 1,
+      "action": "visit-home"
+    },
+    {
+      "money": 920,
+      "rep": 0,
+      "xp": 0,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {},
+      "task": {
+        "i": 0,
+        "pick": true
+      },
+      "target": "home",
+      "panel": "home",
+      "jobs": 0,
+      "x": 16,
+      "z": 25.2,
+      "day": 1,
+      "action": "handover"
+    },
+    {
+      "money": 1340,
+      "rep": 2,
+      "xp": 32,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1
+      },
+      "task": null,
+      "target": "home",
+      "panel": "",
+      "jobs": 1,
+      "x": 16,
+      "z": 25.2,
+      "day": 1,
+      "action": "rp:job"
+    },
+    {
+      "money": 1340,
+      "rep": 2,
+      "xp": 32,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1
+      },
+      "task": {
+        "i": 1,
+        "pick": false
+      },
+      "target": "cafe",
+      "panel": "",
+      "jobs": 1,
+      "x": 16,
+      "z": 25.2,
+      "day": 1,
+      "action": "rp:take:1"
+    },
+    {
+      "money": 1340,
+      "rep": 2,
+      "xp": 32,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1
+      },
+      "task": {
+        "i": 1,
+        "pick": false
+      },
+      "target": "cafe",
+      "panel": "cafe",
+      "jobs": 1,
+      "x": -18,
+      "z": 25.2,
+      "day": 1,
+      "action": "visit-cafe"
+    },
+    {
+      "money": 1340,
+      "rep": 2,
+      "xp": 32,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1
+      },
+      "task": {
+        "i": 1,
+        "pick": true
+      },
+      "target": "beach",
+      "panel": "",
+      "jobs": 1,
+      "x": -18,
+      "z": 25.2,
+      "day": 1,
+      "action": "rp:job"
+    },
+    {
+      "money": 1340,
+      "rep": 2,
+      "xp": 32,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1
+      },
+      "task": {
+        "i": 1,
+        "pick": true
+      },
+      "target": "beach",
+      "panel": "",
+      "jobs": 1,
+      "x": -18,
+      "z": 25.2,
+      "day": 1,
+      "action": "save"
+    },
+    {
+      "money": 1340,
+      "rep": 2,
+      "xp": 32,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1
+      },
+      "task": {
+        "i": 1,
+        "pick": true
+      },
+      "target": "beach",
+      "panel": "",
+      "jobs": 1,
+      "x": -18,
+      "z": 25.2,
+      "day": 1,
+      "action": "continue"
+    },
+    {
+      "money": 1340,
+      "rep": 2,
+      "xp": 32,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1
+      },
+      "task": {
+        "i": 1,
+        "pick": true
+      },
+      "target": "beach",
+      "panel": "place",
+      "jobs": 1,
+      "x": -65,
+      "z": 5.3,
+      "day": 1,
+      "action": "visit-beach"
+    },
+    {
+      "money": 1340,
+      "rep": 2,
+      "xp": 32,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1
+      },
+      "task": {
+        "i": 1,
+        "pick": true
+      },
+      "target": "beach",
+      "panel": "place",
+      "jobs": 1,
+      "x": -65,
+      "z": 5.3,
+      "day": 1,
+      "action": "handover"
+    },
+    {
+      "money": 1650,
+      "rep": 4,
+      "xp": 64,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1
+      },
+      "task": null,
+      "target": "beach",
+      "panel": "",
+      "jobs": 2,
+      "x": -65,
+      "z": 5.3,
+      "day": 1,
+      "action": "rp:job"
+    },
+    {
+      "money": 1650,
+      "rep": 4,
+      "xp": 64,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1
+      },
+      "task": {
+        "i": 2,
+        "pick": false
+      },
+      "target": "market",
+      "panel": "",
+      "jobs": 2,
+      "x": -65,
+      "z": 5.3,
+      "day": 1,
+      "action": "rp:take:2"
+    },
+    {
+      "money": 1650,
+      "rep": 4,
+      "xp": 64,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1
+      },
+      "task": {
+        "i": 2,
+        "pick": false
+      },
+      "target": "market",
+      "panel": "place",
+      "jobs": 2,
+      "x": -70,
+      "z": 106.4,
+      "day": 1,
+      "action": "visit-market"
+    },
+    {
+      "money": 1650,
+      "rep": 4,
+      "xp": 64,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1
+      },
+      "task": {
+        "i": 2,
+        "pick": true
+      },
+      "target": "cafe",
+      "panel": "",
+      "jobs": 2,
+      "x": -70,
+      "z": 106.4,
+      "day": 1,
+      "action": "rp:job"
+    },
+    {
+      "money": 1650,
+      "rep": 4,
+      "xp": 64,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1
+      },
+      "task": null,
+      "target": "lena",
+      "panel": "jobs",
+      "jobs": 2,
+      "x": -70,
+      "z": 106.4,
+      "day": 1,
+      "action": "rp:drop"
+    },
+    {
+      "money": 1650,
+      "rep": 4,
+      "xp": 64,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1
+      },
+      "task": null,
+      "target": "lena",
+      "panel": "",
+      "jobs": 2,
+      "x": -70,
+      "z": 106.4,
+      "day": 1,
+      "action": "close"
+    },
+    {
+      "money": 1650,
+      "rep": 4,
+      "xp": 64,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1
+      },
+      "task": {
+        "i": 2,
+        "pick": false
+      },
+      "target": "market",
+      "panel": "",
+      "jobs": 2,
+      "x": -70,
+      "z": 106.4,
+      "day": 1,
+      "action": "rp:take:2"
+    },
+    {
+      "money": 1650,
+      "rep": 4,
+      "xp": 64,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1
+      },
+      "task": {
+        "i": 2,
+        "pick": false
+      },
+      "target": "market",
+      "panel": "place",
+      "jobs": 2,
+      "x": -70,
+      "z": 106.4,
+      "day": 1,
+      "action": "visit-market"
+    },
+    {
+      "money": 1650,
+      "rep": 4,
+      "xp": 64,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1
+      },
+      "task": {
+        "i": 2,
+        "pick": true
+      },
+      "target": "cafe",
+      "panel": "",
+      "jobs": 2,
+      "x": -70,
+      "z": 106.4,
+      "day": 1,
+      "action": "rp:job"
+    },
+    {
+      "money": 1650,
+      "rep": 4,
+      "xp": 64,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1
+      },
+      "task": {
+        "i": 2,
+        "pick": true
+      },
+      "target": "cafe",
+      "panel": "cafe",
+      "jobs": 2,
+      "x": -18,
+      "z": 25.2,
+      "day": 1,
+      "action": "visit-cafe"
+    },
+    {
+      "money": 1650,
+      "rep": 4,
+      "xp": 64,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1
+      },
+      "task": {
+        "i": 2,
+        "pick": true
+      },
+      "target": "cafe",
+      "panel": "cafe",
+      "jobs": 2,
+      "x": -18,
+      "z": 25.2,
+      "day": 1,
+      "action": "handover"
+    },
+    {
+      "money": 2000,
+      "rep": 6,
+      "xp": 96,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1
+      },
+      "task": null,
+      "target": "cafe",
+      "panel": "",
+      "jobs": 3,
+      "x": -18,
+      "z": 25.2,
+      "day": 1,
+      "action": "rp:job"
+    },
+    {
+      "money": 2000,
+      "rep": 6,
+      "xp": 96,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1
+      },
+      "task": {
+        "i": 3,
+        "pick": false
+      },
+      "target": "stand",
+      "panel": "",
+      "jobs": 3,
+      "x": -18,
+      "z": 25.2,
+      "day": 1,
+      "action": "rp:take:3"
+    },
+    {
+      "money": 2000,
+      "rep": 6,
+      "xp": 96,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1
+      },
+      "task": {
+        "i": 3,
+        "pick": false
+      },
+      "target": "stand",
+      "panel": "place",
+      "jobs": 3,
+      "x": -3.6,
+      "z": 9.25,
+      "day": 1,
+      "action": "visit-stand"
+    },
+    {
+      "money": 2000,
+      "rep": 6,
+      "xp": 96,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1
+      },
+      "task": {
+        "i": 3,
+        "pick": true
+      },
+      "target": "park",
+      "panel": "",
+      "jobs": 3,
+      "x": -3.6,
+      "z": 9.25,
+      "day": 1,
+      "action": "rp:job"
+    },
+    {
+      "money": 2000,
+      "rep": 6,
+      "xp": 96,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1
+      },
+      "task": {
+        "i": 3,
+        "pick": true
+      },
+      "target": "park",
+      "panel": "park",
+      "jobs": 3,
+      "x": -24,
+      "z": 45.1,
+      "day": 1,
+      "action": "visit-park"
+    },
+    {
+      "money": 2000,
+      "rep": 6,
+      "xp": 96,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1
+      },
+      "task": {
+        "i": 3,
+        "pick": true
+      },
+      "target": "park",
+      "panel": "park",
+      "jobs": 3,
+      "x": -24,
+      "z": 45.1,
+      "day": 1,
+      "action": "handover"
+    },
+    {
+      "money": 2198,
+      "rep": 8,
+      "xp": 128,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1
+      },
+      "task": null,
+      "target": "park",
+      "panel": "",
+      "jobs": 4,
+      "x": -24,
+      "z": 45.1,
+      "day": 1,
+      "action": "rp:job"
+    },
+    {
+      "money": 2198,
+      "rep": 8,
+      "xp": 128,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1
+      },
+      "task": {
+        "i": 4,
+        "pick": false
+      },
+      "target": "outlook",
+      "panel": "",
+      "jobs": 4,
+      "x": -24,
+      "z": 45.1,
+      "day": 1,
+      "action": "rp:take:4"
+    },
+    {
+      "money": 2198,
+      "rep": 8,
+      "xp": 128,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1
+      },
+      "task": {
+        "i": 4,
+        "pick": false
+      },
+      "target": "outlook",
+      "panel": "place",
+      "jobs": 4,
+      "x": 37,
+      "z": 3.25,
+      "day": 1,
+      "action": "choose:0"
+    },
+    {
+      "money": 2198,
+      "rep": 8,
+      "xp": 128,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1
+      },
+      "task": {
+        "i": 4,
+        "pick": false
+      },
+      "target": "outlook",
+      "panel": "place",
+      "jobs": 4,
+      "x": 37,
+      "z": 3.25,
+      "day": 1,
+      "action": "visit-outlook"
+    },
+    {
+      "money": 2198,
+      "rep": 8,
+      "xp": 128,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1
+      },
+      "task": {
+        "i": 4,
+        "pick": true
+      },
+      "target": "post",
+      "panel": "photo",
+      "jobs": 4,
+      "x": 37,
+      "z": 3.25,
+      "day": 1,
+      "action": "rp:job"
+    },
+    {
+      "money": 2198,
+      "rep": 8,
+      "xp": 128,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1
+      },
+      "task": {
+        "i": 4,
+        "pick": true
+      },
+      "target": "post",
+      "panel": "",
+      "jobs": 4,
+      "x": 37,
+      "z": 3.25,
+      "day": 1,
+      "action": "close"
+    },
+    {
+      "money": 2198,
+      "rep": 8,
+      "xp": 128,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1
+      },
+      "task": {
+        "i": 4,
+        "pick": true
+      },
+      "target": "post",
+      "panel": "place",
+      "jobs": 4,
+      "x": 65,
+      "z": 66.25,
+      "day": 1,
+      "action": "visit-post"
+    },
+    {
+      "money": 2198,
+      "rep": 8,
+      "xp": 128,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1
+      },
+      "task": {
+        "i": 4,
+        "pick": true
+      },
+      "target": "post",
+      "panel": "place",
+      "jobs": 4,
+      "x": 65,
+      "z": 66.25,
+      "day": 1,
+      "action": "handover"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 160,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": null,
+      "target": "post",
+      "panel": "",
+      "jobs": 5,
+      "x": 65,
+      "z": 66.25,
+      "day": 1,
+      "action": "rp:job"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 160,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": {
+        "i": 5,
+        "pick": false
+      },
+      "target": "fish",
+      "panel": "",
+      "jobs": 5,
+      "x": 65,
+      "z": 66.25,
+      "day": 1,
+      "action": "rp:take:5"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 160,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": {
+        "i": 5,
+        "pick": false
+      },
+      "target": "fish",
+      "panel": "fish",
+      "jobs": 5,
+      "x": 9,
+      "z": -14.6,
+      "day": 1,
+      "action": "visit-fish"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 160,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": {
+        "i": 5,
+        "pick": false
+      },
+      "target": "fish",
+      "panel": "fish",
+      "jobs": 5,
+      "x": 9,
+      "z": -14.6,
+      "day": 1,
+      "action": "rp:job"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 160,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": {
+        "i": 5,
+        "pick": false
+      },
+      "target": "fish",
+      "panel": "",
+      "jobs": 5,
+      "x": 9,
+      "z": -14.6,
+      "day": 1,
+      "action": "cast"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 177,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1
+      },
+      "fish": 1,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": {
+        "i": 5,
+        "pick": false
+      },
+      "target": "fish",
+      "panel": "",
+      "jobs": 5,
+      "x": 9,
+      "z": -14.6,
+      "day": 1,
+      "action": "bite"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 177,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1
+      },
+      "fish": 1,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": {
+        "i": 5,
+        "pick": false
+      },
+      "target": "fish",
+      "panel": "fish",
+      "jobs": 5,
+      "x": 9,
+      "z": -14.6,
+      "day": 1,
+      "action": "visit-fish"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 177,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": {
+        "i": 5,
+        "pick": true
+      },
+      "target": "market",
+      "panel": "",
+      "jobs": 5,
+      "x": 9,
+      "z": -14.6,
+      "day": 1,
+      "action": "rp:job"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 177,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1
+      },
+      "fish": 1,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": null,
+      "target": "lena",
+      "panel": "jobs",
+      "jobs": 5,
+      "x": 9,
+      "z": -14.6,
+      "day": 1,
+      "action": "rp:drop"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 177,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1
+      },
+      "fish": 1,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": null,
+      "target": "lena",
+      "panel": "",
+      "jobs": 5,
+      "x": 9,
+      "z": -14.6,
+      "day": 1,
+      "action": "close"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 177,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1
+      },
+      "fish": 1,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": null,
+      "target": "lena",
+      "panel": "",
+      "jobs": 5,
+      "x": 9,
+      "z": -14.6,
+      "day": 1,
+      "action": "fish-returned"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 177,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1
+      },
+      "fish": 1,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": {
+        "i": 5,
+        "pick": false
+      },
+      "target": "fish",
+      "panel": "",
+      "jobs": 5,
+      "x": 9,
+      "z": -14.6,
+      "day": 1,
+      "action": "rp:take:5"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 177,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1
+      },
+      "fish": 1,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": {
+        "i": 5,
+        "pick": false
+      },
+      "target": "fish",
+      "panel": "fish",
+      "jobs": 5,
+      "x": 9,
+      "z": -14.6,
+      "day": 1,
+      "action": "visit-fish"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 177,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": {
+        "i": 5,
+        "pick": true
+      },
+      "target": "market",
+      "panel": "",
+      "jobs": 5,
+      "x": 9,
+      "z": -14.6,
+      "day": 1,
+      "action": "rp:job"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 177,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": {
+        "i": 5,
+        "pick": true
+      },
+      "target": "market",
+      "panel": "place",
+      "jobs": 5,
+      "x": -70,
+      "z": 106.4,
+      "day": 1,
+      "action": "visit-market"
+    },
+    {
+      "money": 2858,
+      "rep": 10,
+      "xp": 177,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 1,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1,
+        "parcel": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "task": {
+        "i": 5,
+        "pick": true
+      },
+      "target": "market",
+      "panel": "place",
+      "jobs": 5,
+      "x": -70,
+      "z": 106.4,
+      "day": 1,
+      "action": "handover"
+    },
+    {
+      "money": 3397,
+      "rep": 12,
+      "xp": 209,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 2,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "task": null,
+      "target": "market",
+      "panel": "",
+      "jobs": 6,
+      "x": -70,
+      "z": 106.4,
+      "day": 1,
+      "action": "rp:job"
+    },
+    {
+      "money": 3397,
+      "rep": 12,
+      "xp": 209,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 2,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "task": null,
+      "target": "market",
+      "panel": "",
+      "jobs": 6,
+      "x": -70,
+      "z": 106.4,
+      "day": 1,
+      "action": "save"
+    },
+    {
+      "money": 3397,
+      "rep": 12,
+      "xp": 209,
+      "discovered": 0,
+      "bag": {
+        "water": 2,
+        "apple": 1,
+        "keys": 1,
+        "camera": 1,
+        "float": 2,
+        "sandwich": 1,
+        "coffee": 1,
+        "dinner": 1
+      },
+      "fish": 0,
+      "done": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "task": null,
+      "target": "market",
+      "panel": "",
+      "jobs": 6,
+      "x": -70,
+      "z": 106.4,
+      "day": 1,
+      "action": "continue"
+    }
+  ],
+  "scope": "Independent starting coordinates at each scene. All objectives performed through controls.",
+  "restored": true
+}
