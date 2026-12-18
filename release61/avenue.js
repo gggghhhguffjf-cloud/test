@@ -48,3 +48,35 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
    j.offset-=hold;j.extra+=hold
  }
 })(globalThis.Avenue61)
+
+;(function(A){
+ const mix=(a,b,t)=>a+(b-a)*t
+ const ease=u=>(u=Math.min(1,Math.max(0,u)),u*u*(3-2*u))
+ A.duration=(kick,id)=>kick?.64:id===2?.56:id===1?.39:.43
+ A.beat=(phase,from,peak,end)=>ease((phase-from)/(peak-from))*(1-ease((phase-peak)/(end-peak)))
+ A.pose=(a,phase,kick,armIndex,weapon=false,guard=0)=>{
+   const {limbs,torso,head}=a
+   const coil=A.beat(phase,0,.24,.5),drive=A.beat(phase,.2,.51,.96)
+   const snap=A.beat(phase,.29,.51,.88),brace=Math.max(guard,A.beat(phase,0,.27,1))
+   const sign=limbs[armIndex].s
+   const turn=sign*(kick?.23*drive:.36*drive-.24*coil)
+   torso.rotation.y+=turn
+   torso.rotation.x+=kick?-.19*drive:.105*drive
+   head.rotation.y-=turn*.68
+   for(let i=0;i<2;i++){
+     const {arm,fore,s}=limbs[i],j=i===armIndex&&!kick
+     const grip=guard>0?.96:1
+     arm.rotation.x=mix(arm.rotation.x,-.65*grip,brace)+(j?.27*coil-.86*drive:.16*drive)
+     fore.rotation.x=mix(fore.rotation.x,-1.71,brace)+(j?1.52*snap:0)
+     arm.rotation.z=mix(arm.rotation.z,s*.14,brace)+s*(j?(weapon?.42:.19)*coil-.13*snap:.08*drive)
+     fore.rotation.z+=s*(-.21*brace+.18*(j?snap:0))
+   }
+   if(kick){
+     const {leg,calf,foot}=limbs[1]
+     leg.rotation.x=mix(leg.rotation.x,-1.45,Math.max(coil*.8,drive))
+     calf.rotation.x=mix(calf.rotation.x,.13,drive)+1.08*coil
+     foot.rotation.x+=.19*snap
+     limbs[0].calf.rotation.x+=.23*drive
+   }
+ }
+})(globalThis.Avenue61)
