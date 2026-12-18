@@ -68,7 +68,17 @@ jobs:
           node release61/career.test.js
           node release61/kit.test.js
           node release61/batch.test.js
+          node release61/buckets.test.js
+          node release61/cup.test.js
           node release61/darts.test.js
+          node release61/kitchen.test.js
+          node release61/newsroom.test.js
+          node release61/park.test.js
+          node release61/residents.test.js
+          node release61/skills.test.js
+          node release61/storage.test.js
+          node release61/weather.test.js
+          node release61/wet-traffic.test.js
       - uses: actions/upload-artifact@v4
         with:
           name: timing-and-vehicle
@@ -78,7 +88,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [playtest, studio-test, kit-browser, bulletin-browser]
+        scenario: [playtest, studio-test, kit-browser, bulletin-browser, weather-browser]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -107,7 +117,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [apartment-test, campaign, shift, deliveries, pub-browser]
+        scenario: [apartment-test, campaign, shift, deliveries, pub-browser, exploration]
     runs-on: ubuntu-latest
     timeout-minutes: 32
     steps:

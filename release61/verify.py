@@ -2,9 +2,9 @@
 import concurrent.futures, hashlib, json, os, sys, time, urllib.request
 from pathlib import Path
 
-site='https://tihiy-bereg-performance-test.onrender.com/'
+site='https://tihiy-bereg-aysu.onrender.com/' if '--public' in sys.argv else 'https://tihiy-bereg-performance-test.onrender.com/'
 remote='--live' in sys.argv
-revision=os.environ.get('GITHUB_SHA') or os.environ.get('EXPECTED_REVISION')
+revision=os.environ.get('EXPECTED_REVISION') or os.environ.get('GITHUB_SHA')
 if not revision:
     raise ValueError('Provide EXPECTED_REVISION')
 def read(name):

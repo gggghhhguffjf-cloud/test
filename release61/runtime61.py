@@ -852,3 +852,10 @@ patch_venue(next(line for line in d.splitlines() if line.startswith("function fr
  __aysuHome61.kitchen(api.g(),menu,()=>!!globalThis.__aysuPlaces60Active?.canUse('home-fridge'),api.toast)
 }""")
 q.write_text(d)
+
+span("const savePrefix61=location.hostname", "exports.opt = {", (src/'storage.js').read_text()+"""
+const store61=saveStore61(location.hostname,()=>localStorage)
+function read(key){return store61.read(key)}
+function write(key,o){return store61.write(key,o)}
+""")
+p.write_text(s)

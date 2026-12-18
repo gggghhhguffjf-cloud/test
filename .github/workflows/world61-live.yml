@@ -1,6 +1,14 @@
-name: World 6.1 staging verification
+name: World 6.1 deployment verification
 on:
   workflow_dispatch:
+    inputs:
+      site:
+        type: choice
+        options: [staging, public]
+        default: staging
+      revision:
+        type: string
+        required: false
 permissions:
   contents: read
 jobs:
@@ -9,10 +17,18 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - env:
+          EXPECTED_REVISION: ${{ inputs.revision }}
+          SITE: ${{ inputs.site }}
+          SOFTWARE_SMOKE: '1'
+        run: |
           python -m pip install playwright
           python -m playwright install --with-deps chromium
-          python3 release61/verify.py --live
+          if [ "$SITE" = public ]; then
+            python3 release61/verify.py --live --public
+          else
+            python3 release61/verify.py --live
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
