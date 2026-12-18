@@ -502,7 +502,14 @@ sub("const fov = base_2.state.scope ? 19 : firstPerson ?", "const fov = base_2.s
 sub("    base_1.g.crews[i]++;","""    base_1.g.crews[i]++;
     const gearAward=globalThis.__aysuKit61.award(i,j)
     if(gearAward)(0,base_1.log)('В рюкзаке · '+gearAward)""")
-sub("        '</h3><p>На счёт поступило ' +","        '</h3>'+(gearAward?'<p>В рюкзаке · '+gearAward+'</p>':'')+'<p>На счёт поступило ' +")
+# Grant once, only after the mission is closed, the choice recorded and the
+# money credited. Life's XP writer persists the entire save synchronously.
+sub("    base_1.g.target = exports.factions[i].id;\n    (0, base_1.save)();\n    (0, base_1.cue)('victory');",
+    """    base_1.g.target = exports.factions[i].id;
+    const crewXP=j?40:25
+    globalThis.__aysuLife50.xp(crewXP)
+    ;(0, base_1.cue)('victory');""")
+sub("        '</h3><p>На счёт поступило ' +","        '</h3>'+(gearAward?'<p>В рюкзаке · '+gearAward+'</p>':'')+'<p>Опыт +'+crewXP+' · На счёт поступило ' +")
 sub("    disturbance: 'Нарушение порядка',","    disturbance: 'Нарушение порядка',assault:'Нападение',")
 sub("    disturbance: 160,","    disturbance: 160,assault:340,")
 sub('if(!["pedestrian","theft","patrol"].includes(event))return;', 'if(!["pedestrian","theft","patrol","assault"].includes(event))return;')
@@ -663,6 +670,18 @@ sub("        if(transit61.riding()){walk=0;speed=0}",'''        if(!g.drive&&(pl
 sub("            walker.update(dt, x, y, sprint);",'''            const wobble=base_2.g.life60?.intox||0
             if(wobble>25&&Math.abs(y)>.1)x=Math.max(-1,Math.min(1,x+Math.sin(t*3.6)*wobble*.00155))
             walker.update(dt, x, y, sprint);''')
+# Most frames use identical eyelid positions. The facial depth sampler
+# interpolates an outline and allocates a result per vertex. Only resample on
+# transitions, including the frame immediately after the blink ends.
+sub('            lid: lid.geometry.attributes.position,','''            lid: lid.geometry.attributes.position,
+            lastBlink: -1,''')
+sub('        for (let { pos, attr, base, lid } of eyes) {','''        const gazeY=Math.sin(t * 1.52) * 0.0019
+        for (const eye of eyes) {
+            const {pos,attr,base,lid}=eye''')
+sub('base[2 * i + 1] + Math.sin(t * 1.52) * 0.0019','base[2 * i + 1] + gazeY')
+sub('            for (let i = 0; i < lid.count; i++) {','''            if (eye.lastBlink===blink) continue
+            eye.lastBlink=blink
+            for (let i = 0; i < lid.count; i++) {''')
 sub('    front.updateMorphTargets();','    front.updateMorphTargets();front.userData.faceGrid61=true;')
 sub('        lid.castShadow = eye.castShadow = false;','        lid.castShadow = eye.castShadow = false;lid.userData.eye61=eye.userData.eye61=true;')
 sub('    scene.add(player.root, personal);',(src/'portrait-visibility.js').read_text()+'''

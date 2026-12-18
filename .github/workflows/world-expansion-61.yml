@@ -180,3 +180,31 @@ jobs:
           name: world61-soak-${{ matrix.axis }}
           path: world61-results/
           if-no-files-found: ignore
+  factions:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.soak }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        choice: [keep, share]
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: world61-candidate
+      - name: Check both crews, payout, driving and reload
+        run: |
+          sha256sum -c world61-candidate.sha256
+          tar -xzf world61-candidate.tar.gz
+          python3 release61/verify.py
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          CREW_CHOICE=${{ matrix.choice }} python3 release61/factions.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world61-factions-${{ matrix.choice }}
+          path: world61-results/
+          if-no-files-found: error
