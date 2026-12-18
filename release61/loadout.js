@@ -48,6 +48,14 @@ function magic(scene,player,rescue,geometryAPI,cam,merge61){
  const rack=new T.Group(),hand=player.limbs[0].fore
  rack.name='kit61';rack.scale.setScalar(748);rack.position.set(-7,-243,8)
  hand.add(rack)
+ const cup=new T.Group()
+ const liquid=new T.MeshStandardMaterial({color:0xd49635,roughness:.42})
+ const mug=new T.Mesh(new T.CylinderGeometry(.047,.037,.129,20),liquid)
+ const foam=new T.Mesh(new T.CylinderGeometry(.0475,.047,.019,20),new T.MeshStandardMaterial({color:0xfcf4e6}))
+ foam.position.y=.068
+ cup.add(mug,foam);cup.visible=false;cup.scale.setScalar(742)
+ cup.position.set(-3,-230,8)
+ hand.add(cup)
  const models=items61.slice(1).map(w=>displayItem61(w,geometryAPI,merge61))
  for(const m of models){m.visible=false;rack.add(m)}
  let ready=0,pulse=0,reloading=0,held=-1,aim=false,action='',pressed=false,blink=0,mark=null
@@ -57,7 +65,7 @@ function magic(scene,player,rescue,geometryAPI,cam,merge61){
  const ret=document.createElement('span')
  ret.id='sight61';ret.hidden=true;document.getElementById('hud').append(ret)
  const view=document.querySelector('#view canvas')
- const allowed=()=>canCast()&&!state.panel&&state.mode==='play'&&!document.hidden&&!document.getElementById('life50')
+ const allowed=()=>!state.sip61&&!globalThis.__aysuPlaces60Active?.darts.active&&canCast()&&!state.panel&&state.mode==='play'&&!document.hidden&&!document.getElementById('life50')
  const selected=()=>items61[kit61(g).selected]
  let clock=.001,stance=stance61()
  const local=()=>clock
@@ -142,6 +150,7 @@ function magic(scene,player,rescue,geometryAPI,cam,merge61){
  }
  function release(){aim=pressed=false;state.aim61=false}
  function reset(){
+    state.sip61=null;cup.visible=false;rack.visible=true
     release();ready=reloading=blink=pulse=0;held=-1;mark=null
     stance=stance61();state.block61=false;state.dodge61=0
     for(const m of models)m.visible=false
@@ -151,7 +160,21 @@ function magic(scene,player,rescue,geometryAPI,cam,merge61){
  }
  function draw(dt,t){
    const now=local(),w=selected(),k=kit61(g)
-   if(!canCast()){if(held!==-1)reset();return}
+   if(!canCast()){if(held!==-1||state.sip61)reset();return}
+   if(state.sip61){
+      const sip=state.sip61
+      sip.t+=dt
+      const a=Math.sin(Math.PI*Math.min(1,sip.t/1.92))
+      liquid.color.set(sip.beer?0xda9337:0x276975)
+      cup.visible=true;rack.visible=false;ret.hidden=readout.hidden=true
+      const {arm,fore}=player.limbs[0]
+      arm.rotation.x=-.33-.83*a;arm.rotation.z=.29*a
+      fore.rotation.x=-.45-1.62*a
+      player.head.rotation.x=-.12*a
+      cup.rotation.x=-arm.rotation.x-fore.rotation.x-.78*a
+      if(sip.t>=1.92){state.sip61=null;cup.visible=false;rack.visible=true}
+      return
+   }
    if(held!==w.id){
      held=w.id
      for(const [i,m] of models.entries())m.visible=i+1===held

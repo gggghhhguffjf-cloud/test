@@ -58,24 +58,39 @@ def run(p,url):
         click('target:region-outfitters61')
         assert p.evaluate("__qa.g.target==='region-outfitters61'")
         point(-28,404.6)
-        p.keyboard.down('KeyW')
-        try:p.wait_for_function("()=>__qa.g.z>407.3",timeout=14000)
-        finally:p.keyboard.up('KeyW')
-        await_pose="()=>__aysuPlaces60Active.roomAt(__qa.g.x,__qa.g.z)==='region-outfitters61'"
-        p.wait_for_function(await_pose,timeout=6500)
-        await_idle="()=>Math.abs(__qa.state.world.walker.state.vz)<.1"
-        p.wait_for_function(await_idle,timeout=6000)
-        await_counter="()=>__aysuPlaces60Active.canUse('kit-counter')"
-        p.keyboard.down('KeyW')
-        try:p.wait_for_function("()=>__qa.g.z>409.3",timeout=14000)
-        finally:p.keyboard.up('KeyW')
-        p.keyboard.down('KeyD')
-        try:p.wait_for_function("()=>__qa.g.x<-30.9",timeout=16000)
-        finally:p.keyboard.up('KeyD')
-        p.wait_for_function("()=>Math.abs(__qa.state.world.walker.state.vx)<.1",timeout=12000)
-        p.keyboard.down('KeyW')
-        try:p.wait_for_function(await_counter,timeout=15000)
-        finally:p.keyboard.up('KeyW')
+        # The interval below samples actual motion rather than coupling key-up
+        # to the next animation frame. Use only keyboard events and normal inertia.
+        def walk(axis,end,key):
+            p.evaluate("""([axis,end,key])=>new Promise((ok,fail)=>{
+                const started=performance.now(),{g,state}=__qa
+                let active='',stable=0
+                function set(next){
+                  if(active===next)return
+                  if(active)document.dispatchEvent(new KeyboardEvent('keyup',{code:active,bubbles:true}))
+                  active=next
+                  if(next)document.dispatchEvent(new KeyboardEvent('keydown',{code:next,bubbles:true}))
+                }
+                const opposite={KeyW:'KeyS',KeyD:'KeyA'}
+                const timer=setInterval(()=>{
+                  const v=state.world.walker.state['v'+axis]
+                  const delta=(end-g[axis]-.113*v)*(axis==='x'?-1:1)
+                  if(performance.now()-started>26000){
+                    set('');clearInterval(timer);fail(Error('Blocked at '+[g.x,g.z]));return
+                  }
+                  if(Math.abs(delta)<.43){
+                     set('')
+                     if(Math.abs(v)<.21&&++stable>1){clearInterval(timer);ok()}
+                  }else{
+                     stable=0
+                     set(delta>0?key:opposite[key])
+                  }
+                },20)
+            })""",[axis,end,key])
+        walk('z',410,'KeyW')
+        assert p.evaluate("__aysuPlaces60Active.roomAt(__qa.g.x,__qa.g.z)==='region-outfitters61'")
+        walk('x',-31.6,'KeyD')
+        walk('z',412.08,'KeyW')
+        assert p.evaluate("__aysuPlaces60Active.canUse('kit-counter')")
         p.keyboard.press('KeyE')
         p.wait_for_function("()=>__qa.state.panel==='kit-store'",timeout=12000)
         shot('counter')

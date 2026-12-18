@@ -1,0 +1,65 @@
+"""Profile actual draw groups over six city frames. Only this local test exposes the renderer."""
+import json, os, functools, http.server, threading, statistics
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+base=Path(os.getenv('GAME_ROOT','release')).resolve()
+out=Path(os.getenv('RESULTS_DIR','world61-results'))
+out.mkdir(exist_ok=True)
+target=int(os.getenv('FRAME_COUNT','120'))
+steady=os.getenv('STEADY')=='1'
+assert 120<=target<=12000
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*a): pass
+with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(base))) as server, sync_playwright() as p:
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_BIN'),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+    try:
+        page=browser.new_page(viewport=dict(width=800,height=450))
+        errors=[]
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.add_init_script("let seed61=42;Math.random=()=>((seed61=Math.imul(1664525,seed61)+1013904223>>>0)/4294967296)")
+        def expose(route):
+            js=(base/'game.js').read_text()
+            at='        tick, pump61, resetClock61,'
+            assert js.count(at)==1
+            route.fulfill(status=200,body=js.replace(at,at+" trace61:{scene,renderer,cam,player},").encode(),content_type='text/javascript')
+        page.route('**/game.js*',expose)
+        assert page.goto('http://127.0.0.1:'+str(server.server_port)).ok
+        page.evaluate("Object.assign(__qa.opt,__qa.presets[0],{muted:true,trees:1,res:60,shadows:0,water:0,effects:0,aa:false,traffic:1,crowd:1,rain:0})")
+        page.locator('[data-do=new]').click()
+        page.wait_for_function("()=>!document.querySelector('#hud').hidden",timeout=260000)
+        page.evaluate("()=>{__qa.opt.dynamicResolution=false;__qa.state.world.apply()}")
+        page.evaluate("()=>new Promise(ok=>{let n=0;function f(){if(++n>=8)ok();else requestAnimationFrame(f)}requestAnimationFrame(f)})")
+        sample=page.evaluate("""()=>new Promise(done=>{
+          const {scene,renderer,cam,player}=__qa.state.world.trace61
+          const groups=new Map(),history=[]
+          const orig=renderer.renderBufferDirect
+          renderer.renderBufferDirect=function(c,s,g,m,o,part){
+            const tris=(o.isInstancedMesh?o.count:1)*Math.min(g.index?g.index.count:g.attributes.position.count,g.drawRange.count,part?.count??Infinity)/3
+            let root=o
+            while(root.parent&&root.parent!==scene)root=root.parent
+            const first=root===player.root?'hero':root.name||root.type+':'+root.id
+            const name=[first,o.type,o.isInstancedMesh?'inst':'single',m.type,m.transparent?'blend':'solid',m.map?.image?.src?.split('/').pop()||'-'].join('/')
+            let stat=groups.get(name)
+            if(!stat){stat={name,count:0,tris:0};groups.set(name,stat)}
+            stat.count++;stat.tris+=tris
+            return orig.apply(this,arguments)
+          }
+          function sample(){
+            if(groups.size)history.push([...groups.values()])
+            groups.clear()
+            if(history.length<6)return requestAnimationFrame(sample)
+            renderer.renderBufferDirect=orig
+            done(history)
+          }
+          requestAnimationFrame(sample)
+        })""")
+        (out/'groups.json').write_text(json.dumps(sample,ensure_ascii=False,indent=2))
+        for g in sorted(sample[-1],key=lambda x:-x['tris'])[:15]:print(g)
+        print('Calls',sum(x['count'] for x in sample[-1]),'Tris',sum(x['tris'] for x in sample[-1]))
+        assert not errors,errors
+    finally:
+        browser.close()
+        server.shutdown()

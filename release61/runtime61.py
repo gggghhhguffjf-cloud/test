@@ -633,4 +633,34 @@ sub("        if (!base_1.g.bag.parcel)\n            return;",'''        if (!bas
             }
             return
         }''')
+# Pub activities live in the venue's scene and use the original game camera.
+patch_venue(" character(pub,'Бармен'", " character(pub,'Ильяс'")
+patch_venue(" character(pub,'Посетитель',"," character(pub,'Эмиль',")
+patch_venue(" character(pub,'Посетительница',"," character(pub,'Дина',")
+patch_venue(" pub.flush();", (src/'darts.js').read_text()+'''
+ const darts=darts61(T,pub,g,mesh,cyl,prop,save,toast,sign,solid)
+ prop(pub,'pub-dina','Дина · за столиком',3.91,-1.75,()=>__aysuLife50.regular61('Дина','pub-dina'),1.13)
+ prop(pub,'pub-emil','Эмиль · за столиком',-3.91,-1.75,()=>__aysuLife50.regular61('Эмиль','pub-emil'),1.13)
+ pub.flush();''')
+patch_venue("return {groups,hotspots,actors,warmTargets,","return {groups,hotspots,actors,darts,warmTargets,")
+patch_venue(" function reset(){if(prompt)"," function reset(){darts.reset();if(prompt)")
+patch_venue("бар, столики и бильярд.","бар, столики, бильярд и дартс.")
+q.write_text(d)
+q=p.parent/'assets'/'life50.js'
+d=q.read_text()
+patch_venue(d[d.index('function bar(){'):d.index('function weather(){')],(src/'pub.js').read_text())
+patch_venue('globalThis.__aysuLife50={homeMenu:menu,','globalThis.__aysuLife50={regular61,homeMenu:menu,')
+q.write_text(d)
+sub("        cruise(dt, t, cam);",'''        cruise(dt, t, cam);
+        if(places60.darts.active)places60.darts.camera(cam,player,dt)''')
+sub("    const canLook = () => base_2.state.mode === 'play'", "    const canLook = () => !places60.darts.active && base_2.state.mode === 'play'")
+sub("document.addEventListener('aysu:lookreleased', () => { if (base_1.state.mode === 'play'", "document.addEventListener('aysu:lookreleased', () => { if (!globalThis.__aysuPlaces60Active?.darts.active && !document.getElementById('life50') && base_1.state.mode === 'play'")
+sub("                : state.race\n                    ? 'race'",'''                : lastRoom==='region-pub60'?'cafe': state.race
+                    ? 'race' ''')
+sub("    artifact: 0, kit61:null,","    artifact: 0, kit61:null, pub61:null,")
+sub("        if(transit61.riding()){walk=0;speed=0}",'''        if(!g.drive&&(places60.darts.active||base_2.state.sip61)){walker.reset();walk=0}
+        else if(transit61.riding()){walk=0;speed=0}''')
+sub("            walker.update(dt, x, y, sprint);",'''            const wobble=base_2.g.life60?.intox||0
+            if(wobble>25&&Math.abs(y)>.1)x=Math.max(-1,Math.min(1,x+Math.sin(t*3.6)*wobble*.00155))
+            walker.update(dt, x, y, sprint);''')
 p.write_text(s)
