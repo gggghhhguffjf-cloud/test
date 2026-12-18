@@ -251,7 +251,9 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
  function present(dt,t){
   for(const slot of traffic)if(slot.id)slot.a.userData.lights?.(slot.braking,slot.indicator,t,light)
   for(const a of active.values())for(const r of a.rooms)r.top.visible=!(Math.abs(g.x-r.v.x)<r.v.w/2&&Math.abs(g.z-r.v.z)<r.v.d/2);
-  for(const slot of pool)if(slot.id){const p=slot.a.root.position,v=slot.target,f=Math.min(1,dt*3);p.x+=(v.x-p.x)*f;p.z+=(v.z-p.z)*f;slot.clock+=dt;if(slot.clock>=(slot.dist<25?.05:.2)){slot.a.animate(slot.clock,t,1,false,'walk');slot.clock=0}}
+  for(const slot of pool)if(slot.id){const p=slot.a.root.position,v=slot.target,f=Math.min(1,dt*3);const nx=p.x+(v.x-p.x)*f,nz=p.z+(v.z-p.z)*f
+   if(!g.drive&&Avenue61.approaching(nx,nz,p,g.x,g.z,.56)){slot.a.animate(dt,t,0,false,'chat');continue}
+   p.x=nx;p.z=nz;slot.clock+=dt;if(slot.clock>=(slot.dist<25?.05:.2)){slot.a.animate(slot.clock,t,1,false,'walk');slot.clock=0}}
  }
  async function warm(renderer,camera,progress){
   const c=camera.clone(),previous=renderer.getRenderTarget(),changed=[];

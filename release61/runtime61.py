@@ -869,3 +869,30 @@ sub("Object.assign(base_2.g, (0, base_2.initial)(), (0, base_2.read)('checkpoint
 sub("""    if (base_1.g.quest[0] === 1 && !base_1.g.delivered)
         base_1.g.bag.buns = 1;""","    __aysuHome61.restoreBread(base_1.g);")
 p.write_text(s)
+
+# Cycle 02. Never use people as a step. Vaulting needs an explicit jump request.
+span('            if (!a.air && !a.prep && !a.lock && pace > 1.15', '            if (a.prep > 0)', """            if(a.queued){
+                a.queued=false
+                if(pace>1.15){
+                    const dx=Math.sin(wanted),dz=-Math.cos(wanted),g=base_1.g
+                    const lip=support(g.x+dx*.64,g.z+dz*.64)
+                    if(lip>a.height+.3&&lip<=1.08&&!blocked(g.x+dx*1.56,g.z+dz*1.56,.25,false,false,lip+.05)){
+                        a.vault=lip;a.prep=.112
+                    }
+                }
+            }
+""")
+span("            if (!drive &&\n                base_2.state.citizens?.some", "            if (!globalThis.__aysuRegion.inside", """            if(!drive&&Avenue61.body(base_2.g,x,z,r,base_2.state,world61,places60))return true;
+""")
+sub("            let walk = 0, activity = role;", "            const lastX61=p.x,lastZ61=p.z;let walk = 0, activity = role;")
+sub("            p.where = key;", """            if(visible&&!base_1.g.drive&&!base_1.g.cruise&&Avenue61.approaching(p.x,p.z,{x:lastX61,z:lastZ61},base_1.g.x,base_1.g.z,.56)){
+                p.x=lastX61;p.z=lastZ61;walk=0
+            }
+            p.where = key;""")
+q=p.parent/'assets'/'places60.js'
+d=q.read_text()
+patch_venue("return {groups,hotspots,actors,darts,bulletin61,warmTargets,", "return {groups,hotspots,actors,pair,pairGroup,darts,bulletin61,warmTargets,")
+q.write_text(d)
+with (p.parent/'assets'/'grid61.js').open('a') as extra:
+ extra.write('\n'+(src/'avenue.js').read_text())
+p.write_text(s)
