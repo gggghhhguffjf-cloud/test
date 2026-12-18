@@ -1,5 +1,5 @@
 {
-  "source": "62b9724c89d4d3567dcb5ab9e0ebb39c1122480d",
+  "source": "f61395b2f2aaf6def390903a79d111dab3110a18",
   "files": {
     "performance/runtime.py": "99d9df6f638979f56ad32acd11b9f6d40939ea74f803ef0ad1c81e35789ccbe3",
     "performance/diagnostics.js": "79392dde7af6d75c070a5938d9a2f93d9a8d840b225ad513c2403a4fb6c396e2",
@@ -21,9 +21,10 @@
     "release61/mila.js": "87b6ffaf42422d95ff3122637fd98359a846c84ec679451c8f01ad5ec66f9b51",
     "release61/household.js": "1957d8259d06b4bbb38097a582dea0595bab1c13b9da310413f0bc76462f4f95",
     "release61/apartment.js": "eb03b04794919f49f257eb611ebc176378c50360b07c6225e0dd25513fab671b",
-    "release61/interaction.css": "e9a00ff26cf6ada71507589272bad98a4b50922629d89294911cd2de3077912b",
+    "release61/interaction.css": "397131f722e54f2e2a0c51b2a5466907bb361021b7a04474f113fea57ad550fd",
     "release61/pub.js": "125c5b259be212549e97da77941f6c40180c1503e2c1aba6edfbaeb469fcb9ed",
     "release61/darts.js": "565b7125de25395e4e207f76719eada0b08d76e41ec1499db8b8eed2f0d970dd",
+    "release61/newsroom.js": "0115885b899634a343207216ba5997d1905def89cbd3db37ad8e12e35ea2e130",
     "release61/portrait-visibility.js": "cd1e89c74730451e65f2a4f8e158ac043447d8c8bc27161b4a6cbc3dc31f5d5d",
     "release61/outfitters.js": "1b3c31de3a86833ab0da3cf96b67f55ee8be658d966c048daffe849dfb36b862",
     "release61/kit.js": "f755f17f856f9011f3211fc644dbeccaefc6a3e74f4c1b078a9750205929685a",
@@ -38,7 +39,7 @@
     "release61/cars.js": "2da6fe407870d5083b5ab8df96d00201d9bd68a45e9e3dcb56af35314ff1d345",
     "release61/catalog.js": "7e34bbfcade7a9096e6f81b4926ce56171069cd7e8fd8402fd39be48fa6295a5",
     "release61/coachwork.json": "44238f476d88077e3e46b03125cf904d01967b08dd20d12074d5ac9b58c3ef47",
-    "release61/runtime61.py": "a7149903be022548ec5e36f1c6bf0db097eaabc4bf8526126eb7021a6ef03a83",
+    "release61/runtime61.py": "8483af2fa7fd0ada4165ce3516bfdefd72be2a77710ff76325b08b88d404a28c",
     "release61/simulation.js": "3d7f09d8225eb51946adb59e358c61a8f72aba57e748cc18c5d173e217ca86ae",
     "release61/fixed-clock.js": "3cd34d82ab399092c711e52a76c3056fbe2dfe47b013ce38798ab3657233edbc",
     "release61/vehicle.js": "2336d483b3c44690dd34614a1827329281f499c6b18425053229f2946c7cb91e",

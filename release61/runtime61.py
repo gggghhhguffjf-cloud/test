@@ -13,6 +13,7 @@ span('function frame(t) {','    hud += dt;',"""let nextFrame61=0,frameWasActive6
 function playing61(){return base_1.state.mode==='play'&&!base_1.state.panel&&!document.hidden}
 function suspend61(){
     frameWasActive61=false;nextFrame61=0;
+    globalThis.__aysuPlaces60Active?.bulletin61?.stop()
     base_1.state.world?.resetClock61();
     globalThis.__aysuPerf.reset();
 }
@@ -687,4 +688,81 @@ sub('        lid.castShadow = eye.castShadow = false;','        lid.castShadow =
 sub('    scene.add(player.root, personal);',(src/'portrait-visibility.js').read_text()+'''
     const faceVisibility61=portraitVisibility61(skin61,player,cam)
     scene.add(player.root, personal);''')
+# The camera is inside an opaque dome. Draw distant surfaces after foreground
+# geometry (before transparencies), so early depth tests reject covered pixels.
+sub("    hidden.push(lake);","""    lake.renderOrder=998
+    dome.renderOrder=999
+    hidden.push(lake);""")
+# Two copies of skyGL are bundled, only the active one is integrated here.
+sky=s.index('function atmosphere(scene, tex, hidden, reflect) {')
+cut=s.rindex(' vec3 midnight=mix(c*vec3(.024,.061,.116)',0,sky)
+s=s[:cut]+' if(daylight==1.)return c;\n'+s[cut:]
+sub("выбрать задание, купить машину или артефакт.","выбрать задание или купить машину. За снаряжением зайди в «Рубеж» или выполни поручения у пирса.")
+sub("Артефакты доступны через рюкзак или значок со звёздами.","Снаряжение открывается клавишей X. F — удар или выстрел, R — перезарядка. В пабе «Север» подойди к линии дартса и нажми E.")
+sub("Огни Айсу · 4.3","Огни Айсу")
+# Update the shared TV, news bulletin and billboards together, including the
+# tick where a charge is paid. Never keep a per-frame canvas or texture pool.
+q=p.parent/'assets'/'places60.js'
+d=q.read_text()
+patch_venue(d[d.index(" const billboardCanvas="):d.index(" for(const z of [268,412")],(src/'newsroom.js').read_text())
+patch_venue(" paintBill(false);","")
+patch_venue("if(active!==wanted){wanted=active;paintBill(active);}","bulletin61.update(dt)")
+patch_venue(" function reset(){darts.reset();"," function reset(){bulletin61.stop();darts.reset();")
+patch_venue("return {groups,hotspots,actors,darts,warmTargets,","return {groups,hotspots,actors,darts,bulletin61,warmTargets,")
+q.write_text(d)
+q=p.parent/'assets'/'life50.js'
+d=q.read_text()
+patch_venue("['Погода',weather],['Телефон: ", "['Погода',weather],['Новости Айсу',homeNews],['Телефон: ")
+patch_venue(d[d.index('function homeNews()'):d.index('function fridge()')],"""function homeNews(){
+  const g=api.g(),board=globalThis.__aysuPlaces60Active?.bulletin61
+  board?.update(0)
+  menu('Новости Айсу','Городская сводка',[['Закрыть',()=>{}]])
+  const dialog=document.getElementById('life50')
+  if(!dialog)return
+  const text=dialog.querySelector('p')
+  function refresh(){
+     if(!dialog.isConnected)return
+     const active=g.incident?.activeRemaining>0
+     const tag=active?g.incident.event||'report':''
+     if(dialog.dataset.case!==tag){
+        dialog.querySelector('.bulletin61')?.remove()
+        board?.display(dialog);dialog.dataset.case=tag
+     }
+     text.textContent=active?'Розыск · '+Math.ceil(g.incident.activeRemaining)+' с до конца объявления. '+(g.incident.events?.at(-1)||'') :
+       'Сейчас ориентировок нет.\\n'+(g.log||[]).slice(0,4).map(x=>typeof x==='string'?x:x.text||x.msg||'').filter(Boolean).join('\\n')
+     setTimeout(refresh,500)
+  }
+  refresh()
+}
+""")
+q.write_text(d)
+sub("    c.activeRemaining=180;__aysuFixed61.remaining(c,0);","""    c.event=event
+    c.activeRemaining=180;__aysuFixed61.remaining(c,0);""")
+sub("            (0, base_1.button)('close', 'Вернуться', 'ArrowLeft') +\n            '</div>');\n    }\n    return { update, road, reset, resolve, details, offense };","""            (0, base_1.button)('close', 'Вернуться', 'ArrowLeft') +
+            '</div>');
+        const board=globalThis.__aysuPlaces60Active?.bulletin61
+        const slot=document.querySelector('#panel .report')
+        if(board&&slot){board.update(0);board.display(slot)}
+    }
+    return { update, road, reset, resolve, details, offense };""")
+sub("            p.sleeping = night;", """            // Recognition is passive. No automatic conversation or new charge.
+            const bulletin=base_1.g.incident
+            const recognizes=visible&&!night&&!base_1.g.drive&&!p.calling&&proximity<5.2&&
+                bulletin?.activeRemaining>0&&bulletin.elapsed>=4&&
+                (m?.met||p.profile?.openness>.55||p.profile?.fear>.64)&&
+                (0,district_1.room)(p)===(0,district_1.room)()
+            p.recognized61=recognizes?bulletin:null
+            if(recognizes){
+                p.label=p.profile?.fear>.64?'Испугался ориентировки':'Узнал Отабека по сводке'
+                p.stress=Math.max(p.stress,p.profile?.fear>.64?.74:.26)
+                const facing=Math.atan2(base_1.g.x-p.x,base_1.g.z-p.z)
+                if(walk<.3)p.yaw+=Math.atan2(Math.sin(facing-p.yaw),Math.cos(facing-p.yaw))*Math.min(1,dt*5)
+            }
+            p.sleeping = night;""")
+sub("function opening(p, m) {","""function opening(p, m) {
+    if(p.recognized61&&p.recognized61===base_1.g.incident&&p.recognized61.activeRemaining>0){
+        if(m.trust>=30)return 'Я видел твоё фото в сводке. Отабек, поговори с полицией, пока дело не зашло дальше.'
+        if(p.profile?.fear>.64)return 'Я тебя узнал по ориентировке. Пожалуйста, отойди.'
+        return 'Твоё лицо на всех экранах. Что случилось?'
+    }""")
 p.write_text(s)
