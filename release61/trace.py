@@ -61,7 +61,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
         print('Calls',sum(x['count'] for x in sample[-1]),'Tris',sum(x['tris'] for x in sample[-1]))
         if os.getenv('PIXEL_CHECK')=='1':
             # Paired, synchronous color-buffer comparisons, excluded from all FPS results.
-            pairs=page.evaluate("""()=>{
+            pairs=page.evaluate("""DIAGNOSE61=>{
                const {scene,renderer,cam,player,faceVisibility61:vis}=__qa.state.world.trace61
                const head=player.head,gl=renderer.getContext()
                const before=cam.clone(),samples=[]
@@ -69,9 +69,9 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
                const passes=skyMeshes.map(m=>m.renderOrder)
                if(skyMeshes.length!==2)throw Error('Sky and lake not tagged')
                const buf=()=>new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4)
-               function capture(out,flag){
+               function capture(out,flag,sky=flag){
                   vis.enabled=flag
-                  skyMeshes.forEach((m,i)=>m.renderOrder=flag?passes[i]:0)
+                  skyMeshes.forEach((m,i)=>m.renderOrder=sky?passes[i]:0)
                   // The game accumulates every pass (autoReset=false). Measure one
                   // submission and ignore the preceding frame and the paired capture.
                   const baseline=renderer.info.autoReset?0:renderer.info.render.triangles
@@ -88,19 +88,34 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
                      cam.lookAt(target)
                   }
                   const all=capture(a,false),cut=capture(b,true)
-                  let pixels=0,worst=0
-                  for(let i=0;i<a.length;i+=4){
-                     const diff=Math.max(...[0,1,2,3].map(j=>Math.abs(a[i+j]-b[i+j])))
-                     if(diff)pixels++
-                     worst=Math.max(worst,diff)
+                  function compare(other){
+                     let pixels=0,worst=0,first=null
+                     for(let i=0;i<a.length;i+=4){
+                       const diff=Math.max(...[0,1,2,3].map(j=>Math.abs(a[i+j]-other[i+j])))
+                       if(diff){
+                         pixels++
+                         if(!first)first=[(i/4)%gl.drawingBufferWidth,Math.floor(i/4/gl.drawingBufferWidth)]
+                       }
+                       worst=Math.max(worst,diff)
+                     }
+                     return {pixels,worst,first}
                   }
-                  samples.push({x,y,z,all,cut,pixels,worst,active:vis.active})
+                  const row={x,y,z,all,cut,...compare(b),active:vis.active}
+                  if(row.pixels||DIAGNOSE61){
+                    capture(b,false,false);row.repeat=compare(b)
+                    capture(b,false,true);row.sky=compare(b)
+                    capture(b,true,false);row.face=compare(b)
+                    capture(b,true,true);row.combined=compare(b)
+                  }
+                  samples.push(row)
                }
                cam.copy(before)
                return samples
-            }""")
+            }""",os.getenv("SPLIT_CHECK")=="1")
             (out/'coverage.json').write_text(json.dumps(pairs,indent=2))
             print('Pixel comparisons',pairs)
+            assert all(v['pixels']==0 for row in pairs for v in
+                       [row[key] for key in ('repeat','sky','face','combined') if key in row]),pairs
             assert all(row['pixels']==0 and 0<row['cut']<=row['all'] and
                        (row['cut']<row['all'])==row['active'] for row in pairs),pairs
             assert sum(row['active'] for row in pairs)>=3 and not any(row['active'] for row in pairs[-2:])

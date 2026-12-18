@@ -1,0 +1,3909 @@
+[
+  [
+    {
+      "name": "Mesh:46109/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 432
+    },
+    {
+      "name": "Mesh:46098/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 8
+    },
+    {
+      "name": "Mesh:46226/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46251/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46086/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3600
+    },
+    {
+      "name": "Mesh:46356/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 720
+    },
+    {
+      "name": "Mesh:46101/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 12
+    },
+    {
+      "name": "Mesh:46102/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 36
+    },
+    {
+      "name": "Mesh:46266/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46333/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1440
+    },
+    {
+      "name": "Mesh:46089/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 396
+    },
+    {
+      "name": "Mesh:46353/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46270/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1980
+    },
+    {
+      "name": "Mesh:46354/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46269/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 2496
+    },
+    {
+      "name": "Mesh:46085/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 300
+    },
+    {
+      "name": "Mesh:46334/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1500
+    },
+    {
+      "name": "Mesh:46090/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1092
+    },
+    {
+      "name": "Mesh:46340/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46346/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46341/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46347/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46342/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46348/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46337/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1200
+    },
+    {
+      "name": "Mesh:46268/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3168
+    },
+    {
+      "name": "Mesh:46343/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46349/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46344/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46350/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46339/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 192
+    },
+    {
+      "name": "Mesh:46345/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46351/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46095/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 80
+    },
+    {
+      "name": "Mesh:46338/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 672
+    },
+    {
+      "name": "Mesh:46083/Mesh/inst/MeshStandardMaterial/solid/leafy_grass.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46084/Mesh/inst/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46093/Mesh/inst/MeshStandardMaterial/solid/brown_planks_03.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46097/Mesh/inst/MeshStandardMaterial/solid/asphalt_02.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46107/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46171/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 24
+    },
+    {
+      "name": "Mesh:46110/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46146/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46115/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 36
+    },
+    {
+      "name": "Mesh:46128/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46136/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46119/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 72
+    },
+    {
+      "name": "Mesh:46118/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46105/Mesh/inst/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 1,
+      "tris": 24
+    },
+    {
+      "name": "Group:11660/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11666/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11672/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11690/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11696/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11702/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11708/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11720/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11726/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11732/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11738/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11744/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Mesh:46220/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Group:12281/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 14984
+    },
+    {
+      "name": "Group:12434/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 6080
+    },
+    {
+      "name": "Group:12200/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 17,
+      "tris": 8612
+    },
+    {
+      "name": "Group:12261/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 204
+    },
+    {
+      "name": "Group:12265/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 204
+    },
+    {
+      "name": "Group:12281/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 1230
+    },
+    {
+      "name": "Group:12434/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 12740
+    },
+    {
+      "name": "Group:12200/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 18,
+      "tris": 14462
+    },
+    {
+      "name": "Group:12261/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 2,
+      "tris": 324
+    },
+    {
+      "name": "Group:12265/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 2,
+      "tris": 324
+    },
+    {
+      "name": "Mesh:46233/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 22
+    },
+    {
+      "name": "Mesh:46232/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 22
+    },
+    {
+      "name": "Mesh:46271/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46252/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46253/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46265/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:42203/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 3072
+    },
+    {
+      "name": "Mesh:42205/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 1890
+    },
+    {
+      "name": "Mesh:46357/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Group:45872/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45880/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45864/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45852/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45856/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45860/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45884/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45868/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45876/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "world61/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 32,
+      "tris": 25972
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/leafy_grass.webp",
+      "count": 1,
+      "tris": 8
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/asphalt_02.webp",
+      "count": 1,
+      "tris": 112
+    },
+    {
+      "name": "пенсионер/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "пенсионер/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 540
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 5,
+      "tris": 2284
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 590
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 144
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 5,
+      "tris": 1844
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 896
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 144
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/damir.webp",
+      "count": 16,
+      "tris": 52512
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/face.webp",
+      "count": 8,
+      "tris": 28646
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 7,
+      "tris": 40320
+    },
+    {
+      "name": "Group:50296/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 1,
+      "tris": 7920
+    },
+    {
+      "name": "Mesh:51983/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 132
+    },
+    {
+      "name": "Group:50296/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 1,
+      "tris": 28
+    },
+    {
+      "name": "Group:51987/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "Group:52102/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "Group:52102/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 4,
+      "tris": 784
+    },
+    {
+      "name": "Group:52102/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 12
+    },
+    {
+      "name": "Mesh:53313/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3888
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 3,
+      "tris": 24
+    },
+    {
+      "name": "Mesh:29/Mesh/single/ShaderMaterial/solid/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:28/Mesh/single/ShaderMaterial/solid/-",
+      "count": 1,
+      "tris": 1764
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshStandardMaterial/blend/-",
+      "count": 2,
+      "tris": 192
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshStandardMaterial/blend/-",
+      "count": 2,
+      "tris": 32
+    },
+    {
+      "name": "Mesh:52142/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Group:52102/Line/single/LineBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 0.6666666666666666
+    },
+    {
+      "name": "Group:50296/Line/single/LineBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 0.6666666666666666
+    },
+    {
+      "name": "Mesh:50558/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:52021/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:50555/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46094/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 82
+    },
+    {
+      "name": "Mesh:46272/Mesh/inst/MeshLambertMaterial/blend/-",
+      "count": 1,
+      "tris": 6
+    },
+    {
+      "name": "Mesh:46254/Mesh/inst/MeshStandardMaterial/blend/-",
+      "count": 1,
+      "tris": 192
+    },
+    {
+      "name": "Mesh:46096/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 258
+    },
+    {
+      "name": "Mesh:46225/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 706
+    }
+  ],
+  [
+    {
+      "name": "Mesh:46109/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 432
+    },
+    {
+      "name": "Mesh:46098/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 8
+    },
+    {
+      "name": "Mesh:46226/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46251/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46086/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3600
+    },
+    {
+      "name": "Mesh:46356/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 720
+    },
+    {
+      "name": "Mesh:46101/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 12
+    },
+    {
+      "name": "Mesh:46102/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 36
+    },
+    {
+      "name": "Mesh:46266/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46333/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1440
+    },
+    {
+      "name": "Mesh:46089/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 396
+    },
+    {
+      "name": "Mesh:46353/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46270/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1980
+    },
+    {
+      "name": "Mesh:46354/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46269/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 2496
+    },
+    {
+      "name": "Mesh:46085/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 300
+    },
+    {
+      "name": "Mesh:46334/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1500
+    },
+    {
+      "name": "Mesh:46090/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1092
+    },
+    {
+      "name": "Mesh:46340/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46346/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46341/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46347/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46342/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46348/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46337/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1200
+    },
+    {
+      "name": "Mesh:46268/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3168
+    },
+    {
+      "name": "Mesh:46343/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46349/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46344/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46350/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46339/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 192
+    },
+    {
+      "name": "Mesh:46345/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46351/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46095/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 80
+    },
+    {
+      "name": "Mesh:46338/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 672
+    },
+    {
+      "name": "Mesh:46083/Mesh/inst/MeshStandardMaterial/solid/leafy_grass.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46084/Mesh/inst/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46093/Mesh/inst/MeshStandardMaterial/solid/brown_planks_03.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46097/Mesh/inst/MeshStandardMaterial/solid/asphalt_02.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46107/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46171/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 24
+    },
+    {
+      "name": "Mesh:46110/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46146/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46115/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 36
+    },
+    {
+      "name": "Mesh:46128/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46136/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46119/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 72
+    },
+    {
+      "name": "Mesh:46118/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46105/Mesh/inst/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 1,
+      "tris": 24
+    },
+    {
+      "name": "Group:11660/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11666/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11672/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11690/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11696/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11702/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11708/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11720/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11726/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11732/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11738/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11744/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Mesh:46220/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Group:12281/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 14984
+    },
+    {
+      "name": "Group:12434/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 6080
+    },
+    {
+      "name": "Group:12200/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 17,
+      "tris": 8612
+    },
+    {
+      "name": "Group:12261/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 204
+    },
+    {
+      "name": "Group:12265/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 204
+    },
+    {
+      "name": "Group:12281/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 1230
+    },
+    {
+      "name": "Group:12434/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 12740
+    },
+    {
+      "name": "Group:12200/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 18,
+      "tris": 14462
+    },
+    {
+      "name": "Group:12261/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 2,
+      "tris": 324
+    },
+    {
+      "name": "Group:12265/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 2,
+      "tris": 324
+    },
+    {
+      "name": "Mesh:46233/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 22
+    },
+    {
+      "name": "Mesh:46232/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 22
+    },
+    {
+      "name": "Mesh:46271/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46252/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46253/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46265/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:42203/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 3072
+    },
+    {
+      "name": "Mesh:42205/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 1890
+    },
+    {
+      "name": "Mesh:46357/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Group:45872/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45880/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45864/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45852/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45856/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45860/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45884/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45868/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45876/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "world61/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 32,
+      "tris": 25972
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/leafy_grass.webp",
+      "count": 1,
+      "tris": 8
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/asphalt_02.webp",
+      "count": 1,
+      "tris": 112
+    },
+    {
+      "name": "пенсионер/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "пенсионер/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 540
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 5,
+      "tris": 2284
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 590
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 144
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 2,
+      "tris": 1322
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 2,
+      "tris": 752
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 144
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 5,
+      "tris": 1844
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 896
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 144
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/damir.webp",
+      "count": 16,
+      "tris": 52512
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/face.webp",
+      "count": 8,
+      "tris": 28646
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 7,
+      "tris": 40320
+    },
+    {
+      "name": "Group:50296/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 1,
+      "tris": 7920
+    },
+    {
+      "name": "Mesh:51983/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 180
+    },
+    {
+      "name": "Group:50296/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 1,
+      "tris": 28
+    },
+    {
+      "name": "Group:51987/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "Group:52102/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "Group:52102/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 4,
+      "tris": 784
+    },
+    {
+      "name": "Group:52102/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 12
+    },
+    {
+      "name": "Mesh:53313/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3888
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 3,
+      "tris": 24
+    },
+    {
+      "name": "Mesh:29/Mesh/single/ShaderMaterial/solid/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:28/Mesh/single/ShaderMaterial/solid/-",
+      "count": 1,
+      "tris": 1764
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshStandardMaterial/blend/-",
+      "count": 2,
+      "tris": 192
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshStandardMaterial/blend/-",
+      "count": 2,
+      "tris": 20
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshStandardMaterial/blend/-",
+      "count": 2,
+      "tris": 32
+    },
+    {
+      "name": "Mesh:52142/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Group:52102/Line/single/LineBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 0.6666666666666666
+    },
+    {
+      "name": "Group:50296/Line/single/LineBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 0.6666666666666666
+    },
+    {
+      "name": "Mesh:50558/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:52021/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:50555/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46094/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 82
+    },
+    {
+      "name": "Mesh:46272/Mesh/inst/MeshLambertMaterial/blend/-",
+      "count": 1,
+      "tris": 6
+    },
+    {
+      "name": "Mesh:46254/Mesh/inst/MeshStandardMaterial/blend/-",
+      "count": 1,
+      "tris": 192
+    },
+    {
+      "name": "Mesh:46096/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 258
+    },
+    {
+      "name": "Mesh:46225/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 706
+    }
+  ],
+  [
+    {
+      "name": "Mesh:46109/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 432
+    },
+    {
+      "name": "Mesh:46098/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 8
+    },
+    {
+      "name": "Mesh:46226/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46251/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46086/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3600
+    },
+    {
+      "name": "Mesh:46356/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 720
+    },
+    {
+      "name": "Mesh:46101/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 12
+    },
+    {
+      "name": "Mesh:46102/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 36
+    },
+    {
+      "name": "Mesh:46266/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46333/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1440
+    },
+    {
+      "name": "Mesh:46089/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 396
+    },
+    {
+      "name": "Mesh:46353/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46270/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1980
+    },
+    {
+      "name": "Mesh:46354/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46269/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 2496
+    },
+    {
+      "name": "Mesh:46085/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 300
+    },
+    {
+      "name": "Mesh:46334/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1500
+    },
+    {
+      "name": "Mesh:46090/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1092
+    },
+    {
+      "name": "Mesh:46340/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46346/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46341/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46347/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46342/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46348/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46337/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1200
+    },
+    {
+      "name": "Mesh:46268/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3168
+    },
+    {
+      "name": "Mesh:46343/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46349/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46344/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46350/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46339/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 192
+    },
+    {
+      "name": "Mesh:46345/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46351/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46095/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 80
+    },
+    {
+      "name": "Mesh:46338/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 672
+    },
+    {
+      "name": "Mesh:46083/Mesh/inst/MeshStandardMaterial/solid/leafy_grass.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46084/Mesh/inst/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46093/Mesh/inst/MeshStandardMaterial/solid/brown_planks_03.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46097/Mesh/inst/MeshStandardMaterial/solid/asphalt_02.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46107/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46171/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 24
+    },
+    {
+      "name": "Mesh:46110/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46146/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46115/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 36
+    },
+    {
+      "name": "Mesh:46128/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46136/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46119/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 72
+    },
+    {
+      "name": "Mesh:46118/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46105/Mesh/inst/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 1,
+      "tris": 24
+    },
+    {
+      "name": "Group:11660/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11666/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11672/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11690/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11696/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11702/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11708/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11720/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11726/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11732/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11738/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11744/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Mesh:46220/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Group:12281/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 14984
+    },
+    {
+      "name": "Group:12434/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 6080
+    },
+    {
+      "name": "Group:12200/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 17,
+      "tris": 8612
+    },
+    {
+      "name": "Group:12261/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 204
+    },
+    {
+      "name": "Group:12265/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 204
+    },
+    {
+      "name": "Group:12281/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 1230
+    },
+    {
+      "name": "Group:12434/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 12740
+    },
+    {
+      "name": "Group:12200/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 17,
+      "tris": 14450
+    },
+    {
+      "name": "Group:12261/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 2,
+      "tris": 324
+    },
+    {
+      "name": "Group:12265/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 2,
+      "tris": 324
+    },
+    {
+      "name": "Mesh:46233/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 22
+    },
+    {
+      "name": "Mesh:46232/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 22
+    },
+    {
+      "name": "Mesh:46271/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46252/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46253/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46265/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:42203/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 3072
+    },
+    {
+      "name": "Mesh:42205/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 1890
+    },
+    {
+      "name": "Mesh:46357/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Group:45872/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45880/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45864/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45852/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45856/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45860/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45884/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45868/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45876/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "world61/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 32,
+      "tris": 25972
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/leafy_grass.webp",
+      "count": 1,
+      "tris": 8
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/asphalt_02.webp",
+      "count": 1,
+      "tris": 112
+    },
+    {
+      "name": "пенсионер/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "пенсионер/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 540
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 5,
+      "tris": 2284
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 590
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 144
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 4,
+      "tris": 1730
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 4,
+      "tris": 864
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 144
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 4,
+      "tris": 1628
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 4,
+      "tris": 840
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 144
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/damir.webp",
+      "count": 16,
+      "tris": 52512
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/face.webp",
+      "count": 8,
+      "tris": 28646
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 7,
+      "tris": 40320
+    },
+    {
+      "name": "Group:50296/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 1,
+      "tris": 7920
+    },
+    {
+      "name": "Mesh:51983/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 180
+    },
+    {
+      "name": "Group:50296/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 1,
+      "tris": 28
+    },
+    {
+      "name": "Group:51987/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "Group:52102/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "Group:52102/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 4,
+      "tris": 784
+    },
+    {
+      "name": "Group:52102/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 12
+    },
+    {
+      "name": "Mesh:53313/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3888
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 3,
+      "tris": 24
+    },
+    {
+      "name": "Mesh:29/Mesh/single/ShaderMaterial/solid/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:28/Mesh/single/ShaderMaterial/solid/-",
+      "count": 1,
+      "tris": 1764
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshStandardMaterial/blend/-",
+      "count": 2,
+      "tris": 192
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshStandardMaterial/blend/-",
+      "count": 2,
+      "tris": 20
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshStandardMaterial/blend/-",
+      "count": 2,
+      "tris": 32
+    },
+    {
+      "name": "Mesh:52142/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Group:52102/Line/single/LineBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 0.6666666666666666
+    },
+    {
+      "name": "Group:50296/Line/single/LineBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 0.6666666666666666
+    },
+    {
+      "name": "Mesh:50558/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:52021/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:50555/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46094/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 82
+    },
+    {
+      "name": "Mesh:46272/Mesh/inst/MeshLambertMaterial/blend/-",
+      "count": 1,
+      "tris": 6
+    },
+    {
+      "name": "Mesh:46254/Mesh/inst/MeshStandardMaterial/blend/-",
+      "count": 1,
+      "tris": 192
+    },
+    {
+      "name": "Mesh:46096/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 258
+    },
+    {
+      "name": "Mesh:46225/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 706
+    }
+  ],
+  [
+    {
+      "name": "Mesh:46109/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 432
+    },
+    {
+      "name": "Mesh:46098/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 8
+    },
+    {
+      "name": "Mesh:46226/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46251/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46086/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3600
+    },
+    {
+      "name": "Mesh:46356/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 720
+    },
+    {
+      "name": "Mesh:46101/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 12
+    },
+    {
+      "name": "Mesh:46102/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 36
+    },
+    {
+      "name": "Mesh:46266/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46333/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1440
+    },
+    {
+      "name": "Mesh:46089/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 396
+    },
+    {
+      "name": "Mesh:46353/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46270/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1980
+    },
+    {
+      "name": "Mesh:46354/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46269/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 2496
+    },
+    {
+      "name": "Mesh:46085/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 300
+    },
+    {
+      "name": "Mesh:46334/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1500
+    },
+    {
+      "name": "Mesh:46090/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1092
+    },
+    {
+      "name": "Mesh:46340/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46346/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46341/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46347/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46342/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46348/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46337/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1200
+    },
+    {
+      "name": "Mesh:46268/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3168
+    },
+    {
+      "name": "Mesh:46343/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46349/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46344/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46350/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46339/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 192
+    },
+    {
+      "name": "Mesh:46345/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46351/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46095/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 80
+    },
+    {
+      "name": "Mesh:46338/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 672
+    },
+    {
+      "name": "Mesh:46083/Mesh/inst/MeshStandardMaterial/solid/leafy_grass.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46084/Mesh/inst/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46093/Mesh/inst/MeshStandardMaterial/solid/brown_planks_03.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46097/Mesh/inst/MeshStandardMaterial/solid/asphalt_02.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46107/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46171/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 24
+    },
+    {
+      "name": "Mesh:46110/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46146/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46115/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 36
+    },
+    {
+      "name": "Mesh:46128/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46136/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46119/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 72
+    },
+    {
+      "name": "Mesh:46118/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46105/Mesh/inst/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 1,
+      "tris": 24
+    },
+    {
+      "name": "Group:11660/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11666/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11672/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11690/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11696/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11702/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11708/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11720/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11726/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11732/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11738/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11744/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Mesh:46220/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Group:12281/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 14984
+    },
+    {
+      "name": "Group:12434/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 6080
+    },
+    {
+      "name": "Group:12200/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 17,
+      "tris": 8612
+    },
+    {
+      "name": "Group:12261/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 204
+    },
+    {
+      "name": "Group:12265/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 204
+    },
+    {
+      "name": "Group:12281/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 1230
+    },
+    {
+      "name": "Group:12434/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 12740
+    },
+    {
+      "name": "Group:12200/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 17,
+      "tris": 14450
+    },
+    {
+      "name": "Group:12261/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 2,
+      "tris": 324
+    },
+    {
+      "name": "Group:12265/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 2,
+      "tris": 324
+    },
+    {
+      "name": "Mesh:46233/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 22
+    },
+    {
+      "name": "Mesh:46232/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 22
+    },
+    {
+      "name": "Mesh:46271/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46252/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46253/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46265/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:42203/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 3072
+    },
+    {
+      "name": "Mesh:42205/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 1890
+    },
+    {
+      "name": "Mesh:46357/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Group:45872/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45880/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45864/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45852/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45856/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45860/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45884/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45868/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45876/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "world61/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 32,
+      "tris": 25972
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/leafy_grass.webp",
+      "count": 1,
+      "tris": 8
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/asphalt_02.webp",
+      "count": 1,
+      "tris": 112
+    },
+    {
+      "name": "пенсионер/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "пенсионер/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 540
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 5,
+      "tris": 2284
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 590
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 144
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 5,
+      "tris": 1934
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 920
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 144
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 2,
+      "tris": 1196
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 2,
+      "tris": 728
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 144
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/damir.webp",
+      "count": 16,
+      "tris": 52512
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/face.webp",
+      "count": 8,
+      "tris": 28646
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 7,
+      "tris": 40320
+    },
+    {
+      "name": "Group:50296/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 1,
+      "tris": 7920
+    },
+    {
+      "name": "Mesh:51983/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 180
+    },
+    {
+      "name": "Group:50296/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 1,
+      "tris": 28
+    },
+    {
+      "name": "Group:51987/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "Group:52102/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "Group:52102/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 4,
+      "tris": 784
+    },
+    {
+      "name": "Group:52102/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 12
+    },
+    {
+      "name": "Mesh:53313/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3888
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 3,
+      "tris": 24
+    },
+    {
+      "name": "Mesh:29/Mesh/single/ShaderMaterial/solid/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:28/Mesh/single/ShaderMaterial/solid/-",
+      "count": 1,
+      "tris": 1764
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshStandardMaterial/blend/-",
+      "count": 2,
+      "tris": 192
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshStandardMaterial/blend/-",
+      "count": 2,
+      "tris": 20
+    },
+    {
+      "name": "Group:49082/Mesh/single/MeshStandardMaterial/blend/-",
+      "count": 2,
+      "tris": 32
+    },
+    {
+      "name": "Mesh:52142/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Group:52102/Line/single/LineBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 0.6666666666666666
+    },
+    {
+      "name": "Group:50296/Line/single/LineBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 0.6666666666666666
+    },
+    {
+      "name": "Mesh:50558/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:52021/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:50555/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46094/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 82
+    },
+    {
+      "name": "Mesh:46272/Mesh/inst/MeshLambertMaterial/blend/-",
+      "count": 1,
+      "tris": 6
+    },
+    {
+      "name": "Mesh:46254/Mesh/inst/MeshStandardMaterial/blend/-",
+      "count": 1,
+      "tris": 192
+    },
+    {
+      "name": "Mesh:46096/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 258
+    },
+    {
+      "name": "Mesh:46225/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 706
+    }
+  ],
+  [
+    {
+      "name": "Mesh:46109/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 432
+    },
+    {
+      "name": "Mesh:46098/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 8
+    },
+    {
+      "name": "Mesh:46226/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46251/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46086/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3600
+    },
+    {
+      "name": "Mesh:46356/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 720
+    },
+    {
+      "name": "Mesh:46101/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 12
+    },
+    {
+      "name": "Mesh:46102/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 36
+    },
+    {
+      "name": "Mesh:46266/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46333/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1440
+    },
+    {
+      "name": "Mesh:46089/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 396
+    },
+    {
+      "name": "Mesh:46353/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46270/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1980
+    },
+    {
+      "name": "Mesh:46354/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46269/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 2496
+    },
+    {
+      "name": "Mesh:46085/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 300
+    },
+    {
+      "name": "Mesh:46334/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1500
+    },
+    {
+      "name": "Mesh:46090/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1092
+    },
+    {
+      "name": "Mesh:46340/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46346/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46341/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46347/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46342/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46348/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46337/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1200
+    },
+    {
+      "name": "Mesh:46268/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3168
+    },
+    {
+      "name": "Mesh:46343/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46349/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46344/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46350/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46339/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 192
+    },
+    {
+      "name": "Mesh:46345/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46351/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46095/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 80
+    },
+    {
+      "name": "Mesh:46338/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 672
+    },
+    {
+      "name": "Mesh:46083/Mesh/inst/MeshStandardMaterial/solid/leafy_grass.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46084/Mesh/inst/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46093/Mesh/inst/MeshStandardMaterial/solid/brown_planks_03.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46097/Mesh/inst/MeshStandardMaterial/solid/asphalt_02.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46107/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46171/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 24
+    },
+    {
+      "name": "Mesh:46110/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46146/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46115/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 36
+    },
+    {
+      "name": "Mesh:46128/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46136/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46119/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 72
+    },
+    {
+      "name": "Mesh:46118/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46105/Mesh/inst/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 1,
+      "tris": 24
+    },
+    {
+      "name": "Group:11660/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11666/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11672/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11690/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11696/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11702/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11708/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11720/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11726/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11732/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11738/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11744/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Mesh:46220/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Group:12281/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 14984
+    },
+    {
+      "name": "Group:12434/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 6080
+    },
+    {
+      "name": "Group:12200/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 17,
+      "tris": 8612
+    },
+    {
+      "name": "Group:12261/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 204
+    },
+    {
+      "name": "Group:12265/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 204
+    },
+    {
+      "name": "Group:12281/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 1230
+    },
+    {
+      "name": "Group:12434/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 12740
+    },
+    {
+      "name": "Group:12200/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 17,
+      "tris": 14450
+    },
+    {
+      "name": "Group:12261/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 2,
+      "tris": 324
+    },
+    {
+      "name": "Group:12265/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 2,
+      "tris": 324
+    },
+    {
+      "name": "Mesh:46233/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 22
+    },
+    {
+      "name": "Mesh:46232/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 22
+    },
+    {
+      "name": "Mesh:46271/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46252/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46253/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46265/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:42203/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 3072
+    },
+    {
+      "name": "Mesh:42205/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 1890
+    },
+    {
+      "name": "Mesh:46357/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Group:45872/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45880/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45864/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45852/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45856/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45860/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45884/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45868/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45876/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "world61/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 32,
+      "tris": 25972
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/leafy_grass.webp",
+      "count": 1,
+      "tris": 8
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/asphalt_02.webp",
+      "count": 1,
+      "tris": 112
+    },
+    {
+      "name": "пенсионер/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "пенсионер/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 540
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 5,
+      "tris": 2284
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 590
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 144
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 5,
+      "tris": 1934
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 920
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 144
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/damir.webp",
+      "count": 16,
+      "tris": 52512
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/face.webp",
+      "count": 8,
+      "tris": 28646
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 7,
+      "tris": 40320
+    },
+    {
+      "name": "Group:50296/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 1,
+      "tris": 7920
+    },
+    {
+      "name": "Mesh:51983/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 228
+    },
+    {
+      "name": "Group:50296/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 1,
+      "tris": 28
+    },
+    {
+      "name": "Group:51987/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "Group:52102/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "Group:52102/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 4,
+      "tris": 784
+    },
+    {
+      "name": "Group:52102/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 12
+    },
+    {
+      "name": "Mesh:53313/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3888
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 3,
+      "tris": 24
+    },
+    {
+      "name": "Mesh:29/Mesh/single/ShaderMaterial/solid/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:28/Mesh/single/ShaderMaterial/solid/-",
+      "count": 1,
+      "tris": 1764
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshStandardMaterial/blend/-",
+      "count": 2,
+      "tris": 192
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshStandardMaterial/blend/-",
+      "count": 2,
+      "tris": 20
+    },
+    {
+      "name": "Mesh:52142/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Group:52102/Line/single/LineBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 0.6666666666666666
+    },
+    {
+      "name": "Group:50296/Line/single/LineBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 0.6666666666666666
+    },
+    {
+      "name": "Mesh:50558/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:52021/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:50555/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46094/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 82
+    },
+    {
+      "name": "Mesh:46272/Mesh/inst/MeshLambertMaterial/blend/-",
+      "count": 1,
+      "tris": 6
+    },
+    {
+      "name": "Mesh:46254/Mesh/inst/MeshStandardMaterial/blend/-",
+      "count": 1,
+      "tris": 192
+    },
+    {
+      "name": "Mesh:46096/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 258
+    },
+    {
+      "name": "Mesh:46225/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 706
+    }
+  ],
+  [
+    {
+      "name": "Mesh:46109/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 432
+    },
+    {
+      "name": "Mesh:46098/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 8
+    },
+    {
+      "name": "Mesh:46226/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46251/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46086/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3600
+    },
+    {
+      "name": "Mesh:46356/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 720
+    },
+    {
+      "name": "Mesh:46101/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 12
+    },
+    {
+      "name": "Mesh:46102/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 36
+    },
+    {
+      "name": "Mesh:46266/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46333/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1440
+    },
+    {
+      "name": "Mesh:46089/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 396
+    },
+    {
+      "name": "Mesh:46353/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46270/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1980
+    },
+    {
+      "name": "Mesh:46354/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46269/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 2496
+    },
+    {
+      "name": "Mesh:46085/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 300
+    },
+    {
+      "name": "Mesh:46334/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1500
+    },
+    {
+      "name": "Mesh:46090/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1092
+    },
+    {
+      "name": "Mesh:46340/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46346/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46341/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46347/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46342/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46348/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46337/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 1200
+    },
+    {
+      "name": "Mesh:46268/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3168
+    },
+    {
+      "name": "Mesh:46343/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46349/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46344/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46350/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46339/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 192
+    },
+    {
+      "name": "Mesh:46345/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46351/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 220
+    },
+    {
+      "name": "Mesh:46095/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 80
+    },
+    {
+      "name": "Mesh:46338/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 672
+    },
+    {
+      "name": "Mesh:46083/Mesh/inst/MeshStandardMaterial/solid/leafy_grass.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46084/Mesh/inst/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46093/Mesh/inst/MeshStandardMaterial/solid/brown_planks_03.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46097/Mesh/inst/MeshStandardMaterial/solid/asphalt_02.webp",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46107/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46171/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 24
+    },
+    {
+      "name": "Mesh:46110/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46146/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46115/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 36
+    },
+    {
+      "name": "Mesh:46128/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46136/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 48
+    },
+    {
+      "name": "Mesh:46119/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 72
+    },
+    {
+      "name": "Mesh:46118/Mesh/inst/MeshStandardMaterial/solid/facades.webp",
+      "count": 1,
+      "tris": 60
+    },
+    {
+      "name": "Mesh:46105/Mesh/inst/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 1,
+      "tris": 24
+    },
+    {
+      "name": "Group:11660/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11666/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11672/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11690/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11696/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11702/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11708/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11720/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11726/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11732/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11738/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Group:11744/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 3,
+      "tris": 54
+    },
+    {
+      "name": "Mesh:46220/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Group:12281/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 14984
+    },
+    {
+      "name": "Group:12434/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 6080
+    },
+    {
+      "name": "Group:12200/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 17,
+      "tris": 8612
+    },
+    {
+      "name": "Group:12261/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 204
+    },
+    {
+      "name": "Group:12265/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 204
+    },
+    {
+      "name": "Group:12281/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 1230
+    },
+    {
+      "name": "Group:12434/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 12740
+    },
+    {
+      "name": "Group:12200/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 17,
+      "tris": 14450
+    },
+    {
+      "name": "Group:12261/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 2,
+      "tris": 324
+    },
+    {
+      "name": "Group:12265/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 2,
+      "tris": 324
+    },
+    {
+      "name": "Mesh:46233/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 22
+    },
+    {
+      "name": "Mesh:46232/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 22
+    },
+    {
+      "name": "Mesh:46271/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46252/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46253/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:46265/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Mesh:42203/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 3072
+    },
+    {
+      "name": "Mesh:42205/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 1890
+    },
+    {
+      "name": "Mesh:46357/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 0
+    },
+    {
+      "name": "Group:45872/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45880/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45864/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45852/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45856/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45860/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45868/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "Group:45876/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 3,
+      "tris": 174
+    },
+    {
+      "name": "world61/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 32,
+      "tris": 25972
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/leafy_grass.webp",
+      "count": 1,
+      "tris": 8
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/asphalt_02.webp",
+      "count": 1,
+      "tris": 112
+    },
+    {
+      "name": "пенсионер/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "пенсионер/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 540
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 5,
+      "tris": 2284
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 590
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 144
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 5,
+      "tris": 1934
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 5,
+      "tris": 920
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 144
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/damir.webp",
+      "count": 16,
+      "tris": 52512
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/face.webp",
+      "count": 8,
+      "tris": 28646
+    },
+    {
+      "name": "hero/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 7,
+      "tris": 40320
+    },
+    {
+      "name": "Group:50296/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 1,
+      "tris": 7920
+    },
+    {
+      "name": "Mesh:51983/Mesh/inst/MeshBasicMaterial/solid/-",
+      "count": 1,
+      "tris": 180
+    },
+    {
+      "name": "Group:50296/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 1,
+      "tris": 28
+    },
+    {
+      "name": "Group:51987/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "Group:52102/SkinnedMesh/single/MeshStandardMaterial/solid/neighbors.webp",
+      "count": 3,
+      "tris": 7920
+    },
+    {
+      "name": "Group:52102/Mesh/single/MeshLambertMaterial/solid/-",
+      "count": 4,
+      "tris": 784
+    },
+    {
+      "name": "Group:52102/Mesh/single/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 12
+    },
+    {
+      "name": "Mesh:53313/Mesh/inst/MeshStandardMaterial/solid/-",
+      "count": 1,
+      "tris": 3888
+    },
+    {
+      "name": "world61/Mesh/single/MeshStandardMaterial/solid/concrete_pavers_02.webp",
+      "count": 3,
+      "tris": 24
+    },
+    {
+      "name": "Mesh:29/Mesh/single/ShaderMaterial/solid/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:28/Mesh/single/ShaderMaterial/solid/-",
+      "count": 1,
+      "tris": 1764
+    },
+    {
+      "name": "Group:48827/Mesh/single/MeshStandardMaterial/blend/-",
+      "count": 2,
+      "tris": 192
+    },
+    {
+      "name": "Group:48959/Mesh/single/MeshStandardMaterial/blend/-",
+      "count": 2,
+      "tris": 20
+    },
+    {
+      "name": "Mesh:52142/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Group:52102/Line/single/LineBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 0.6666666666666666
+    },
+    {
+      "name": "Group:50296/Line/single/LineBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 0.6666666666666666
+    },
+    {
+      "name": "Mesh:50558/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:52021/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:50555/Mesh/single/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 2
+    },
+    {
+      "name": "Mesh:46094/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 82
+    },
+    {
+      "name": "Mesh:46272/Mesh/inst/MeshLambertMaterial/blend/-",
+      "count": 1,
+      "tris": 6
+    },
+    {
+      "name": "Mesh:46254/Mesh/inst/MeshStandardMaterial/blend/-",
+      "count": 1,
+      "tris": 192
+    },
+    {
+      "name": "Mesh:46096/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 258
+    },
+    {
+      "name": "Mesh:46225/Mesh/inst/MeshBasicMaterial/blend/-",
+      "count": 1,
+      "tris": 706
+    }
+  ]
+]

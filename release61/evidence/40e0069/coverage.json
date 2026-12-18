@@ -1,0 +1,188 @@
+[
+  {
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "all": 288782,
+    "cut": 283044,
+    "pixels": 0,
+    "worst": 0,
+    "first": null,
+    "active": true,
+    "repeat": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "sky": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "face": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "combined": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    }
+  },
+  {
+    "x": 0,
+    "y": 0,
+    "z": -1420,
+    "all": 284734,
+    "cut": 278996,
+    "pixels": 0,
+    "worst": 0,
+    "first": null,
+    "active": true,
+    "repeat": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "sky": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "face": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "combined": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    }
+  },
+  {
+    "x": -0.095,
+    "y": 0.11,
+    "z": -1000,
+    "all": 278540,
+    "cut": 272802,
+    "pixels": 0,
+    "worst": 0,
+    "first": null,
+    "active": true,
+    "repeat": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "sky": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "face": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "combined": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    }
+  },
+  {
+    "x": 0.099,
+    "y": -0.11,
+    "z": -1800,
+    "all": 287910,
+    "cut": 282172,
+    "pixels": 0,
+    "worst": 0,
+    "first": null,
+    "active": true,
+    "repeat": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "sky": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "face": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "combined": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    }
+  },
+  {
+    "x": 0.24,
+    "y": 0,
+    "z": -1000,
+    "all": 301040,
+    "cut": 301040,
+    "pixels": 0,
+    "worst": 0,
+    "first": null,
+    "active": false,
+    "repeat": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "sky": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "face": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "combined": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    }
+  },
+  {
+    "x": 0,
+    "y": 0,
+    "z": 1300,
+    "all": 718792,
+    "cut": 718792,
+    "pixels": 0,
+    "worst": 0,
+    "first": null,
+    "active": false,
+    "repeat": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "sky": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "face": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "combined": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    }
+  }
+]
