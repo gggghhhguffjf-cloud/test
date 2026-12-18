@@ -60,6 +60,8 @@ def run(p,url):
         shot('regulars')
         a=choose('Предложить переиграть от линии')
         assert a['pub']['settled']=='replay' and a['rep']==2 and min(a['trust'])==6
+        visit('dina')
+        assert choose('Записаться на Кубок «Севера»')['pub']['chit']['target']==60
         visit('darts')
         p.wait_for_timeout(1800)
         shot('board')
@@ -82,6 +84,9 @@ def run(p,url):
         visit('emil')
         c=choose('Показать результат · '+str(b['pub']['best'])+' очк.')
         assert c['pub']['claimed'] and p.evaluate('__qa.g.bag.coffee===1')
+        visit('emil')
+        c2=choose('Отдать приз на ремонт сцены · +4 репутации')
+        assert c2['pub']['cupWins']==1 and c2['rep']==c['rep']+4 and c2['xp']==c['xp']+25
         for i in range(3):
             visit('bar')
             d=choose('Пиво · 20 ₽')

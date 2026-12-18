@@ -659,7 +659,7 @@ q.write_text(d)
 q=p.parent/'assets'/'life50.js'
 d=q.read_text()
 patch_venue(d[d.index('function bar(){'):d.index('function weather(){')],(src/'pub.js').read_text())
-patch_venue('globalThis.__aysuLife50={homeMenu:menu,','globalThis.__aysuLife50={regular61,homeMenu:menu,')
+patch_venue('globalThis.__aysuLife50={homeMenu:menu,','globalThis.__aysuLife50={cup61,regular61,homeMenu:menu,')
 q.write_text(d)
 sub("        cruise(dt, t, cam);",'''        cruise(dt, t, cam);
         if(places60.darts.active)places60.darts.camera(cam,player,dt)''')
