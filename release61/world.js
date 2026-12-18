@@ -218,7 +218,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
  function roomAt(x,z){for(const a of active.values())for(const r of a.rooms)if(Math.abs(x-r.v.x)<r.v.w/2&&Math.abs(z-r.v.z)<r.v.d/2)return r;return null}
  function interact(){if(g.drive||g.cruise)return false;const r=roomAt(g.x,g.z);if(!r||Math.hypot(g.x-r.serviceX,g.z-r.serviceZ)>2.3)return false;const price=r.v.kind==='cafe'?18:8;if(g.money<price){toast('Недостаточно денег');return true}g.money-=price;if(r.v.kind==='cafe'){g.food=Math.min(100,g.food+25);g.energy=Math.min(100,g.energy+10);toast('Кофе и закуска · −'+price)}else{g.bag??={};g.bag.apple=(g.bag.apple||0)+1;toast('Яблоко добавлено в рюкзак · −'+price)}save();return true}
  function trafficBlocked(x,z,r){return traffic.some(s=>{if(!s.id||!s.a.visible)return false;const dx=x-s.a.position.x,dz=z-s.a.position.z,c=Math.cos(s.a.rotation.y),k=Math.sin(s.a.rotation.y);return Math.abs(dx*c-dz*k)<r+1.05&&Math.abs(dx*k+dz*c)<r+2.4})}
- let trafficTime=0,last=-999,queue=[],scan=0,populationScan=Infinity;const desired=new Set();
+ let trafficTime=0,last=-999,queue=[],scan=0;const desired=new Set();
  function stream(){
   const current=grid.cell(g.x,g.z),cur=current?.i??-1;
   if(cur!==last){last=cur;desired.clear();scan=.2;
@@ -238,15 +238,10 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   if(queue.length){activate(queue.shift());scan=.2;}
   stats.loaded=active.size;stats.peak=Math.max(stats.peak,active.size);stats.queued=queue.length;stats.cached=cache.size;
  }
+ const scanResidents=grid.residentScanner()
  function advance(dt,t){
-  populationScan+=dt;if(populationScan>=2){populationScan=0;stats.logicalNPCs=layouts.reduce((n,s)=>n+population(s,g.time,opt.rain),0);}
-  scan+=dt;if(scan>=.2){scan=0;const candidates=[];const existing=new Set(pool.filter(s=>s.id).map(s=>s.id));
-   for(const {s} of active.values()){const n=population(s,g.time,opt.rain);for(let i=0;i<n;i++){const p=s.people[i],v=position(s,p,g.time,g.day),dist=Math.hypot(v.x-g.x,v.z-g.z);if(dist<(existing.has(p.id)?260:220)&&(existing.has(p.id)||dist>=15))candidates.push({p,v,dist})}}
-   candidates.sort((a,b)=>a.dist-b.dist);const capacity=opt.crowd===0?6:opt.crowd===1?12:24;const selected=candidates.slice(0,capacity);stats.nearbyEligibleNPCs=candidates.length;
-   for(const slot of pool){const match=selected.find(o=>o.p.id===slot.id);if(!match){slot.id=null;slot.a.root.visible=false}}
-   for(const item of selected){let slot=pool.find(p=>p.id===item.p.id);if(!slot){slot=pool.find(p=>!p.id);if(!slot)continue;slot.id=item.p.id;slot.a.root.position.set(item.v.x,0,item.v.z)}slot.target=item.v;slot.dist=item.dist;slot.a.root.visible=true;slot.a.root.rotation.y=item.v.yaw;slot.a.root.name=item.p.role}
-   stats.activeNPCs=pool.filter(s=>s.id&&s.a.root.visible).length;
-  }
+  scan+=dt
+  if(scan>=.2){scan=0;scanResidents(active,pool,g,opt,stats)}
   trafficTime+=dt;updateTraffic(dt);
  }
  function present(dt,t){
