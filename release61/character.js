@@ -45,7 +45,7 @@ function create(T,player,g,state,toast,renderer,scene,cam){
   }catch(e){if(model){player.root.remove(model);dispose(model)}throw e}finally{loading=false}
  }
  function tick(dt){if(!current)return;const {actions,mixer}=current;
-  const name=g.drive?'drive':air?'jump':Math.abs(walk)>2?'run':Math.abs(walk)>.05?'walk':'idle';
+  const name=g.drive?'drive':actions.has(state.pose61)?state.pose61:air?'jump':Math.abs(walk)>2?'run':Math.abs(walk)>.05?'walk':'idle';
   const next=actions.get(name);if(next&&next!==current.action){next.reset().play();current.action.crossFadeTo(next,.18,true);current.action=next}
   mixer.update(Math.min(dt,.1));
  }

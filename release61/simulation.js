@@ -15,6 +15,7 @@
         previous61.x=g.x;previous61.z=g.z;previous61.drive=g.drive
         previous61.yaw=g.drive?g.car.yaw:g.angle
         t+=h
+        effects.advance(h)
         crashPhysics.step(h)
         base_2.state.playerSpeed=speed
         if(i%2===0){

@@ -360,3 +360,277 @@ sub('        walkTest: move,',"""        walkTest: move,
               debris:crashPhysics.count,car:1,walker:base_2.g.drive||transit61.riding()||base_2.g.cruise?0:1}
         },""")
 p.write_text(s)
+
+# A quest parcel left in the home safe is not available for a handover.
+sub("return base_2.g.delivered ? 'Вернись к Лейле' : 'Отнеси лепёшки Руслану';","""return base_2.g.delivered?'Вернись к Лейле':
+          ({home:'Забери лепёшки из домашнего сейфа',lena:'Попроси Лейлу собрать заказ заново',
+            rus:'Отнеси лепёшки Руслану'})[__aysuHome61.breadTarget(base_2.g)]""")
+sub("base_2.g.delivered ? ['lena'] : ['rus'],","[__aysuHome61.breadTarget(base_2.g)],")
+sub("""? base_2.g.delivered
+                ? 'lena'
+                : 'rus'""","? __aysuHome61.breadTarget(base_2.g)")
+sub("    else if (i === 2 && base_2.g.quest[0] === 1 && !base_2.g.delivered) {","""    else if ((i===0||i===2)&&base_2.g.quest[0]===1&&!base_2.g.delivered&&__aysuHome61.breadTarget(base_2.g)!=='rus'){
+        const stored=__aysuHome61.breadTarget(base_2.g)==='home'
+        msg=stored?'Лепёшки остались в твоём сейфе. Загляни домой.':
+            i===0?'Заказ потерялся? Соберу свежие лепёшки, пока печь ещё горячая.':'Забери новый пакет у Лейлы. Я пока продолжу работу.'
+        opts=stack(i===0&&!stored?main('bakeAgain61','Взять новый пакет','Coffee'):
+            main(stored?'target:home':'target:lena',stored?'Показать дом':'Найти Лейлу','MapPin'),btn('close','Пока'))
+    }
+    else if (i === 2 && base_2.g.quest[0] === 1 && !base_2.g.delivered) {""")
+sub("""        case 'give':
+            base_2.g.delivered = true;""","""        case 'bakeAgain61':
+            if(i===0&&base_2.g.quest[0]===1&&!base_2.g.delivered&&__aysuHome61.breadTarget(base_2.g)==='lena'){
+              (0,rp_1.addItem)('buns')
+              waypoint(0)
+              finish('Лейла собрала заказ заново',5)
+            }
+            break
+        case 'give':
+            if(i!==2||base_2.g.quest[0]!==1||base_2.g.delivered||__aysuHome61.breadTarget(base_2.g)!=='rus')break
+            base_2.g.delivered = true;""")
+sub("Мотор настроен. Максимальная скорость стала выше","Руслан закончил проверку двигателя")
+p.write_text(s)
+
+# Install fittings on the original apartment surfaces. Use a single nearest
+# action query for both HUD and interaction, including keyboard and mobile.
+q=p.parent/'assets'/'places60.js'
+d=q.read_text()
+def patch_venue(old,new):
+ global d
+ assert d.count(old)==1,(old,d.count(old))
+ d=d.replace(old,new)
+patch_venue(" prop(home,'home-pc','Компьютер · проверить сообщения',3.8,-3.25,()=>{__aysuLife50.homeNews()},1.45);",
+    (src/'apartment.js').read_text()+"""
+ prop(home,'home-pc','Компьютер · новости и мебель',3.8,-3.25,()=>{
+   __aysuHome61.desktop(g,__aysuLife50.homeMenu,canUse,__aysuLife50.homeNews,toast,save,refreshSuite)
+ },1.45);""")
+patch_venue(' function canUse(key){return !g.drive&&!g.cruise&&hotspots.some(h=>h.key===key&&distance(h.x,h.z)<=h.r&&groups.some(v=>v.id===h.venue&&venueInside(g.x,g.z,v)))}',"""
+ const owners61=new Map(groups.map(v=>[v.id,v]))
+ const targets61=new Map(hotspots.map(h=>[h.key,h]))
+ function reachable61(h){
+   if(!h||g.drive||g.cruise||g.passenger61!=null)return false
+   if(h.key==='home-wash'&&(g.z>=30.1||g.x>11.55))return false
+   if(h.key==='home-shelf'&&g.x>14.18)return false
+   if(h.key==='home-lamp'||h.key==='home-shelf'||h.key==='home-espresso'){
+      if(!g.fittings61?.[h.key.slice(5)])return false
+   }
+   return (g.x-h.x)**2+(g.z-h.z)**2<=h.r*h.r&&venueInside(g.x,g.z,owners61.get(h.venue))
+ }
+ function canUse(key){return reachable61(targets61.get(key))}
+ function nearest61(){
+   let winner,dist=Infinity
+   for(const h of hotspots){
+     const d=(g.x-h.x)**2+(g.z-h.z)**2
+     if(d<dist&&d<=h.r*h.r&&reachable61(h)){winner=h;dist=d}
+   }
+   return winner
+ }""")
+patch_venue('hotspots.filter(h=>canUse(h.key)).sort((a,b)=>distance(a.x,a.z)-distance(b.x,b.z))[0]','nearest61()')
+patch_venue('hotspots.find(h=>canUse(h.key))','nearest61()')
+patch_venue('  billiards(dt);','  billiards(dt);if(home.group.visible)refreshSuite()')
+q.write_text(d)
+q=p.parent/'assets'/'life50.js'
+d=q.read_text()
+assert d.count('globalThis.__aysuLife50={career,')==1
+q.write_text(d.replace('globalThis.__aysuLife50={career,','globalThis.__aysuLife50={homeMenu:menu,career,'))
+
+q=p.parent/'assets'/'places60.js'
+d=q.read_text()
+# A visible venue prompt is also the touch control. It must not steal input
+# from conversations, pause, the inventory or a call in progress.
+patch_venue("prompt=document.createElement('div');prompt.style.cssText='position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:8500;color:white;background:#14232ad9;border:1px solid #748991;padding:9px 15px;border-radius:5px;pointer-events:none';", """prompt=document.createElement('button')
+     prompt.id='venueAction61'
+     prompt.onclick=()=>{
+        if(prompt.hidden||prompt.disabled||document.getElementById('life50')||!document.getElementById('mask').hidden)return
+        interact()
+     }
+     """)
+patch_venue("prompt.textContent=line;prompt.hidden=!line","""const actionable=line.startsWith('E · ')
+      prompt.textContent=actionable?line.slice(4):line
+      prompt.disabled=!actionable;prompt.hidden=!line""")
+q.write_text(d)
+q=p.parent/'assets'/'life50.js'
+d=q.read_text()
+a=d.index("e.style.cssText=",d.index("function menu("))
+b=d.index("const h=document",a)
+d=d[:a]+d[b:]
+a=d.index("b.style.cssText=",d.index("function menu("))
+b=d.index("b.onclick=",a)
+q.write_text(d[:a]+d[b:])
+with (p.parent/'style.css').open('a') as css:css.write((src/'interaction.css').read_text())
+
+# The archived "relics" module ID and save fields are retained for compatibility.
+# Replace its contents in the active module map including the particle emitter.
+q=p.parent/'assets'/'places60.js'
+d=q.read_text()
+patch_venue("];\nfunction create(T,scene,tex,solids,g,opt,makeActor,toast,save){",""",{id:'region-outfitters61',name:'Рубеж · магазин и тир',sym:'ShoppingBag',x:-28,z:412,description:'Вход со стороны дороги. Снаряжение продаёт Асель у левой стойки.'}
+];
+function create(T,scene,tex,solids,g,opt,makeActor,toast,save){""")
+patch_venue(' office.flush();',' office.flush();\n'+(src/'outfitters.js').read_text())
+q.write_text(d)
+span("exports.relics = [\n    null,","\n},\n\"./rp.js\":function", "\n".join((src/f).read_text() for f in ['kit.js','equipment-view.js','loadout.js'])+"""
+exports.canCast=canCast
+""")
+sub('effects = (0, relics_1.magic)(scene, player);','effects = (0, relics_1.magic)(scene, player, rescue, skin61,cam);')
+sub("        else if (op.startsWith('pick'))","""        else if(op.startsWith('ammo'))(0,relics_1.buyRelic)(+op.slice(4),true)
+        else if(op==='guard'||op==='dodge')base_1.state.world.effects.defend(op==='dodge')
+        else if(op==='secondary')base_1.state.world.effects.alternate()
+        else if(op==='reload')base_1.state.world.effects.reload()
+        else if (op.startsWith('pick'))""")
+sub("            (base_1.state.panel === 'relics' && e.code === 'KeyR')","            (base_1.state.panel === 'relics' && e.code === 'KeyX')")
+sub("    if (e.code === 'KeyR')\n        act('city:armory');","""    if(e.code==='KeyZ'&&!e.repeat)act('city:guard')
+    if(e.code==='KeyT'&&!e.repeat)act('city:dodge')
+    if(e.code==='KeyX')act('city:armory')
+    if(e.code==='KeyR')act('city:reload')""")
+sub("""        ['Оружие Айсу', 'R'],
+        ['Эффект артефакта', 'F'],""","""        ['Снаряжение', 'X'],
+        ['Удар или выстрел', 'ЛКМ / F'],
+        ['Удар ногой или прицел', 'ПКМ'],
+        ['Перезарядка', 'R'],
+        ['Блок или уклонение', 'Z / T'],""")
+s=s.replace("'city:armory', 'Оружие Айсу', 'Sparkles'","'city:armory', 'Снаряжение', 'BriefcaseBusiness'").replace("'city:armory', 'Оружие Айсу · магазин', 'Sparkles'","'city:armory', 'Снаряжение', 'BriefcaseBusiness'")
+span("    const c = base_2.g.incident, relic =","    if (c && !base_2.g.cruise", """    const c=base_2.g.incident
+    const armed=base_2.g.kit61?.selected>=4
+    const tool=(id,label,icon)=>'<button class="hudbtn glass" title="'+label+'" aria-label="'+label+'" data-do="city:'+id+'">'+(0,base_2.icon)(icon)+'</button>'
+    set('cityActions',(0,relics_1.canCast)()?
+         tool('armory','Снаряжение · X','BriefcaseBusiness')+
+          (base_2.touch?tool('cast',armed?'Выстрел':'Удар','Orbit')+
+            tool('secondary',armed?'Прицел':'Удар ногой',armed?'Camera':'Footprints')+
+            (armed?tool('reload','Перезарядить','RotateCcw'):tool('guard','Блок','ShieldCheck')+tool('dodge','Уклонение','PersonStanding')):''):'')
+""")
+sub("const fov = base_2.state.scope ? 19 : firstPerson ?", "const fov = base_2.state.scope ? 19 : base_2.state.aim61?base_2.opt.fov*.71:firstPerson ?")
+sub("    base_1.g.crews[i]++;","""    base_1.g.crews[i]++;
+    const gearAward=globalThis.__aysuKit61.award(i,j)
+    if(gearAward)(0,base_1.log)('В рюкзаке · '+gearAward)""")
+sub("        '</h3><p>На счёт поступило ' +","        '</h3>'+(gearAward?'<p>В рюкзаке · '+gearAward+'</p>':'')+'<p>На счёт поступило ' +")
+sub("    disturbance: 'Нарушение порядка',","    disturbance: 'Нарушение порядка',assault:'Нападение',")
+sub("    disturbance: 160,","    disturbance: 160,assault:340,")
+sub('if(!["pedestrian","theft","patrol"].includes(event))return;', 'if(!["pedestrian","theft","patrol","assault"].includes(event))return;')
+sub("    function start(p, speed) {","    function start(p, speed, assault=false) {")
+sub("        base_1.g.accidents = (base_1.g.accidents || 0) + 1;","""        if(assault){
+          accident.assault=true
+          ;(0,patrol_1.report)('assault',null,accident.caller||p)
+          ;(0,base_1.toast)('Пострадавшему вызвали скорую')
+          ;(0,base_1.save)()
+          return
+        }
+        base_1.g.accidents = (base_1.g.accidents || 0) + 1;""")
+sub("'Получает помощь' : 'Упал после ДТП'","'Получает помощь' : e.assault?'Ждёт врача':'Упал после ДТП'")
+sub("p.label = 'Убегает от места ДТП';","p.label = e.assault?'Уходит от конфликта':'Убегает от места ДТП';")
+sub("    return { hit, step, reset, get active()", """    return { aid(p,points){
+        if(active||p.emergency)return false
+        start(p,0,true)
+        active.severity=Math.min(1,points/80)
+        return true
+    },hit, step, reset, get active()""")
+sub("            if (greets) {\n                a.limbs[1].arm.rotation.x","""            if(p.reaction61>0){
+              p.reaction61=Math.max(0,p.reaction61-dt)
+              a.limbs[1].arm.rotation.x=-1.8*Math.sin(p.reaction61*7)
+            }
+            if (greets) {
+                a.limbs[1].arm.rotation.x""")
+span("            case 'magic':\n                chime([","            case 'preview':","""            case 'kit-swing':
+                soundAt('cloth',.21,1.45);soundAt('thud',.18,1.19,0,.055)
+                break
+            case 'kit-reload':
+                soundAt('metal',.16,1.35);soundAt('key',.15,1.15,0,.12)
+                break
+            case 'kit-shot':
+                soundAt('thud',.45,n===6?.77:1.26)
+                soundAt('metal',.23,1.57,0,.03)
+                soundAt('thud',.16,.64,0,.082)
+                break
+""")
+sub('    artifact: 0,','    artifact: 0, kit61:null,')
+sub('            walker.update(dt, x, y, sprint);', '''            if(base_2.state.dodge61){x=base_2.state.dodge61;y=0;sprint=true}
+            if(base_2.state.block61){x*=.4;y*=.4;sprint=false}
+            walker.update(dt, x, y, sprint);''')
+sub('        const desired = radius;', '''        const shoulder=base_2.g.kit61?.selected>=4&&relicsReady61()
+        function relicsReady61(){return !base_2.g.drive&&!base_2.g.cruise&&!base_2.state.fish&&!base_2.state.scope&&!transit61.riding()}
+        if(shoulder){height=1.46+walkState.height;radius=Math.min(radius,base_2.state.aim61?1.63:2.55);pitch-=.108}
+        const desired = radius;''')
+sub('        cam.lookAt(target);','''        if(shoulder&&player.root.visible){
+            const dx=cy*.73,dz=sy*.73
+            if(!blocked(cam.position.x+dx,cam.position.z+dz,.16,false,true,cam.position.y)){
+                cam.position.x+=dx;cam.position.z+=dz
+                target.set(view61.x+sy*7, height-7*Math.tan(pitch), view61.z-cy*7)
+            }
+        }
+        cam.lookAt(target);''')
+sub('        c.elapsed += dt;','''        c.elapsed += dt;
+        const agent=c.officer
+        if(agent){
+            if(agent.down61){
+                contact=0;c.run=0
+                agent.down61=Math.max(0,agent.down61-dt)
+                if(!agent.down61){agent.balance61=50;agent.reaction61=0}
+                return
+            }
+            if(agent.reaction61>0){
+                agent.reaction61-=dt;contact=0;c.run=0
+                return
+            }
+        }''')
+sub('                at(footShadow, c.officer, 0.06);','''                const down=c.officer.down61||0
+                officer.root.rotation.x=down?-1.46*Math.min(1,(6-down)*3,down*2):c.officer.reaction61>0?-.26:0
+                if(down)officer.root.position.y+=.16
+                at(footShadow, c.officer, 0.06);''')
+sub('                contact += dt;', '''                contact += base_1.state.dodge61?0:base_1.state.block61?dt*.2:dt;''')
+q=p.parent/'assets'/'places60.js'
+d=q.read_text()
+patch_venue('  v.roof=mesh(group,','  plaque.rotation.y=Math.PI;v.roof=mesh(group,')
+patch_venue('v.roof.visible=!venueInside(g.x,g.z,v)','v.roof.visible=(v.id==="region-outfitters61"&&g.kit61?.selected>=4&&g.tilt<.55)||!venueInside(g.x,g.z,v)')
+q.write_text(d)
+
+# Keep the legacy cast / crowds on their original rig and texture. Bind each
+# opaque group once. Skip the hand-authored player seams and static drivers.
+sub("function cityLife(scene, tex, contact, others, solids) {","function cityLife(scene, tex, contact, others, solids, skinResident61) {")
+sub("(0, life_1.cityLife)(scene, tex, contact, others, solids);","(0, life_1.cityLife)(scene, tex, contact, others, solids,actor=>batchPerson(actor,skin61,merge61));")
+sub("const a = (0, actor_1.actor)(tex.neighbors, id, index + 1);","const a = skinResident61((0, actor_1.actor)(tex.neighbors, id, index + 1));")
+sub("let a = (0, actor_1.actor)(tex.neighbors, i + 1);","let a = batchPerson((0, actor_1.actor)(tex.neighbors, i + 1),skin61,merge61);")
+sub("player, rescue, skin61,cam);","player, rescue, skin61,cam,merge61);")
+# Draw the exact same gear meshes and materials used by the player on the
+# default framebuffer and, where applicable, the screen effects target.
+sub('    world61.update(.2,0);', '''    progress(.997,'Подготовка снаряжения и освещения')
+    const kitCamera61=cam.clone()
+    const priorTarget61=renderer.getRenderTarget()
+    const saved61=scene.children.map(o=>[o,o.visible])
+    const count61=renderer.info.programs.length
+    try{
+        for(const [o] of saved61)if(!o.isLight&&o!==sun.target)o.visible=o===player.root
+        effects.warm(true)
+        kitCamera61.position.set(player.root.position.x+1.3,1.35,player.root.position.z+2.2)
+        kitCamera61.lookAt(player.root.position.x,1,player.root.position.z)
+        kitCamera61.updateMatrixWorld(true)
+        const outputs=base_2.opt.aa||base_2.opt.effects>0?[null,res]:[null]
+        warm51.equipmentPasses=0
+        for(const target of outputs){
+           renderer.setRenderTarget(target)
+           if(renderer.compileAsync)await renderer.compileAsync(scene,kitCamera61)
+           renderer.render(scene,kitCamera61)
+           warm51.equipmentPasses++
+        }
+        warm51.equipmentPrograms=renderer.info.programs.length-count61
+    }finally{
+        effects.warm(false)
+        for(const [o,v] of saved61)o.visible=v
+        renderer.setRenderTarget(priorTarget61)
+        if(renderer.shadowMap.enabled)renderer.shadowMap.needsUpdate=true
+    }
+    world61.update(.2,0);''')
+
+# Touch tap synthesizes a mousemove on the tapped element before click.
+# Ignore that emulation, preserving native pointer gestures and locked aiming.
+sub("        if (canLook() && (locked || !document.pointerLockElement))",'''
+        if(!locked&&(e.sourceCapabilities?.firesTouchEvents||e.target?.closest?.('button,input,select,a,#panel,#life50')))return
+        if (canLook() && (locked || !document.pointerLockElement))''')
+sub("        if (base_1.g.task?.i === 5 && base_1.g.task?.pick)\n            addItem('fish');",'''        if(__aysuHome61.cancelPackage(base_1.g))addItem('fish');''')
+sub("        if (!base_1.g.bag.parcel)\n            return;",'''        if (!base_1.g.bag.parcel){
+            const where=__aysuHome61.recoverPackage(base_1.g,j.from)
+            if(where){
+                (0,base_1.close)()
+                ;(0,base_1.toast)(where==='home'?'Заказ в сейфе. Забери посылку дома.':'Посылка потеряна. Вернись за заказом.',4600)
+            }
+            return
+        }''')
+p.write_text(s)
