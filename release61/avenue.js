@@ -153,3 +153,32 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
    }
  }
 })(globalThis.Avenue61)
+
+;(function(A){
+ A.neighbors=[
+   ['Сафар','chat',2,[[-11.6,7.8]],'С ночлегом пока тяжело. Иногда помогаю разгружать фургон у рынка.'],
+   ['Борис','chat',3,[[33.2,7.8]],'Я чинил часы у вокзала. Мастерскую снесли, сейчас перебиваюсь случайной работой.']
+ ]
+ A.request=(p,m,g,choice)=>{
+    if(!p.street61||m.days.street61===g.day||Math.hypot(p.x-g.x,p.z-g.z)>2.9||g.drive||p.sleeping||p.emergency||m.angry)return
+    const yes=choice==='coin61',meal=choice==='snack61'
+    if(!yes&&!meal&&choice!=='no61'||yes&&g.money<15||meal&&!(g.bag.apple>0))return
+    m.days.street61=g.day
+    if(yes||meal){
+       if(yes)g.money-=15
+       else g.bag.apple--
+       m.kindDay61=g.day;p.duel61=null
+       return [9,6,2,yes?'Помог с ночлегом':'Поделился едой',yes?'Теперь хватает на койку в ночлежке. Спасибо, Отабек.':'Спасибо. С утра ничего не ел.']
+    }
+    // A refusal alone never upsets Boris. Safar can lose his temper on a bad day.
+    const upset=p.street61===1&&m.trust<15&&((g.day-1)%4===0||g.reputation< -10)
+    if(upset){
+      const threat=A.react(p,g,'refusal')
+      if(threat==='fight'){
+        m.angry=true
+        return [-3,0,0,'Сафар вспылил','Да что ты о себе возомнил?! Отойди, пока я держу себя в руках.']
+      }
+    }
+    return [0,0,0,'Поговорили у набережной','Понимаю. У всех свои заботы.']
+ }
+})(globalThis.Avenue61)

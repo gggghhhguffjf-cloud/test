@@ -935,3 +935,33 @@ sub("function opening(p, m) {","""function opening(p, m) {
     if(!m.angry&&p.stress>.52)return 'Мне нужно перевести дух. Ты видел, что только что случилось?'
 """)
 p.write_text(s)
+
+sub('const people = routes.map(([name, role, id, path, text], index) => {','const people = [...routes,...Avenue61.neighbors].map(([name, role, id, path, text], index) => {')
+sub('            resident: true,\n            profile:', '            resident: true,street61:Math.max(0,index-routes.length+1),\n            profile:')
+sub('i < [9, 16, 24][base_1.opt.crowd]', 'p.street61 || i < [9, 16, 24][base_1.opt.crowd]')
+sub('            if(reaction61)p.label=reaction61.label;',"""            if(p.street61&&m?.days?.street61!==base_1.g.day&&!walk&&!p.calling)p.label='Просит на ночлег'
+            if(reaction61)p.label=reaction61.label;""")
+sub("    if (!m.met && base_1.g.reputation >= 6)\n        return 'Так это", """    if(p.street61&&m.days.street61!==base_1.g.day)return (m.kindDay61?'Помню, как ты мне помог. ':p.text+' ')+'Не найдётся мелочи на ночлег? Или чего-нибудь поесть?'
+    if(p.street61&&m.kindDay61===base_1.g.day)return 'Спасибо за помощь. Завтра с утра пойду искать работу.'
+    if (!m.met && base_1.g.reputation >= 6)
+        return 'Так это""")
+sub('    h += stack(m.angry &&',"""    const request61=p.street61&&!m.angry&&allowed('street61')&&(0,base_1.dist)(p,base_1.g)<=2.9
+    h += stack(request61&&base_1.g.money>=15&&act('coin61','Дать 15 ₽ на ночлег','HandHeart'),
+        request61&&base_1.g.bag.apple>0&&act('snack61','Поделиться яблоком','Apple'),
+        request61&&act('no61','Сейчас не могу помочь','MessageCircle'),m.angry &&""")
+sub("        case 'greet':\n            bond = 8;", """        case 'coin61': case 'snack61': case 'no61': {
+            const outcome=Avenue61.request(p,m,base_1.g,cmd)
+            if(!outcome)return
+            ;[bond,value,fame,label,response]=outcome
+            break
+        }
+        case 'greet':
+            bond = 8;""")
+sub("response = answer[i];","response = answer[i]||p.text;")
+sub("    talkCitizen(i, response);","""    if(cmd==='no61'&&p.duel61?.mode==='fight'){
+       (0,base_1.toast)(p.name+' замахивается · отойди или поставь блок',2300)
+       return
+    }
+    talkCitizen(i, response);""")
+sub("            else if (role === 'sit' || role === 'fish' || role === 'chat') {","            else if (!p.street61&&(role === 'sit' || role === 'fish' || role === 'chat')) {")
+p.write_text(s)
