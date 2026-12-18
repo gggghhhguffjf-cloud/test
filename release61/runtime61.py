@@ -768,3 +768,44 @@ sub("function opening(p, m) {","""function opening(p, m) {
         return 'Твоё лицо на всех экранах. Что случилось?'
     }""")
 p.write_text(s)
+# Weather uses the same shader set for all ten conditions.
+weatherSource=(src/'weather.js').read_text().split("if(typeof module")[0]
+sub('function climate(day = 1, minute = 0, override = 3) {',weatherSource+'''exports.rainField61=rainField61
+function climate(day = 1, minute = 0, override = 3) {''')
+span('    if (override !== 3) {','    const leaf = smooth(245', '')
+i=s.index('    return lastValue = { date, season, sunrise, sunset')
+sub(s[i:s.index('\n',i)],'''    return lastValue={date,season,sunrise,sunset,light,leaf,dormant,
+        ...conditions61(override,minute,fronts,temperature,cloud,wet,pRain,pSnow,snow)}
+''')
+sub("            'Динамическая погода',","            'Динамическая погода','Облачно','Морось','Ливень','Гроза','Туман','Снег','Сильный ветер',")
+sub("    const drops = new T.LineSegments(rainGeo,", """    const moveRain61=climate_1.rainField61(data)
+    const drops = new T.LineSegments(rainGeo,""")
+sub("&& !(0, district_1.room)();\n        drops.material", "&& !(0, district_1.room)()&&!globalThis.__aysuPlaces60Active?.roomAt(base_1.g.x,base_1.g.z)&&!globalThis.__aysuWorld61Active?.roomAt(base_1.g.x,base_1.g.z);\n        drops.material")
+span("            for (let i = 0; i < data.length; i += 6) {\n                const x = Math.sin(i * 917.2)",'            rainGeo.attributes.position.needsUpdate',"""            moveRain61(t,cam.position,weatherNow,snowy)
+""")
+sub('        scene.fog.color.set(0x27374a)',"""        const veil=inside?0:weather.veil
+        scene.fog.near=base_2.opt.far*.48*(1-veil)
+        scene.fog.far=base_2.opt.far*(1-veil*.78)
+        if(!inside){
+          sun.intensity*=1-.42*weather.cloud
+          if(weather.storm&&Math.sin(t*.53)>.999)hemi.intensity+=.66
+        }
+        scene.fog.color.set(0x27374a)""")
+sub('wind.value = .5 + climate.rain * 2;', 'wind.value = .5 + climate.rain * 2 + climate.wind * 1.6;')
+sub("(0.077 + 0.075 * park", "(0.055 + climateState.wind*.15 + 0.075 * park")
+sub("const boat = !!g.cruise, raining = weather === 2,", "const boat = !!g.cruise, raining = climateState.rain > .1,")
+sub("track('rain', 'rain', raining ?", "track('rain', 'rain', raining ? climateState.rain*")
+sub("track('rain2', 'rain', raining ?", "track('rain2', 'rain', raining ? climateState.rain*")
+sub("opt:base_1.opt,save:base_1.save,toast:base_1.toast", "opt:base_1.opt,storeWeather:()=>base_1.write('settings',base_1.opt),save:base_1.save,toast:base_1.toast")
+q=p.parent/'assets'/'life50.js'
+d=q.read_text()
+patch_venue(d[d.index('function weather(){'):d.index('function homeNews(){')],weatherSource.split('function conditions61')[0]+"""
+function weather(){
+ menu('Погода Айсу','Сейчас · '+weatherNames61[api.opt.rain],
+  [...weatherNames61.map((name,i)=>[name,()=>{
+    api.opt.rain=i;api.storeWeather();api.toast('Погода · '+name)
+  }]),['Закрыть',()=>{}]])
+}
+""")
+q.write_text(d)
+p.write_text(s)
