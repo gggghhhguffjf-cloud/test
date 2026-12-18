@@ -128,7 +128,59 @@
    }
    return true
  }
- const api={names,count,cancelPackage,recoverPackage,breadTarget,transfer,arrest,vault,furnish,desktop,use}
+ const chilled=['water','apple','bread','cheese','sandwich','dinner']
+ function supplies(g,k,stored=false){
+   if(!chilled.includes(k))return 0
+   const v=stored?g.fridge61?.[k]:g.bag?.[k]
+   return Number.isSafeInteger(v)&&v>0?v:0
+ }
+ function filled(g){return chilled.reduce((n,k)=>n+supplies(g,k,true),0)}
+ function chill(g,k,take,near){
+   if(!near()||!supplies(g,k,!take)||(!take&&filled(g)>=12)||supplies(g,k,take)>=Number.MAX_SAFE_INTEGER)return false
+   const bag=g.bag??={},fridge=g.fridge61??={}
+   if(take){fridge[k]--;bag[k]=supplies(g,k)+1}
+   else{bag[k]--;fridge[k]=supplies(g,k,true)+1}
+   return true
+ }
+ const recipes=[
+   ['Съесть яблоко',['apple'],20,0,3],
+   ['Выпить воду',['water'],0,8,0],
+   ['Яблочный фреш · яблоко и вода',['apple','water'],22,18,8],
+   ['Сэндвич с сыром · хлеб и сыр',['bread','cheese'],0,0,0,'sandwich'],
+   ['Сытный ужин · рыба на гриле и хлеб',['dinner','bread'],86,20,16]
+ ]
+ function cook(g,i,near,apply){
+   const recipe=recipes[i]
+   if(!Number.isInteger(i)||!recipe||!near())return false
+   const [,items,food,energy,mood,pack]=recipe
+   if(items.some(k=>!supplies(g,k)&&!supplies(g,k,true))||pack&&supplies(g,pack)>=Number.MAX_SAFE_INTEGER)return false
+   if(!apply)return true
+   for(const k of items)(supplies(g,k,true)?g.fridge61:g.bag)[k]--
+   if(pack){g.bag??={};g.bag[pack]=supplies(g,pack)+1}
+   else for(const [key,add] of [['food',food],['energy',energy],['mood',mood]])g[key]=Math.min(100,(g[key]||0)+add)
+   g.prepared61=(g.prepared61||0)+1
+   return true
+ }
+ function kitchen(g,menu,near,notify){
+   if(!near())return
+   const status=()=> 'В холодильнике · '+filled(g)+'/12'
+   function stock(){
+     if(!near())return
+     const buttons=[]
+     for(const k of chilled){
+       if(supplies(g,k))buttons.push(['Положить · '+names[k]+' × '+supplies(g,k),()=>{if(chill(g,k,false,near))stock()},filled(g)>=12])
+       if(supplies(g,k,true))buttons.push(['Забрать · '+names[k]+' × '+supplies(g,k,true),()=>{if(chill(g,k,true,near))stock()}])
+     }
+     menu('Запасы',status(),[...buttons,['К рецептам',()=>kitchen(g,menu,near,notify)],['Закрыть',()=>{}]])
+   }
+   menu('Холодильник',status()+'\nСначала используются запасы из холодильника, затем из рюкзака.',[
+     ['Переложить продукты',stock],
+     ...recipes.map(([label,,food,energy,mood,pack],i)=>[label,()=>{
+        if(cook(g,i,near,true))notify(pack?'Сэндвич в рюкзаке':label.split(' · ')[0]+' · Сытость '+Math.round(g.food)+' · Энергия '+Math.round(g.energy))
+     },!cook(g,i,near,false)]),
+     ['Закрыть',()=>{}]])
+ }
+ const api={chill,cook,filled,kitchen,names,count,cancelPackage,recoverPackage,breadTarget,transfer,arrest,vault,furnish,desktop,use}
  globalThis.__aysuHome61=api
  if(typeof module!=='undefined')module.exports=api
 })();

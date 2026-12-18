@@ -43,7 +43,7 @@ def run(p,url):
         p.keyboard.press('KeyE')
     def snap(name):
         s=p.evaluate("""()=>{const {g}=__qa;const root=__aysuPlaces60Active.groups.find(v=>v.id==='home60').group
-             return {money:g.money,items:g.fittings61,energy:g.energy,mood:g.mood,day:g.day,
+             return {money:g.money,stock:g.fridge61,bag:g.bag,meals:g.prepared61,items:g.fittings61,energy:g.energy,mood:g.mood,day:g.day,
                 layers:root.children.filter(a=>a.name.startsWith('home61')).map(a=>[a.name,a.visible]),
                 xp:(g.life60.level-1)*100+g.life60.xp}}""")
         s['event']=name
@@ -73,6 +73,13 @@ def run(p,url):
         assert snap('repeat')['xp']==first['xp']
         press('espresso',21.54,37.94)
         assert snap('coffee')['items']['espressoDay']==original['day']
+        press('fridge',15.35,37.9)
+        choose('Переложить продукты')
+        choose('Положить · Вода × 2')
+        choose('Положить · Яблоко × 1')
+        choose('К рецептам')
+        choose('Выпить воду')
+        assert snap('snack')['stock']=={'apple':1,'water':0}
         move(20.25,35.4)
         p.evaluate('__qa.g.yaw=Math.PI')
         p.wait_for_timeout(1500)
@@ -83,7 +90,11 @@ def run(p,url):
         start('continue')
         p.wait_for_timeout(850)
         loaded=snap('reload')
-        for key in ('money','items','layers','xp'):assert old[key]==loaded[key],key
+        for key in ('money','items','layers','xp','stock','meals','bag'):assert old[key]==loaded[key],key
+        press('fridge',15.35,37.9)
+        choose('Яблочный фреш · яблоко и вода')
+        after=snap('juice')
+        assert after['meals']==2 and after['stock']['apple']==0 and after['bag']['water']==0
         assert not errors,errors
         report['restored']=True
     except Exception as exc:
