@@ -75,6 +75,10 @@ jobs:
           path: world61-results/
   test:
     needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [playtest, studio-test, kit-browser, bulletin-browser]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -91,17 +95,19 @@ jobs:
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps chromium
-          python3 release61/playtest.py
-          python3 release61/studio-test.py
-          python3 release61/kit-browser.py
+          python3 release61/${{ matrix.scenario }}.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: world61-validation
+          name: world61-validation-${{ matrix.scenario }}
           path: world61-results/
           if-no-files-found: ignore
   story:
     needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [apartment-test, campaign, shift, deliveries, pub-browser]
     runs-on: ubuntu-latest
     timeout-minutes: 32
     steps:
@@ -116,19 +122,15 @@ jobs:
           python3 release61/verify.py
           python -m pip install playwright
           python -m playwright install --with-deps chromium
-          python3 release61/apartment-test.py
-          python3 release61/campaign.py
-          python3 release61/shift.py
-          python3 release61/deliveries.py
-          python3 release61/pub-browser.py
+          python3 release61/${{ matrix.scenario }}.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: story-and-apartment
+          name: story-and-apartment-${{ matrix.scenario }}
           path: world61-results/
           if-no-files-found: ignore
   performance:
-    needs: test
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

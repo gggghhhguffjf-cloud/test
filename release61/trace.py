@@ -65,9 +65,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
                const {scene,renderer,cam,player,faceVisibility61:vis}=__qa.state.world.trace61
                const head=player.head,gl=renderer.getContext()
                const before=cam.clone(),samples=[]
+               const skyMeshes=scene.children.filter(m=>m.renderOrder===998||m.renderOrder===999)
+               const passes=skyMeshes.map(m=>m.renderOrder)
+               if(skyMeshes.length!==2)throw Error('Sky and lake not tagged')
                const buf=()=>new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4)
                function capture(out,flag){
                   vis.enabled=flag
+                  skyMeshes.forEach((m,i)=>m.renderOrder=flag?passes[i]:0)
                   // The game accumulates every pass (autoReset=false). Measure one
                   // submission and ignore the preceding frame and the paired capture.
                   const baseline=renderer.info.autoReset?0:renderer.info.render.triangles
