@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),A=require('./avenue')
+for(const mid of [true,false]){
+ const j={mid,offset:-7.15,extra:0}
+ let starts=0
+ for(let i=0;i<42*120;i++){
+    const v=A.phase(j,i/120),x=A.light(j,true,v),z=A.light(j,false,v)
+    if(!mid)assert(!x||!z)
+    if(A.walk(v))assert(!x&&!z)
+    if(A.startWalk(v)){starts++;assert(v+10.8/2.68<40.5)}
+ }
+ assert.equal(starts,660)
+}
+const j={offset:0,extra:0},cars=Array.from({length:3},()=>({gate:{j,h:true},line:8,wait:5}))
+for(let i=0;i<120;i++)A.extend(j,11.7,1/30,cars)
+assert.equal(j.extra,3)
+assert.equal(A.phase(j,45),0)
+console.log('42 s signal cycle, amber, pedestrian clearance and queue limit passed')

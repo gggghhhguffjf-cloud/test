@@ -896,3 +896,19 @@ q.write_text(d)
 with (p.parent/'assets'/'grid61.js').open('a') as extra:
  extra.write('\n'+(src/'avenue.js').read_text())
 p.write_text(s)
+
+span('const phase = (j, t = base_1.state.signalClock', 'exports.walkLight = walkLight;',"""const phase=(j,t=base_1.state.signalClock||0)=>Avenue61.phase(j,t)
+exports.phase=phase
+function signal(j,h,t){return Avenue61.light(j,h,phase(j,t))}
+const walkLight=(j,t)=>Avenue61.walk(phase(j,t))
+""")
+sub("((x / 48 + 2) * 4 + ((z - 18) / 42) * 5 + 2) % 28", "42-((x/48+2)*4+(z-18)/42*3.5)")
+sub("x: -18, z: 18, offset: 10","x: -18, z: 18, offset: 35.5")
+sub("p.looking < 0.56 || !(0, exports.walkLight)(c.j)","p.looking < 0.56 || !Avenue61.startWalk(phase(c.j))")
+sub("(0, exports.phase)(c.j) > 26","!Avenue61.startWalk(phase(c.j))")
+sub("(0, exports.phase)(l.j) > 27","!Avenue61.startWalk(phase(l.j))")
+sub("const line = j.mid ? 3.7 : 8;", "const line = j.mid ? 4.97 : 11.95;")
+span('            const v = (0, signals_1.phase)(j), h = v < 11;', '        }\n        for (let v of all) {', """            Avenue61.extend(j,(0,signals_1.phase)(j),dt,all)
+""")
+sub("const emergency = col === 1 && !v.yellow && line < (v.s * v.s) / 9 + 0.27 * v.s;", """const emergency = col===1&&!v.yellow&&v.s>.5&&line<v.s*v.s/9+.27*v.s;""")
+p.write_text(s)
