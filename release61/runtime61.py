@@ -203,11 +203,13 @@ sub("            for(const o of solids){\n                for(let i=", """      
 sub("        const regionKey=(region.stats.revision||0)+\u0022:\u0022+world61.stats.revision;", """        const regionKey=region.stats.revision||0;""")
 sub('if(collisionCount60!==solids.length||collisionRegion60!==regionKey)','if(collisionCount60!==solids.length-world61.stats.colliders||collisionRegion60!==regionKey)')
 sub('collisionCount60=solids.length;','collisionCount60=solids.length-world61.stats.colliders;')
-sub("return collisionGrid60.get(x0+','+z0)||[];", """{
-            const k=x0+','+z0,local=collisionGrid60.get(k),extra=world61.spatial.get(k)
-            return local&&extra?local.concat(extra):local||extra||[]
-        }""")
-sub("const b=collisionGrid60.get(i+','+j);if(b)a.push(...b);","const k=i+','+j,b=collisionGrid60.get(k),extra=world61.spatial.get(k);if(b)a.push(...b);if(extra)a.push(...extra);")
+sub('    function localSolids60(x,z,r){','''    const nearby61=__aysuGrid61.nearbyBuckets(collisionGrid60,world61.spatial)
+    function localSolids60(x,z,r){''')
+sub('            collisionGrid60.clear();','            nearby61.reset();collisionGrid60.clear();')
+first=s.index('        const x0=Math.floor((x-r)/16)',s.index('    function localSolids60(x,z,r){'))
+sub(s[first:s.index('    function blocked(x, z, r,',first)],'''        return nearby61.query(x,z,r,world61.stats.revision)
+    }
+''')
 p.write_text(s)
 sub('        if (!sectionId && geo === cube && arr.length > 56) {',"""        m.userData.static61 = !sectionId
         if (!sectionId && geo === cube && arr.length > 56) {""")

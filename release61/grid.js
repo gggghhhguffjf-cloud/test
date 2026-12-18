@@ -249,6 +249,31 @@ function laneAdvance(car,s,dt,g,other){
  lanePose(s,car.metres,p)
  return dx
 }
-const api={localRoute,lanePose,laneAdvance,serviceState,serviceStep,transitLines,stops61,laneCount,streetsX,streetsZ,MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior,northConnector};
+// Direct mapped, bounded cache. A change in either map invalidates even
+// empty buckets. Repeated support and collision queries read the same list.
+function nearbyBuckets(local,regional){
+ const cache=new Array(128)
+ let generation=0
+ function reset(){generation++}
+ function query(x,z,r,revision){
+  const a=Math.floor((x-r)/16),b=Math.floor((z-r)/16)
+  const c=Math.floor((x+r)/16),d=Math.floor((z+r)/16)
+  const index=(a*31+b*13+(c-a)*7+(d-b)*17)&127
+  const old=cache[index]
+  if(old&&old.a===a&&old.b===b&&old.c===c&&old.d===d&&old.generation===generation&&old.revision===revision)return old.list
+  const matches=new Set()
+  for(let i=a;i<=c;i++)for(let j=b;j<=d;j++){
+   const key=i+','+j
+   const l=local.get(key),w=regional.get(key)
+   if(l)for(const o of l)matches.add(o)
+   if(w)for(const o of w)matches.add(o)
+  }
+  const list=[...matches]
+  cache[index]={a,b,c,d,generation,revision,list}
+  return list
+ }
+ return {query,reset}
+}
+const api={nearbyBuckets,localRoute,lanePose,laneAdvance,serviceState,serviceStep,transitLines,stops61,laneCount,streetsX,streetsZ,MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior,northConnector};
 globalThis.__aysuGrid61=api;if(typeof module!=='undefined')module.exports=api;
 })();
