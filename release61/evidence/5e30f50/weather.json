@@ -1,0 +1,74 @@
+{
+  "revision": "5e30f5047805fa7406c34d83065df9abfcf9425a",
+  "errors": [],
+  "events": [
+    {
+      "mode": 0,
+      "draw": 264,
+      "programs": 312,
+      "shaderGrowth": 0
+    },
+    {
+      "mode": 1,
+      "draw": 259,
+      "programs": 312,
+      "shaderGrowth": 0
+    },
+    {
+      "mode": 2,
+      "draw": 253,
+      "programs": 312,
+      "shaderGrowth": 0
+    },
+    {
+      "mode": 3,
+      "draw": 270,
+      "programs": 312,
+      "shaderGrowth": 0
+    },
+    {
+      "mode": 4,
+      "draw": 277,
+      "programs": 312,
+      "shaderGrowth": 0
+    },
+    {
+      "mode": 5,
+      "draw": 240,
+      "programs": 312,
+      "shaderGrowth": 0
+    },
+    {
+      "mode": 6,
+      "draw": 239,
+      "programs": 312,
+      "shaderGrowth": 0
+    },
+    {
+      "mode": 7,
+      "draw": 236,
+      "programs": 312,
+      "shaderGrowth": 0
+    },
+    {
+      "mode": 8,
+      "draw": 256,
+      "programs": 312,
+      "shaderGrowth": 0
+    },
+    {
+      "mode": 9,
+      "draw": 250,
+      "programs": 312,
+      "shaderGrowth": 0
+    },
+    {
+      "mode": 10,
+      "draw": 249,
+      "programs": 312,
+      "shaderGrowth": 0
+    }
+  ],
+  "scope": "Real weather menu, draw cycle and settings reload.",
+  "restored": true
+}

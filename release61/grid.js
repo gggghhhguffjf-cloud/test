@@ -341,6 +341,18 @@ function trailResult(g){
  if(best)g.parkBest61=t.seconds
  return (best?'Личный рекорд · ':'Время · ')+trailTime(t.seconds)
 }
-const api={trailTime,trailTick,trailResult,cityCount,residentScanner,nearbyBuckets,localRoute,lanePose,laneAdvance,serviceState,serviceStep,transitLines,stops61,laneCount,streetsX,streetsZ,MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior,northConnector};
+// Rank is zero in a new game and stays bounded for imported profiles.
+const originRank={agility:5,endurance:4,luck:2,intelligence:7,composure:3,resilience:2}
+function training(g,key){
+ const base=originRank[key],level=g?.life60?.skills?.[key]
+ if(!Number.isFinite(level)||!base)return 0
+ return Math.min(1,Math.max(0,(level-base)/(49-base)))
+}
+function officeClue(g,station){
+ const rank=training(g,'intelligence')
+ if(!rank||rank<(station*4+1)/42)return ''
+ return '\nЗаметка Отабека · '+['На складе не хватает трёх коробок.','В накладной на две единицы больше.','Выполнить оба заказа одновременно не получится.'][station]
+}
+const api={training,officeClue,trailTime,trailTick,trailResult,cityCount,residentScanner,nearbyBuckets,localRoute,lanePose,laneAdvance,serviceState,serviceStep,transitLines,stops61,laneCount,streetsX,streetsZ,MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior,northConnector};
 globalThis.__aysuGrid61=api;if(typeof module!=='undefined')module.exports=api;
 })();

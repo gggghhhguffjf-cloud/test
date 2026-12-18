@@ -135,7 +135,7 @@ function darts61(T,pub,g,mesh,cyl,prop,save,toast,sign,solid){
    const speed=Math.min(.11,dt)*.78
    aimX=limit(aimX+speed*(pressed.has('ArrowRight')-pressed.has('ArrowLeft')))
    aimY=limit(aimY+speed*(pressed.has('ArrowUp')-pressed.has('ArrowDown')))
-   const sway=.047+(g.life60?.intox||0)*.0021
+   const sway=.047*(1-.46*globalThis.__aysuGrid61.training(g,'composure'))+(g.life60?.intox||0)*.0021
    const x=aimX+Math.sin(phase*2.9)*sway,y=aimY+Math.sin(phase*3.7+.6)*sway
    const r=Math.min(innerWidth,innerHeight)*.277
    last={x,y}

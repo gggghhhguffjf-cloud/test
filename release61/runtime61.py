@@ -824,3 +824,24 @@ sub("const graph61=globalThis.__aysuGrid61.cachedRoute(base_2.g,dest);","""const
             if(dest.trail61){ctx.strokeStyle='#71e7bc';c.route61=null}""")
 sub("else if(dest.z>246||base_2.g.z>246)", "else if(!dest.trail61&&(dest.z>246||base_2.g.z>246))")
 p.write_text(s)
+
+# Apply learned ranks at the action itself without altering a fresh profile.
+sub("base_1.g.energy - (a.vault ? 1.25 : 2.5)", "base_1.g.energy - (a.vault ? 1.25 : 2.5)*(1-.42*__aysuGrid61.training(base_1.g,'agility'))")
+sub("base_1.g.energy - dt * 0.125", "base_1.g.energy - dt * 0.125*(1-.35*__aysuGrid61.training(base_1.g,'endurance'))")
+sub("wait: 1 + Math.random() * 2.1,", "wait: 1 + Math.random() * 2.1*(1-.5*__aysuGrid61.training(base_2.g,'luck')),")
+sub("let notice;\nfunction toast(t, delay = 3000) {","""let notice,rankUntil61=0,rankText61='';
+function toast(t, delay = 3000) {
+    if(typeof t==='string'&&t.startsWith('Новый уровень · ')){
+        rankText61=t;rankUntil61=performance.now()+3800;delay=4000
+    }else if(performance.now()<rankUntil61)t=t+' · '+rankText61;""")
+q=p.parent/'assets'/'life50.js'
+d=q.read_text()
+patch_venue('const d=data();d.xp+=Math.floor(n);','const d=data(),before=d.level;d.xp+=Math.floor(n);')
+patch_venue('d.level++;d.points+=2;}sync(d);persist()',"""d.level++;d.points+=2;}sync(d);persist()
+ if(d.level>before)api.toast?.('Новый уровень · '+d.level+' · Очки навыков +'+(2*(d.level-before)))""")
+patch_venue("j[0],j[1],[[j[2]", "j[0],j[1]+__aysuGrid61.officeClue(g,i),[[j[2]")
+patch_venue("else {const first=choice==='first';opinion", """else {const first=choice==='first';g.mood=clamp(g.mood-4*(1-__aysuGrid61.training(g,'resilience')),0,100);opinion""")
+for old,new in [('Управление телом','Меньше сил на прыжки и перелезание'),('Реакция на провокации','Точнее прицел в дартсе'),('Вероятность удачного исхода','Быстрее клюёт рыба'),('Рабочие задачи и документы','Подсказки в офисе на 8, 12 и 16'),('Работа и расход энергии','Меньше усталости на работе и при беге')]:
+ patch_venue(old,new)
+q.write_text(d)
+p.write_text(s)
