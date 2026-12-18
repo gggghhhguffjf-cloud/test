@@ -117,7 +117,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [apartment-test, campaign, shift, deliveries, pub-browser, exploration]
+        scenario: [apartment-test, campaign, shift, deliveries, pub-browser, exploration, legacy-browser]
     runs-on: ubuntu-latest
     timeout-minutes: 32
     steps:

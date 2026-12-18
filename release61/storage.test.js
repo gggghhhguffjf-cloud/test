@@ -21,3 +21,20 @@ assert.equal(denied.read('save'),null);assert.equal(denied.write('save',{}),fals
 const quota=store(host,()=>({getItem:open().getItem,setItem(){throw Error('quota')}}))
 assert(!quota.write('save',{money:0}));assert.equal(live.read('save').money,444)
 console.log('Legacy slots, staging isolation, invalid JSON, checkpoint clear and denied storage passed')
+
+const home=require('./household')
+const slot={life60:{level:12},fittings61:{lamp:true},passenger61:0,fridge61:{water:1},vault61:{buns:1}}
+const fresh=()=>({bag:{keys:1},money:920,quest:[0],target:'lena'})
+assert.equal(home.replaceSlot(slot,fresh(),null),slot)
+assert.deepEqual(slot,fresh())
+const stored={money:543,vault61:{buns:1},quest:[1],target:'rus',unknownLegacyKey:91}
+home.replaceSlot(slot,fresh(),stored)
+home.restoreBread(slot)
+assert.equal(slot.target,'home')
+assert.equal(slot.bag.buns,undefined)
+assert.equal(slot.unknownLegacyKey,91)
+home.replaceSlot(slot,fresh(),{quest:[1],target:'office'})
+home.restoreBread(slot)
+assert.equal(slot.bag.buns,1)
+assert.equal(slot.target,'office')
+console.log('New game after continue, legacy metadata, checkpoint and stored quest item passed')

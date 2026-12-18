@@ -859,3 +859,13 @@ function read(key){return store61.read(key)}
 function write(key,o){return store61.write(key,o)}
 """)
 p.write_text(s)
+
+# Load/reset the full slot even if the renderer was reused after exiting to menu.
+sub("""    delete base_1.g.life60;delete base_1.g.life50;delete base_1.g.regionSeen;
+    Object.assign(base_1.g, (0, base_1.initial)(), load ? (0, base_1.read)('save') : {});""",
+    """    __aysuHome61.replaceSlot(base_1.g, (0, base_1.initial)(), load ? (0, base_1.read)('save') : {});""")
+sub("Object.assign(base_2.g, (0, base_2.initial)(), (0, base_2.read)('checkpoint') || {});",
+    "__aysuHome61.replaceSlot(base_2.g, (0, base_2.initial)(), (0, base_2.read)('checkpoint') || {});")
+sub("""    if (base_1.g.quest[0] === 1 && !base_1.g.delivered)
+        base_1.g.bag.buns = 1;""","    __aysuHome61.restoreBread(base_1.g);")
+p.write_text(s)
