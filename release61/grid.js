@@ -238,18 +238,24 @@ function lanePose(s,d,p={}){
  p.x=x;p.z=z;p.yaw=yaw;p.turn=turn
  return p
 }
-function laneAdvance(car,s,dt,g,other){
+function laneAdvance(car,s,dt,g,other,weather){
+ const grip=weather?.grip??1,veil=weather?.veil??0
+ const response=Math.max(.46,Math.sqrt(grip)*(1-.48*veil))
+ const room=(1-grip)*2.4+veil*2.1
  const p=car.pose
  let gap=Infinity
  const sx=Math.sin(p.yaw),sz=Math.cos(p.yaw)
  function follow(x,z,r){
    const dx=x-p.x,dz=z-p.z,along=dx*sx+dz*sz
-   if(along>0&&along<40&&Math.abs(dx*sz-dz*sx)<1.15+r)gap=Math.min(gap,along-3-r)
+   if(along>0&&along<40&&Math.abs(dx*sz-dz*sx)<1.15+r)gap=Math.min(gap,along-3-r-room)
  }
  if(g.passenger61==null||g.passenger61<0)follow(g.x,g.z,g.drive?2.36:.46)
  for(const o of other)if(o!==car&&o.id)follow(o.pose.x,o.pose.z,2.35)
- const target=Math.min(car.limit,Math.sqrt(18+7*p.turn),Math.sqrt(10*Math.max(0,gap)))
- car.speed=Math.min(target,car.speed+dt*2.4)
+ const target=Math.min(car.limit*response,Math.sqrt((18+7*p.turn)*grip),Math.sqrt(10*grip*Math.max(0,gap)))
+ const before=car.speed
+ car.speed=Math.min(Math.sqrt(10*grip*Math.max(0,gap)),Math.max(before-dt*5.4*grip,Math.min(target,before+dt*2.4*grip)))
+ car.braking=car.speed<before-.005||gap<.8
+ car.indicator=p.turn<Math.max(8,1.8*car.speed)?-1:0
  const dx=Math.min(Math.max(0,gap),dt*car.speed)
  car.metres+=dx
  lanePose(s,car.metres,p)

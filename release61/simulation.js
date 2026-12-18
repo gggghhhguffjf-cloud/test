@@ -22,7 +22,7 @@
             people(2*h,t)
             cars.progress(2*h)
             drivers.update(2*h,t)
-            world61.advance(2*h,t)
+            world61.advance(2*h,t,(0,climate_1.climate)(g.day,g.time,base_2.opt.rain))
             transit61.advance(2*h)
         }
         if(transit61.riding()){walk=0;speed=0}

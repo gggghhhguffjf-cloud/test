@@ -180,7 +180,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
  // at the simulation rate, avoiding per-tick pose/sort/slice allocations.
  let trafficScan=Infinity
  const initial={}
- function updateTraffic(dt){
+ function updateTraffic(dt,weather){
   trafficScan+=dt
   if(trafficScan>=.2){
    trafficScan=0
@@ -209,7 +209,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
    stats.activeTraffic=candidates.length
   }
   for(const slot of traffic)if(slot.id){
-   const travelled=grid.laneAdvance(slot,slot.s,dt,g,traffic)
+   const travelled=grid.laneAdvance(slot,slot.s,dt,g,traffic,weather)
    for(const wheel of slot.wheels)wheel.rotation.x=(wheel.rotation.x+travelled/.346)%(2*Math.PI)
    slot.a.position.set(slot.pose.x,slot.groundOffset+.02,slot.pose.z)
    slot.a.rotation.y=slot.pose.yaw
@@ -238,13 +238,18 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   if(queue.length){activate(queue.shift());scan=.2;}
   stats.loaded=active.size;stats.peak=Math.max(stats.peak,active.size);stats.queued=queue.length;stats.cached=cache.size;
  }
- const scanResidents=grid.residentScanner()
- function advance(dt,t){
+ const scanResidents=grid.residentScanner(),ambient={crowd:1,rain:0}
+ let light=1
+ function advance(dt,t,weather){
+  light=weather?.light??1
+  ambient.crowd=opt.crowd
+  ambient.rain=weather?.sky??opt.rain
   scan+=dt
-  if(scan>=.2){scan=0;scanResidents(active,pool,g,opt,stats)}
-  trafficTime+=dt;updateTraffic(dt);
+  if(scan>=.2){scan=0;scanResidents(active,pool,g,ambient,stats)}
+  trafficTime+=dt;updateTraffic(dt,weather);
  }
  function present(dt,t){
+  for(const slot of traffic)if(slot.id)slot.a.userData.lights?.(slot.braking,slot.indicator,t,light)
   for(const a of active.values())for(const r of a.rooms)r.top.visible=!(Math.abs(g.x-r.v.x)<r.v.w/2&&Math.abs(g.z-r.v.z)<r.v.d/2);
   for(const slot of pool)if(slot.id){const p=slot.a.root.position,v=slot.target,f=Math.min(1,dt*3);p.x+=(v.x-p.x)*f;p.z+=(v.z-p.z)*f;slot.clock+=dt;if(slot.clock>=(slot.dist<25?.05:.2)){slot.a.animate(slot.clock,t,1,false,'walk');slot.clock=0}}
  }
