@@ -180,7 +180,21 @@
      },!cook(g,i,near,false)]),
      ['Закрыть',()=>{}]])
  }
- const api={chill,cook,filled,kitchen,names,count,cancelPackage,recoverPackage,breadTarget,transfer,arrest,vault,furnish,desktop,use}
+ // The renderer retains a reference to g across starts and retries. Replacing
+ // only the values in initial() would retain optional fields of another slot.
+ function replaceSlot(g,fresh,slot){
+   const snapshot={...fresh,...slot}
+   for(const key of Object.keys(g))if(!Object.hasOwn(snapshot,key))delete g[key]
+   for(const key of Object.keys(snapshot))
+     if(key!=='__proto__'&&key!=='constructor'&&key!=='prototype')g[key]=snapshot[key]
+   return g
+ }
+ function restoreBread(g){
+   if(g.quest?.[0]!==1||g.delivered)return
+   if(!count(g,'buns',true)&&!count(g,'buns',false))g.bag.buns=1
+   updateBread(g)
+ }
+ const api={replaceSlot,restoreBread,chill,cook,filled,kitchen,names,count,cancelPackage,recoverPackage,breadTarget,transfer,arrest,vault,furnish,desktop,use}
  globalThis.__aysuHome61=api
  if(typeof module!=='undefined')module.exports=api
 })();
