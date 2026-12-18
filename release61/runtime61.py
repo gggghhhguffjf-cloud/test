@@ -809,3 +809,18 @@ function weather(){
 """)
 q.write_text(d)
 p.write_text(s)
+
+# Walking trail. Use actual endpoints on both maps, keep old saves playable
+# and do not set a time record after taking a car or a bus.
+sub("    northWalks: 0,", "    northWalks: 0, parkBest61:null,")
+sub("const trailPoint = () => exports.g.northWalk", """exports.northTrail.forEach((p,i)=>{p.trail61=true;p.name=['Западная аллея','Южный вход','Северный вход','Восточная аллея','Финиш'][i]})
+const trailPoint = () => exports.g.northWalk""")
+sub("base_1.g.northWalk = { i: 0 };","base_1.g.northWalk = { i: 0, seconds:0 };")
+sub("маршрут из пяти точек.', b('northRest'", """маршрут из пяти точек. Рекорд учитывается только пешком.'+(base_1.g.parkBest61?' Лучшее время · '+__aysuGrid61.trailTime(base_1.g.parkBest61):''), b('northRest'""")
+sub('            base_2.g.northWalk = null;', '            const result61=__aysuGrid61.trailResult(base_2.g)\n            base_2.g.northWalk = null;')
+sub("'Прогулка завершена · настроение +12'", "result61||'Прогулка завершена · настроение +12'")
+sub("'До точки ' + Math.round((0, base_2.dist)(base_2.g, (0, base_1.trailPoint)())) + ' м'", """(0,base_1.trailPoint)().name+' · '+Math.round((0,base_2.dist)(base_2.g,(0,base_1.trailPoint)()))+' м'+(base_2.g.northWalk.assisted?'':' · '+__aysuGrid61.trailTime(base_2.g.northWalk.seconds))""")
+sub("const graph61=globalThis.__aysuGrid61.cachedRoute(base_2.g,dest);","""const graph61=dest.trail61?null:globalThis.__aysuGrid61.cachedRoute(base_2.g,dest);
+            if(dest.trail61){ctx.strokeStyle='#71e7bc';c.route61=null}""")
+sub("else if(dest.z>246||base_2.g.z>246)", "else if(!dest.trail61&&(dest.z>246||base_2.g.z>246))")
+p.write_text(s)

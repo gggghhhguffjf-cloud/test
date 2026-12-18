@@ -30,7 +30,7 @@ def run(p,url):
         a=p.evaluate("""()=>{const {g,state}=__qa,d=g.life60
           return {x:g.x,z:g.z,album:g.album,end:g.archiveEnd,camera:g.bag.camera||0,rep:g.reputation,
              money:g.money,xp:(d.level-1)*100+d.xp,known:Object.keys(d.discovered).length,
-             point:g.northWalk?.i??null,walks:g.northWalks,screen:state.panel}}""")
+             point:g.northWalk?.i??null,walks:g.northWalks,record:g.parkBest61,screen:state.panel}}""")
         print(action,a['screen'],a['xp'],a['end'],a['point'],a['walks'],flush=True)
         a['action']=action;report['events'].append(a);save()
         assert not errors,errors
@@ -153,11 +153,12 @@ def run(p,url):
         a=click('local:northWalk')
         walk()
         b=snap('finish')
+        assert b['record']>0
         assert b['walks']==1 and b['xp']-a['xp']==10+20*(b['known']-a['known'])
         p.screenshot(path=str(out/'park.png'),timeout=75000)
         start('continue')
         c=snap('restore')
-        for key in ['walks','point','xp','camera','album','end','rep','money']:assert c[key]==b[key],key
+        for key in ['walks','point','record','xp','camera','album','end','rep','money']:assert c[key]==b[key],key
         report['restored']=True
     except Exception as exc:
         report['failure']=str(exc)[:420]

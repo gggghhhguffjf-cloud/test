@@ -323,6 +323,24 @@ function residentScanner(){
  }
  return update
 }
-const api={cityCount,residentScanner,nearbyBuckets,localRoute,lanePose,laneAdvance,serviceState,serviceStep,transitLines,stops61,laneCount,streetsX,streetsZ,MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior,northConnector};
+function trailTime(seconds){
+ const n=Math.max(0,Math.floor(seconds||0))
+ return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
+}
+function trailTick(g,seconds){
+ const t=g.northWalk
+ if(!t)return
+ if(g.drive||g.cruise||g.passenger61>=0&&g.passenger61!=null)t.assisted=true
+ if(!Number.isFinite(t.seconds))t.assisted=true
+ if(seconds>0&&Number.isFinite(seconds))t.seconds=(t.seconds||0)+seconds
+}
+function trailResult(g){
+ const t=g.northWalk
+ if(!t||t.assisted||!(t.seconds>0)||t.i!==5)return ''
+ const best=!g.parkBest61||t.seconds<g.parkBest61
+ if(best)g.parkBest61=t.seconds
+ return (best?'Личный рекорд · ':'Время · ')+trailTime(t.seconds)
+}
+const api={trailTime,trailTick,trailResult,cityCount,residentScanner,nearbyBuckets,localRoute,lanePose,laneAdvance,serviceState,serviceStep,transitLines,stops61,laneCount,streetsX,streetsZ,MINX,MAXX,MINZ,MAXZ,STEP,NX,NZ,core,layouts,districts,nodes,edges,adj,inside,road,cell,valid,id,position,population,map,route,cachedRoute,roadWidth,coreInterior,northConnector};
 globalThis.__aysuGrid61=api;if(typeof module!=='undefined')module.exports=api;
 })();

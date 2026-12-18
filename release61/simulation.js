@@ -41,6 +41,7 @@
         if(!playing61()){if(lastActive61!==null)resetClock61();return}
         const g=base_2.g
         if(g.incident)__aysuFixed61.remaining(g.incident,lastActive61===null?0:(start-lastActive61)/1000)
+        if(g.northWalk)__aysuGrid61.trailTick(g,lastActive61===null?0:(start-lastActive61)/1000)
         lastActive61=start
         // Load the current and adjacent cells before checking contacts.
         world61.stream()
