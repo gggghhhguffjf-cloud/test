@@ -136,7 +136,7 @@
  }
  function filled(g){return chilled.reduce((n,k)=>n+supplies(g,k,true),0)}
  function chill(g,k,take,near){
-   if(!near()||!supplies(g,k,!take)||(!take&&filled(g)>=12)||supplies(g,k,take)>=Number.MAX_SAFE_INTEGER)return false
+   if(!near()||!supplies(g,k,take)||(!take&&filled(g)>=12)||supplies(g,k,!take)>=Number.MAX_SAFE_INTEGER)return false
    const bag=g.bag??={},fridge=g.fridge61??={}
    if(take){fridge[k]--;bag[k]=supplies(g,k)+1}
    else{bag[k]--;fridge[k]=supplies(g,k,true)+1}
