@@ -161,10 +161,12 @@ function magic(scene,player,rescue,geometryAPI,cam,merge61){
       patrol_1.report('assault')
    }else if(hit?.tag==='resident'){
       const p=hit.o
+      Avenue61.offend(p,g)
+      const response=Avenue61.react(p,g,'blow')
       if(impact61(p,points)||w.capacity){
         if(rescue.aid(p,points))p.balance61=100
       }else{
-        p.calling=2.6
+        p.calling=response==='fight'?0:2.6
         patrol_1.report('assault',null,p)
       }
    }

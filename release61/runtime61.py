@@ -912,3 +912,26 @@ span('            const v = (0, signals_1.phase)(j), h = v < 11;', '        }\n 
 """)
 sub("const emergency = col === 1 && !v.yellow && line < (v.s * v.s) / 9 + 0.27 * v.s;", """const emergency = col===1&&!v.yellow&&v.s>.5&&line<v.s*v.s/9+.27*v.s;""")
 p.write_text(s)
+
+sub("                crossing: null,", "                crossing: null,duel61:null,impulse61:null,reaction61:0,balance61:100,")
+sub("            if (p.calling > 0 || p.enchanted) {", """            const reaction61=(p.duel61||p.impulse61)?Avenue61.duel(p,base_1.g,base_1.state,dt,(x,z,ray)=>{
+                if(ray)return !base_1.state.world?.collisionTest(x,z,.04,false,true,1)
+                return findPath.free(x,z)&&!people.some(q=>q!==p&&Math.hypot(q.x-x,q.z-z)<.49)
+            },base_1.toast):null
+            if(reaction61){
+                yaw=reaction61.yaw;walk=reaction61.walk;activity=walk?'walk':'chat'
+                p.calling=Math.max(0,p.calling-dt)
+            }else if (p.calling > 0 || p.enchanted) {""")
+sub('            p.sleeping = night;', '            if(reaction61)p.label=reaction61.label;\n            p.sleeping = night;')
+sub("              a.limbs[1].arm.rotation.x=-1.8*Math.sin(p.reaction61*7)","              // Recoil is composed with the guard below.")
+sub("            if (greets) {\n                a.limbs[1].arm.rotation.x", "            Avenue61.responsePose(p,a)\n            if (greets) {\n                a.limbs[1].arm.rotation.x")
+sub("                m.angry = !!r.angry;","""                m.angry = !!r.angry
+                if(m.angry&&Avenue61.react(p,base_1.g,'insult')==='fight')response+=' Отойди, а то получишь!'""")
+sub("            label = 'Ссора';","            label = 'Ссора';Avenue61.react(p,base_1.g,'insult')")
+sub("            label = 'Принёс извинения';","            label = 'Принёс извинения';p.duel61=null;p.calling=0")
+sub("function opening(p, m) {","""function opening(p, m) {
+    if(p.duel61?.mode==='fight')return 'Стой! Ещё шаг, и я буду защищаться.'
+    if(p.duel61?.mode==='flee')return 'Мне страшно. Не подходи ближе.'
+    if(!m.angry&&p.stress>.52)return 'Мне нужно перевести дух. Ты видел, что только что случилось?'
+""")
+p.write_text(s)

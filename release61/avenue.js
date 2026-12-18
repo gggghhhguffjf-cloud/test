@@ -80,3 +80,76 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
    }
  }
 })(globalThis.Avenue61)
+
+;(function(A){
+ A.react=(p,g,kind)=>{
+    const c=p.profile||{},armed=g.kit61?.selected>=4
+    const courage=(c.temper??.45)-.48*(c.fear??.5)
+    const fight=!armed&&(kind==='refusal'||kind==='blow'&&courage>.16||kind==='insult'&&courage>.52)
+    p.duel61={mode:fight?'fight':armed||kind==='blow'||c.fear>.59?'flee':'warn',
+      ttl:fight?7:3.6,cool:.62,wind:0,count:0}
+    p.nav=null
+    return p.duel61.mode
+ }
+ A.offend=(p,g)=>{
+    if(p.index==null)return
+    const m=g.memory[p.index]??={met:false,trust:0,days:{},history:[],seen:g.outfit}
+    if(!m.angry)g.reputation=Math.max(-50,g.reputation-4)
+    m.trust=Math.max(-50,m.trust-18);m.angry=true;m.invite=0
+    m.history.unshift('День '+g.day+' · Отабек поднял на меня руку')
+    m.history.length=Math.min(6,m.history.length)
+ }
+ A.duel=(p,g,state,dt,free,notify)=>{
+   const u=p.duel61,dx=g.x-p.x,dz=g.z-p.z,r=Math.hypot(dx,dz)||.001
+   const move=(vx,vz)=>{
+     const x=p.x+vx*dt,z=p.z+vz*dt
+     if(A.approaching(x,z,p,g.x,g.z,.58)||!free(x,z))return false
+     p.x=x;p.z=z;return true
+   }
+   if(p.impulse61){
+     const j=p.impulse61
+     move(j.x,j.z);j.x*=Math.exp(-8*dt);j.z*=Math.exp(-8*dt)
+     if(Math.abs(j.x)+Math.abs(j.z)<.06)p.impulse61=null
+   }
+   if(!u)return
+   if((u.ttl-=dt)<=0||g.drive||g.cruise||p.emergency||r>8||p.crossing){
+     p.duel61=null;p.nav=null;return
+   }
+   if(g.kit61?.selected>=4){u.mode='flee';u.wind=0}
+   u.cool-=dt
+   let pace=0
+   if(u.mode==='flee')pace=r<5?-2.6:0
+   else if(u.mode==='fight'){
+      if(u.wind>0){
+        const old=u.wind;u.wind+=dt
+        if(old<.3&&u.wind>=.3&&r<1.28&&free((p.x+g.x)/2,(p.z+g.z)/2,true)){
+           if(state.dodge61)notify('Уклонился от удара')
+           else{
+              const guarded=state.block61
+              g.energy=Math.max(0,g.energy-(guarded?1:7))
+              if(!guarded){
+                g.mood=Math.max(0,g.mood-3)
+                const body=state.world?.walker?.state
+                if(body){body.stumble=.32;body.vx+=2*dx/r;body.vz+=2*dz/r}
+              }
+              notify(guarded?'Блок · −1 энергии':p.name+' отвечает ударом · −7 энергии')
+           }
+        }
+        if(u.wind>.6){u.wind=0;u.cool=.96;if(++u.count>=2)u.mode='warn'}
+      }else if(!p.impulse61&&r>1.03)pace=1.78
+      else if(!p.impulse61&&u.cool<=0)u.wind=.001
+   }
+   if(pace&&!move(pace*dx/r,pace*dz/r))pace=0
+   return {yaw:Math.atan2(dx,dz)+(pace<0?Math.PI:0),walk:Math.abs(pace),
+     label:u.mode==='flee'?'Уходит от опасности':u.mode==='warn'?'Просит держаться подальше':'Готов дать отпор'}
+ }
+ A.responsePose=(p,a)=>{
+   const u=p.duel61
+   if(u?.mode==='fight')A.pose(a,u.wind/.6,false,u.count%2,false,.84)
+   if(p.reaction61>0){
+     const f=Math.sin(Math.PI*p.reaction61/.42)
+     a.torso.rotation.x-=.26*f;a.head.rotation.x-=.16*f
+     a.limbs[1].arm.rotation.x-=.72*f
+   }
+ }
+})(globalThis.Avenue61)
