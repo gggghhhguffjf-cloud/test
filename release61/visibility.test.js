@@ -59,6 +59,16 @@ async function test(){
  for(let i=0;i<128;i++)assert.equal(sector.instanceColor.array[i*3],i/128)
  scene.onBeforeRender(r,scene,cam)
  assert.equal(sector.count,keep)
+ const full=new T.InstancedMesh(geometry,m.material,512)
+ for(let i=0;i<512;i++){
+   full.setMatrixAt(i,new T.Matrix4().makeTranslation(i%8-4,0,-30))
+   full.setColorAt(i,new T.Color(0,1,0))
+ }
+ cam.rotation.y=0;cam.updateMatrixWorld()
+ stats.attach(full);scene.onBeforeRender(r,scene,cam)
+ assert.equal(full.count,512)
+ assert(stats.acceptedGroups>=8&&stats.sphereTests<=n+128)
+ console.log('Whole group fast path:',stats.acceptedGroups,'groups accepted')
  console.log('145 visibility passes matched brute force including shadows, secondary cameras and stable buffer reuse')
 }
 test().catch(e=>{console.error(e.message);process.exitCode=1})
