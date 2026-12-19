@@ -63,3 +63,20 @@ const officer={}
 assert(!impact61(officer,70));assert.equal(officer.balance61,30)
 assert(impact61(officer,30));assert.equal(officer.balance61,0)
 console.log("Combo window, stamina, strength, guard, recovery and balance passed")
+{
+ const {needsReload61}=require('./kit')
+ const old={kit61:{selected:4}}
+ assert.equal(needsReload61(old),false)
+ for(const item of items61.slice(1)){
+    const g={}
+    assert.equal(needsReload61(g),false)
+    assert(pay61(g,item.id,false,()=>true,()=>true))
+    assert(draw61(g,item.id))
+    assert.equal(needsReload61(g),false)
+    spend61(g)
+    assert.equal(needsReload61(g),!!item.capacity)
+    g.kit61.stock[item.id].reserve=0
+    assert.equal(needsReload61(g),false)
+ }
+ console.log('R opens equipment except when the equipped gun can reload')
+}

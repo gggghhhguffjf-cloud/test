@@ -1068,3 +1068,17 @@ d=d.replace("const line=h?'E · '","const melody=globalThis.__aysuWorld61Active?
 d=d.replace("        interact()\n     }","        if(!globalThis.__aysuWorld61Active?.playGarden())interact()\n     }")
 q.write_text(d)
 p.write_text(s)
+
+sub("(base_1.state.panel === 'relics' && e.code === 'KeyX')", "(base_1.state.panel === 'relics' && !e.repeat && (e.code === 'KeyR' || e.code === 'KeyX'))")
+sub("    if(e.code==='KeyX')act('city:armory')\n    if(e.code==='KeyR')act('city:reload')","""    if(!e.repeat&&(e.code==='KeyX'||e.code==='KeyR')){
+        act(e.code==='KeyR'&&globalThis.__aysuKit61.reloadable()?'city:reload':'city:armory')
+    }""")
+sub("        else if (op === 'armory')","""        else if(op==='counter61')globalThis.__aysuKit61.open(true)
+        else if (op === 'armory')""")
+sub("        ['Снаряжение', 'X'],","        ['Оружие', 'R / X'],")
+sub("        ['Перезарядка', 'R'],","        ['Перезарядка неполного магазина', 'R'],")
+sub("tool('armory','Снаряжение · X','BriefcaseBusiness')+","""'<button class="hudbtn glass gearShortcut61" title="Оружие · X" aria-label="Оружие" data-do="city:armory"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h20v5h-9v4H9l-1 5H3l2-9H2zm7 5v4m8-9V4m-11 4h5"/></svg><span>Оружие</span></button>'+""")
+sub("<span><kbd>R</kbd>Оружие</span><span><kbd>F</kbd>Эффект</span>", """<span><kbd>'+ (globalThis.__aysuKit61.reloadable()?'X</kbd>Оружие</span><span><kbd>R</kbd>Перезарядка':'R</kbd>Оружие')+'</span><span><kbd>F</kbd>'+(base_2.g.kit61?.selected>=4?'Выстрел':'Удар')+'</span>""")
+s=s.replace("'city:armory', 'Снаряжение', 'BriefcaseBusiness'", "'city:armory', 'Оружие', 'BriefcaseBusiness'")
+s=s.replace("Снаряжение открывается клавишей X. F — удар или выстрел, R — перезарядка.","R или X открывает оружие. Если в магазине не хватает патронов и есть запас, R перезаряжает. F — удар или выстрел.")
+p.write_text(s)

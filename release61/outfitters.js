@@ -45,5 +45,13 @@
     pads.push({x:store.x+x,z:store.z+4.56,hit})
     solid(store,x,4.56,1.07,.18,2.22)
  }
+ // Gun rack behind the counter, on the aisle-facing side of the shelving.
+ const rack61=new T.Group()
+ rack61.name='rangeDisplay61'
+ rack61.position.set(-3.65,.95,4.26)
+ store.group.add(rack61)
+ putStore('trim',-3.65,1.75,4.45,4.71,1.77,.11)
+ for(const h of [1.16,1.94])putStore('wood',-3.65,h,4.34,4.72,.09,.42)
+ solid(store,-3.65,4.39,4.72,.52,2.63)
  store.flush()
  globalThis.__aysuKit61?.targets(pads)

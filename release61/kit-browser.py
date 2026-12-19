@@ -40,7 +40,7 @@ def run(p,url):
         prompt.filter(has_text='Асель').tap(timeout=19000)
         p.wait_for_function("()=>__qa.state.panel==='kit-store'",timeout=14000)
     def gear(i):
-        p.keyboard.press('KeyX')
+        p.keyboard.press('KeyR' if i%2 else 'KeyX')
         click('city:pick'+str(i))
         p.wait_for_function("i=>__qa.g.kit61.selected===i&&!__qa.state.panel",arg=i,timeout=11000)
     def shot(name):
@@ -53,7 +53,15 @@ def run(p,url):
         assert report['warmup']['equipmentPasses']>=1
         # A test wallet only. No inventory, scores, NPC or ammunition assignments.
         p.evaluate("__qa.g.money=6000")
-        p.keyboard.press('KeyX')
+        p.keyboard.press('KeyR')
+        p.wait_for_function("()=>__qa.state.panel==='relics'",timeout=12000)
+        assert panel.locator('.gearItem61').count()==8
+        assert 'Нож «Кромка»' in panel.inner_text() and 'Пистолет «Порт»' in panel.inner_text()
+        shot('empty')
+        p.keyboard.press('KeyR')
+        p.wait_for_function("()=>!__qa.state.panel",timeout=9500)
+        p.locator('#cityActions [data-do="city:armory"]').tap(timeout=16000)
+        p.wait_for_function("()=>__qa.state.panel==='relics'",timeout=11000)
         assert not panel.locator('[data-do^="city:buy"]').count()
         click('target:region-outfitters61')
         assert p.evaluate("__qa.g.target==='region-outfitters61'")
@@ -98,6 +106,7 @@ def run(p,url):
             money=p.evaluate('__qa.g.money')
             click('city:buy'+str(i))
             assert p.evaluate('__qa.g.money')==money-price,i
+            assert p.evaluate('__qa.g.kit61.selected')==i
         print('All eight purchases passed',flush=True)
         click('city:ammo4')
         click('close')

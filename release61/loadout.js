@@ -3,30 +3,46 @@ const counter61=()=>!!globalThis.__aysuPlaces60Active?.canUse('kit-counter')
 let gallery61=[]
 globalThis.__aysuKit61={
   targets:v=>{gallery61=v},open:armory,
+  reloadable:()=>canCast()&&needsReload61(g),
   award:(i,j)=>reward61(g,i,j)
 }
 function armory(shop=false){
  if(state.swapping||state.mode!=='play'||(shop&&!counter61()))return
- const k=kit61(g),list=[]
- if(shop){
-   for(const w of items61.slice(1)){
-     const s=k.stock[w.id]
-     if(!s)list.push(button('city:buy'+w.id,w.name+' · '+w.price+' ₽','ShoppingBasket','row',true))
+ const k=kit61(g),list=[],stock=k.stock
+ const heading=t=>'<h3 class="gearTitle61">'+t+'</h3>'
+ const acquired=w=>{
+   const s=stock[w.id]
+   const status=w.capacity?' · '+s.loaded+' / '+s.reserve:''
+   return button('city:pick'+w.id,w.name+status+(w.id===k.selected?' · в руках':''),k.selected===w.id?'Check':'ChevronRight','row',true)
+ }
+ if(!shop){
+   list.push(counter61()?button('city:counter61','Асель · купить оружие и патроны','ShoppingBasket','row gearGPS61'):
+     button('target:region-outfitters61','Маршрут в «Рубеж» · '+Math.round(Math.hypot(g.x+28,g.z-412))+' м','MapPin','row gearGPS61'))
+   if(k.selected||Object.keys(stock).length){
+     list.push(heading('В рюкзаке'),button('city:pick0',k.selected?'Убрать оружие':'Без оружия',k.selected?'ChevronRight':'Check'))
+     for(const w of items61.slice(1))if(stock[w.id])list.push(acquired(w))
+   }
+ }
+ for(const type of [false,true]){
+   const rows=items61.slice(1).filter(w=>!!w.capacity===type&&(shop||!stock[w.id]))
+   if(!rows.length)continue
+   list.push(heading((type?'Огнестрельное':'Холодное')+' оружие'+(shop?'':' · в продаже')))
+   for(const w of rows){
+     const s=stock[w.id]
+     if(!shop){
+       const mission=['','Прилив · 1','Красная дуга · 1','','Прилив · 2','Красная дуга · 2'][w.id]
+       list.push('<div class="gearItem61"><span>'+w.name+(mission?'<small>Также за задание «'+mission+'»</small>':'')+'</span><b>'+w.price+' ₽</b></div>')
+     }else if(!s)list.push(button('city:buy'+w.id,w.name+' · '+w.price+' ₽','ShoppingBasket','row',true))
      else if(w.capacity)list.push(button('city:ammo'+w.id,w.name+' · +'+w.capacity+' патр. за 35 ₽','Package','row',true))
      else list.push('<small>'+w.name+' · куплено</small>')
    }
- }else{
-   for(const w of items61){
-     const s=k.stock[w.id]
-     if(w.id&&!s)continue
-     list.push(button('city:pick'+w.id,w.name+(w.capacity?' · '+s.loaded+' / '+s.reserve:'')+(s?' · '+s.source:''),k.selected===w.id?'Check':'ChevronRight','row',true))
-   }
-   list.push(button('target:region-outfitters61','Проложить маршрут до «Рубежа»','MapPin'))
-   if(g.ownedRelics?.length)list.push('<small>Старая коллекция · '+g.ownedRelics.length+' сувениров. Бонусов нет.</small>')
  }
- panel(shop?'kit-store':'relics',shop?'Рубеж · Асель':'Снаряжение',
-   '<div class="townCash"><span>'+g.money+' ₽</span><span>Попаданий в тире · '+k.practice+'</span></div><p>'+
-   (shop?'Покупки попадут в рюкзак. Справа от стойки три мишени.':'Пополнить запас можно у Асель в Деловом квартале. Снаряжение также выдают за задания двух группировок.')+
+ if(!shop&&g.ownedRelics?.length)list.push('<small>Старая коллекция · '+g.ownedRelics.length+' сувениров. Бонусов нет.</small>')
+ const tip=shop?'После покупки оружие сразу в руках. Тир справа от прилавка.':
+   (Object.keys(stock).length?'Выбери оружие из рюкзака. ':'Оружия в рюкзаке пока нет. ')+
+   (counter61()?'Поговори с Асель у прилавка.':'Войди в «Рубеж» и подойди к Асель слева от входа. Ещё оружие дают за задания группировок.')
+ panel(shop?'kit-store':'relics',shop?'Рубеж · Асель':'Оружие',
+   '<div class="townCash"><span>'+g.money+' ₽</span><span>Попаданий в тире · '+k.practice+'</span></div><p>'+tip+
    '</p><div class="stack">'+list.join('')+button('close','Закрыть','ArrowLeft')+'</div>')
 }
 function buyRelic(id,ammo=false){
@@ -35,6 +51,7 @@ function buyRelic(id,ammo=false){
    toast(g.money<(ammo?35:items61[id]?.price)?'Недостаточно денег':'Запас уже полон')
    return
  }
+ if(!ammo&&draw61(g,id))state.world.effects.reset()
  cue('delivery');save();armory(true)
 }
 function pick(i){
@@ -57,6 +74,15 @@ function magic(scene,player,rescue,geometryAPI,cam,merge61){
  cup.position.set(-3,-230,8)
  hand.add(cup)
  const models=items61.slice(1).map(w=>displayItem61(w,geometryAPI,merge61))
+ // Reuse the handheld models on the two physical shelves at the shooting range.
+ const display=scene.getObjectByName('rangeDisplay61')
+ if(display)for(let i=0;i<models.length;i++){
+   const prop=models[i].clone()
+   prop.position.set((i%4-1.5)*1.04,i<4?.45:1.22,0)
+   prop.rotation.y=-Math.PI/2
+   prop.scale.setScalar(1.13)
+   display.add(prop)
+ }
  for(const m of models){m.visible=false;rack.add(m)}
  let ready=0,pulse=0,reloading=0,held=-1,aim=false,action='',pressed=false,blink=0,mark=null
  const readout=document.createElement('aside')
