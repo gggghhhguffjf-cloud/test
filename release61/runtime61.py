@@ -1108,3 +1108,11 @@ span("    if(level>1.5){\n      vec3 detail=c-.25*(l+r+b+t);", " }\n if(level>.5
     c=max(vec3(0.),clamp(centre+gain*detail,lo-margin,hi+margin));
 """)
 p.write_text(s)
+
+sub("        return new T.MeshStandardMaterial({ map: m, normalMap: n, roughness: 0.84 });","""        m.wrapS=m.wrapT=n.wrapS=n.wrapT=T.RepeatWrapping
+        return Avenue61.masonry(new T.MeshStandardMaterial({map:m,normalMap:n,roughness:.81}),t===tex.red_brick);""")
+p.write_text(s)
+
+sub("scene.fog.far=base_2.opt.far*(1-veil*.78)","scene.fog.far=(base_2.opt.far+198*(1-veil))*(1-veil*.78)")
+sub("scene.fog.color.set(0x27374a).lerp(new T.Color(0xc6d0d5), day);","scene.fog.color.set(0x27374a).lerp(new T.Color(0xad9280).lerp(new T.Color(0x8194a1),noon).lerp(new T.Color(0xa1abb2),veil),day);")
+p.write_text(s)

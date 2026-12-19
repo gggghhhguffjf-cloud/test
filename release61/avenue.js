@@ -292,3 +292,35 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
    return Math.max(.72,Math.min(1,current+step))
  }
 })(globalThis.Avenue61)
+
+;(function(A){
+ // In the batched box meshes only the instance matrix knows the dimensions.
+ // Project at a constant metres-per-repeat density on all six faces.
+ A.masonry=(material,brick=false)=>{
+    const old=material.onBeforeCompile
+    material.customProgramCacheKey=()=>brick?'masonry-brick-v3':'masonry-lime-v3'
+    material.onBeforeCompile=function(shader,renderer){
+      old.call(this,shader,renderer)
+      shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+      #ifdef USE_INSTANCING
+        vec3 scale61=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+        vec3 point61=(instanceMatrix*vec4(position,1.)).xyz;
+        vec2 surface61=abs(normal.y)>.5?scale61.xz:vec2(abs(normal.x)>.5?scale61.z:scale61.x,scale61.y);
+        vec2 detail61=uv*surface61/${brick?'2.25':'3.05'}+fract(instanceMatrix[3].xz*.1367);
+        #ifdef USE_MAP
+          vMapUv=detail61;
+        #endif
+        #ifdef USE_NORMALMAP
+          vNormalMapUv=detail61;
+        #endif
+        vSoil61=point61.y;
+      #else
+        vSoil61=2.;
+      #endif`)
+      shader.vertexShader='varying float vSoil61;\n'+shader.vertexShader
+      shader.fragmentShader='varying float vSoil61;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        diffuseColor.rgb*=mix(vec3(1.18),vec3(.71,.72,.68),1.-smoothstep(.05,1.5,vSoil61));`)
+    }
+    return material
+ }
+})(globalThis.Avenue61)

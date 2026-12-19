@@ -119,8 +119,27 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
  const box=new T.BoxGeometry(1,1,1),cyl=new T.CylinderGeometry(1,1,1,8),crown=new T.IcosahedronGeometry(1,1),roof=new T.CylinderGeometry(0,1,1,4);
  const neutral=new T.MeshStandardMaterial({color:0xffffff,roughness:.88}),glass=new T.MeshStandardMaterial({color:0x536d78,roughness:.3,metalness:.25}),glow=new T.MeshStandardMaterial({color:0xf0cc90,emissive:0xf0cc90,emissiveIntensity:.3});
  const shapes={box,cyl,crown,ring:new T.TorusGeometry(1,.045,8,48)}
- const groundM=new Map();
- function ground(key){if(!groundM.has(key)){const t=tex[key]?.clone();if(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,1);t.needsUpdate=true}groundM.set(key,new T.MeshStandardMaterial({color:0xffffff,map:t||null,roughness:.95,vertexColors:true}))}return groundM.get(key)}
+ const groundM=new Map()
+ const localMap=key=>{
+   const t=tex[key]?.clone()
+   if(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,1);t.needsUpdate=true}
+   return t||null
+ }
+ const finish=['plastered_wall_02','red_brick'].map((key,i)=>Avenue61.masonry(new T.MeshStandardMaterial({
+    map:localMap(key),normalMap:localMap(key+'-n'),roughness:.79
+ }),!!i))
+ glass.envMap=tex.env;glass.envMapIntensity=.82;glass.roughness=.176;glass.metalness=.45
+
+ function ground(key){
+   if(!groundM.has(key)){
+     const stone=key==='concrete_pavers_02',road=key==='asphalt_02'
+     groundM.set(key,new T.MeshStandardMaterial({
+       color:0xffffff,map:localMap(key),normalMap:localMap(key+'-n'),
+       normalScale:new T.Vector2(.72,.72),roughness:road?.72:stone?.83:.94,vertexColors:true
+     }))
+   }
+   return groundM.get(key)
+ }
  const matrix=new T.Matrix4(),pos=new T.Vector3(),scale=new T.Vector3(),quat=new T.Quaternion(),axis=new T.Vector3(0,1,0),color=new T.Color();
  const spatial=new Map(),active=new Map(),cache=new Map(),stats={colliders:0,loaded:0,peak:0,queued:0,activeNPCs:0,logicalNPCs:0,revision:0,maxBuildMs:0};
  // Permanent contiguous roadway and underlying terrain: collision availability never depends on chunk mesh timing.
@@ -235,7 +254,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
     group.add(face);owned.push(map,face.geometry,face.material)
    }
   }
-  for(const b of s.buildings){const {x,z,w,d,h}=b;put(box,neutral,b.color,x,h/2,z,w,h,d);block(x,z,w,d,h);
+  for(const b of s.buildings){const {x,z,w,d,h}=b;const masonry=finish[+(b.kind==='industry'||b.kind==='village'||(x+z)%7===0)];put(box,masonry,b.color,x,h/2,z,w,h,d);block(x,z,w,d,h);
    put(box,neutral,0xd0c9bb,x,h+.13,z,w+.4,.26,d+.4);
    if(['villas','suburb','village','annex'].includes(b.kind))put(roof,neutral,0x745b4c,x,h+1.3,z,w*.79,2.6,d*.79,Math.PI/4);
    else{for(let y=1.8;y<h-1;y+=3.2){for(let xx=x-w/2+2;xx<x+w/2-1;xx+=3.8)for(const side of [-1,1])put(box,glass,0xffffff,xx,y,z+side*(d/2+.045),2.45,1.65,.09);for(let zz=z-d/2+2;zz<z+d/2-1;zz+=4)for(const side of [-1,1])put(box,glass,0xffffff,x+side*(w/2+.045),y,zz,.09,1.65,2.4)}}
@@ -244,10 +263,10 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
   for(const v of s.venues){
    const {x,z,w,d}=v,wall=0xe3d9c4,trim=0x435456,wood=0x98734b,front=z-d/2;
    owned.push(surface(group,'concrete_pavers_02',x,z,w,d,.03,0xc2b89f).geometry);
-   for(const side of [-1,1]){put(box,neutral,wall,x+side*(w/2-.12),1.6,z,.24,3.2,d);block(x+side*(w/2-.12),z,.24,d,3.2)}
-   put(box,neutral,wall,x,1.6,z+d/2-.12,w,3.2,.24);block(x,z+d/2-.12,w,.24,3.2);
+   for(const side of [-1,1]){put(box,finish[0],wall,x+side*(w/2-.12),1.6,z,.24,3.2,d);block(x+side*(w/2-.12),z,.24,d,3.2)}
+   put(box,finish[0],wall,x,1.6,z+d/2-.12,w,3.2,.24);block(x,z+d/2-.12,w,.24,3.2);
    const half=(w-2.4)/2;
-   for(const side of [-1,1]){const xx=x+side*(1.2+half/2);put(box,neutral,wall,xx,.4,front,half,.8,.24);put(box,glass,0xffffff,xx,1.65,front,half,1.7,.16);put(box,neutral,wall,xx,2.85,front,half,.7,.24);block(xx,front,half,.24,3.2)}
+   for(const side of [-1,1]){const xx=x+side*(1.2+half/2);put(box,finish[0],wall,xx,.4,front,half,.8,.24);put(box,glass,0xffffff,xx,1.65,front,half,1.7,.16);put(box,finish[0],wall,xx,2.85,front,half,.7,.24);block(xx,front,half,.24,3.2)}
    put(box,neutral,trim,x,2.85,front,2.4,.7,.24);
    const top=new T.Mesh(box,neutral);top.position.set(x,3.36,z);top.scale.set(w+.4,.22,d+.4);group.add(top);
    const cv=document.createElement('canvas');cv.width=768;cv.height=128;const ctx=cv.getContext('2d');ctx.fillStyle='#26393d';ctx.fillRect(0,0,768,128);ctx.font='bold 45px Arial';ctx.textAlign='center';ctx.fillStyle='#f4e5c7';ctx.fillText(v.name,384,80,740);const st=new T.CanvasTexture(cv);st.colorSpace=T.SRGBColorSpace;const sg=new T.PlaneGeometry(8,1.33),sm=new T.MeshBasicMaterial({map:st,side:T.DoubleSide}),sign=new T.Mesh(sg,sm);sign.position.set(x,2.85,front-.15);group.add(sign);owned.push(sg,sm,st);
