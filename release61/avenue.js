@@ -278,3 +278,17 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
    m.renderOrder=3;m.name='impact-glass';pane.add(m)
  }
 })(globalThis.Avenue61)
+
+;(function(A){
+ // Keep the chosen graphics tier and respect manual sub-native settings.
+ A.pixelRatio=(w,h,dpr,opt,scale,limit)=>{
+   const cap=opt.res>=130?12e6:opt.res>=100?5e6:2.2e6
+   const device=Math.min(opt.res>=100?2.25:2,dpr)
+   return Math.min(device*opt.res*Math.max(.72,scale)/100,limit/Math.max(w,h),Math.sqrt(cap/(w*h)))
+ }
+ A.adjustScale=(current,slow,n)=>{
+   if(!n)return current
+   const step=slow/n>.35?-.07:slow/n<.025?.035:0
+   return Math.max(.72,Math.min(1,current+step))
+ }
+})(globalThis.Avenue61)

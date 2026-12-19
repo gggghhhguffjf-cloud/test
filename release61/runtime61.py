@@ -1082,3 +1082,29 @@ sub("<span><kbd>R</kbd>Оружие</span><span><kbd>F</kbd>Эффект</span>"
 s=s.replace("'city:armory', 'Снаряжение', 'BriefcaseBusiness'", "'city:armory', 'Оружие', 'BriefcaseBusiness'")
 s=s.replace("Снаряжение открывается клавишей X. F — удар или выстрел, R — перезарядка.","R или X открывает оружие. Если в магазине не хватает патронов и есть запас, R перезаряжает. F — удар или выстрел.")
 p.write_text(s)
+
+# Cycle 03. Sharpen only resolved, locally consistent texture detail. Do not
+# resample the UI or add a full-screen copy to the native low preset.
+sub("    { res: 85, hdTextures: false, textureTier: 0, anisotropy: 4,", "    { res: 100, hdTextures: false, textureTier: 0, anisotropy: 8,")
+sub("    bright: 100,", "    bright: 100, sharpness61:58,")
+sub("        slide('bright', 'Яркость', 65, 140) +", """        slide('bright', 'Яркость', 65, 140) +
+        slide('sharpness61','Резкость при сглаживании и эффектах',0,100,'%',1) +""")
+span('        let ratio = (Math.min(2, devicePixelRatio)', '        let w = Math.max(1, Math.floor(innerWidth * ratio))', """        const ratio=Avenue61.pixelRatio(innerWidth,innerHeight,devicePixelRatio,base_2.opt,renderScale,renderer.capabilities.maxTextureSize)
+""")
+span("                const next = Math.max(.5, Math.min(1, renderScale", "                if (next !== renderScale)", """                const next=Avenue61.adjustScale(renderScale,slowFrames,measuredFrames)
+""")
+sub("            smoothAA: { value: 0 },","            smoothAA: { value: 0 }, edgeStrength61:{value:.58},")
+sub(" uniform float intensity,level,aspect,time,rain,tanHalf,daylight,smoothAA;"," uniform float intensity,level,aspect,time,rain,tanHalf,daylight,smoothAA,edgeStrength61;")
+sub("        u.smoothAA.value = base_1.opt.aa ? 1 : 0;", """        u.smoothAA.value = base_1.opt.aa ? 1 : 0;
+        u.edgeStrength61.value=Math.max(0,Math.min(1,(base_1.opt.sharpness61??58)*.01));""")
+sub(" if(smoothAA>.5){"," if(smoothAA>.5||edgeStrength61>.001){")
+span("    if(level>1.5){\n      vec3 detail=c-.25*(l+r+b+t);", " }\n if(level>.5){\n vec2 sc", """    vec3 lo=min(c,min(min(l,r),min(b,t))),hi=max(c,max(max(l,r),max(b,t)));
+    float contrast=luma(hi-lo);
+    float lx=abs(luma(l-r)),ly=abs(luma(t-b));
+    vec3 centre=mix(c,lx>ly?(b+t)*.5:(l+r)*.5,.125*smoothAA*smoothstep(.07,.32,min(lx,ly)));
+    float gain=edgeStrength61*(1.-.8*smoothstep(.064,.32,contrast));
+    vec3 detail=centre-.25*(l+r+b+t);
+    vec3 margin=min((hi-lo)*.19,vec3(.018));
+    c=max(vec3(0.),clamp(centre+gain*detail,lo-margin,hi+margin));
+""")
+p.write_text(s)
