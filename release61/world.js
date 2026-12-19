@@ -4,10 +4,100 @@
 const grid=globalThis.__aysuGrid61;if(!grid||!Array.isArray(grid.layouts)||!Array.isArray(grid.districts))throw new Error('world61 requires grid61 before initialization');
 const {layouts,districts,inside,position,population,map,STEP,MINX,MAXX,MINZ,MAXZ}=grid;
 const START=MINZ,END=MAXZ,WIDTH=MAXX-MINX,COUNT=layouts.length;
+// Three stops around the old park's running paths and one garden per outer district.
+const motifs=['Солнечная орбита','Медный дождь','Голос ветра']
+const stops=[[-61,183],[-37,202],[-22,183]].map(([x,z],variant)=>({x,z,variant,local:true,name:motifs[variant],id:'region-music-'+variant}))
+const gardens=new Map()
+for(const d of districts){
+ const cells=layouts.filter(s=>!s.excluded&&s.district===d.id)
+   .sort((a,b)=>Number(!a.venues.length)-Number(!b.venues.length)||a.i-b.i)
+ search: for(const s of cells)for(const dx of [98,200,42,257])for(const dz of [39,252,94,205]){
+   const x=s.x+dx,z=s.z+dz
+   if([...s.buildings,...s.fields,...s.features,...s.venues,...s.trees].some(o=>Math.abs(x-o.x)<(o.w||6)/2+14&&Math.abs(z-o.z)<(o.d||6)/2+14))continue
+   const variant=d.id%3,site={x,z,variant,i:s.i,name:motifs[variant]+' · '+d.name,id:'region-garden-'+d.id}
+   gardens.set(s.i,site);stops.push(site);break search
+ }
+}
+function garden(site,place,block){
+ const {x,z,variant:n,local}=site
+ const B=(c,u,y,v,w,h,d,yaw=0)=>place('box',c,x+u,y,z+v,w,h,d,yaw)
+ const C=(c,u,y,v,r,h)=>place('cyl',c,x+u,y,z+v,r,h,r)
+ const orb=(c,u,y,v,r,h=r)=>place('crown',c,x+u,y,z+v,r,h,r)
+ const stone=0xc5b499,bronze=0xb57842,iron=0x314349,brass=0xe9b95f,wood=0xa16b43
+ const R=local?4.2:10.4
+ C(0xdecfb9,0,-.03,0,R,.116)
+ C(0x795948,0,.041,0,2.21,.036)
+ C(stone,0,.062,0,2.08,.03)
+ for(let i=0;i<24;i++){
+   const a=i*Math.PI/12,r=i%3?1.93:1.84
+   B(i%3?bronze:iron,Math.sin(a)*r,.083,Math.cos(a)*r,.065,.02,i%3?.16:.34,a)
+ }
+ if(n===0){
+   C(iron,0,.19,0,1.08,.26);C(brass,0,.34,0,.95,.05)
+   C(stone,0,.6,0,.65,.5);C(bronze,0,.92,0,.81,.15)
+   for(const j of [-1,0,1])place('ring',j?bronze:brass,x,2.32,z,1.33,.99+Math.abs(j)*.16,1.33,j*1.06)
+   orb(brass,0,2.32,0,.49);C(iron,0,2.1,0,.046,2.66)
+   block(x,z,2.04,2.04,3.66)
+ }else if(n===1){
+   C(iron,0,.19,0,1.51,.23);C(stone,0,.345,0,1.62,.17)
+   C(0x418690,0,.431,0,1.46,.04)
+   for(const [y,r] of [[1.19,.86],[1.95,.45]]){
+     C(bronze,0,y-.42,0,r*.32,.84);C(iron,0,y-.13,0,r*.74,.2);C(bronze,0,y,0,r,.12)
+     C(0x86bac0,0,y+.06,0,r*.95,.028)
+     for(let i=0;i<12;i++)C(0xa4d7de,r*Math.sin(i*Math.PI/6),y-.36,r*Math.cos(i*Math.PI/6),.024,.79)
+   }
+   orb(brass,0,2.22,0,.19)
+   block(x,z,2.91,2.91,2.45)
+ }else{
+   for(const u of [-1.2,1.2]){
+     C(stone,u,.25,0,.32,.43);C(iron,u,1.65,0,.135,2.8)
+     orb(brass,u,3.28,0,.12)
+   }
+   B(wood,0,3.08,0,3.2,.22,.52)
+   B(iron,0,.25,0,2.5,.38,.61)
+   for(let j=0;j<9;j++){
+     const u=(j-4)*.225,h=1.04+.116*j
+     C(iron,u,2.84,0,.012,.32);C(j%2?brass:bronze,u,2.71-h/2,0,.078,h)
+     C(iron,u,2.7-h,0,.08,.027)
+   }
+   block(x,z,2.89,.57,3.3)
+ }
+ for(const sign of [-1,1]){
+   const a=sign*(R-.69)
+   for(const j of [-1,1]){
+     const v=j*(local?1.03:3.7)
+     C(stone,a,.31,v,.51,.59);C(iron,a,.59,v,.54,.09)
+     orb(0x486436,a,.82,v,.47,.37)
+     for(let k=0;k<8;k++)orb([0xffcc79,0xb92e5e,0xf2dbda][n],a+.32*Math.sin(k*.79),1.1+.057*Math.cos(k*4),v+.32*Math.cos(k*.79),.11)
+     block(x+a,z+v,.91,.91,1.1)
+   }
+   if(local)continue
+   // Trellises, slatted benches, tree canopies and litter baskets.
+   const v=sign*7.33
+   for(const s of [-1,1]){
+     for(const d of [-1,1]){
+       B(wood,s*3.9,1.59,v+d*1.3,.2,3.2,.2)
+       block(x+s*3.9,z+v+d*1.3,.23,.23,3.2)
+       B(iron,s*1.97+d*.86,.33,v,.09,.58,.56)
+     }
+     for(let j=-2;j<=2;j++)B(wood,s*1.97,.63,v+j*.123,2.27,.07,.1)
+     for(let j=0;j<3;j++)B(wood,s*1.97,.8+j*.13,v+sign*.31,2.27,.1,.09)
+     block(x+s*1.97,z+v,2.32,.71,1.2)
+     B(wood,0,3.18,v+s*1.3,8.91,.19,.18)
+     C(0x52402f,s*7,2.4,v,.29,4.8);block(x+s*7,z+v,.57,.57,5)
+     for(let k=0;k<6;k++)orb([0x427345,0x527341,0x737f48][(k+n)%3],s*7+Math.cos(k*2.3)*1.3,5.1+Math.sin(k*3),v+Math.sin(k*2.3)*1.4,1.89,1.69)
+   }
+   C(iron,0,.48,v,.32,.91);C(bronze,0,.93,v,.35,.08);C(0x131c1e,0,.974,v,.21,.03)
+   block(x,z+v,.65,.65,1)
+   for(let j=-10;j<=10;j++)B(wood,j*.418,3.35,v,.12,.17,3.64)
+ }
+}
+
 function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
  const root=new T.Group();root.name='world61';scene.add(root);
  const box=new T.BoxGeometry(1,1,1),cyl=new T.CylinderGeometry(1,1,1,8),crown=new T.IcosahedronGeometry(1,1),roof=new T.CylinderGeometry(0,1,1,4);
  const neutral=new T.MeshStandardMaterial({color:0xffffff,roughness:.88}),glass=new T.MeshStandardMaterial({color:0x536d78,roughness:.3,metalness:.25}),glow=new T.MeshStandardMaterial({color:0xf0cc90,emissive:0xf0cc90,emissiveIntensity:.3});
+ const shapes={box,cyl,crown,ring:new T.TorusGeometry(1,.045,8,48)}
  const groundM=new Map();
  function ground(key){if(!groundM.has(key)){const t=tex[key]?.clone();if(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,1);t.needsUpdate=true}groundM.set(key,new T.MeshStandardMaterial({color:0xffffff,map:t||null,roughness:.95,vertexColors:true}))}return groundM.get(key)}
  const matrix=new T.Matrix4(),pos=new T.Vector3(),scale=new T.Vector3(),quat=new T.Quaternion(),axis=new T.Vector3(0,1,0),color=new T.Color();
@@ -53,6 +143,9 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
  }
  joinSurfaces(base,[])
  // Old northern city is reached directly at z=1110 along its existing central road.
+ function ornament(site,put,block){
+  garden(site,(shape,c,x,y,z,w,h,d,yaw)=>put(shapes[shape],neutral,c,x,y,z,w,h,d,yaw),block)
+ }
  function build(s){
   const start=performance.now(),group=new T.Group(),batch=new Map(),owned=[],colliders=[],rooms=[];group.name='world61-'+s.i;
   function put(geo,m,c,x,y,z,w,h,d,yaw=0){const key=geo.uuid+m.uuid+':'+Math.floor((x-s.x)/150);let b=batch.get(key);if(!b)batch.set(key,b={geo,m,items:[],colors:[]});matrix.compose(pos.set(x,y,z),quat.setFromAxisAngle(axis,yaw),scale.set(w,h,d));b.items.push(matrix.clone());b.colors.push(c)}
@@ -87,6 +180,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
     block(bx,bz,vertical?.66:2,vertical?2:.66,1.1)
    }
   }
+  if(gardens.has(s.i))ornament(gardens.get(s.i),put,block)
   for(const line of grid.transitLines){
    if(line.z!==s.z&&line.z!==s.z+STEP)continue
    const sign=s.z===line.z?1:-1
@@ -150,6 +244,24 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   stats.maxBuildMs=Math.max(stats.maxBuildMs,performance.now()-start);
   return {group,colliders,owned,s,rooms};
  }
+ // The original town is not streamed. Its structures share four draws, with
+ // the same frustum test and collision buckets as other fixed town furniture.
+ const gardenBatch=new Map()
+ for(const site of stops)if(site.local){
+   ornament(site,(geo,m,c,x,y,z,w,h,d,yaw=0)=>{
+     let b=gardenBatch.get(geo)
+     if(!b)gardenBatch.set(geo,b=[])
+     b.push([matrix.compose(pos.set(x,y,z),quat.setFromAxisAngle(axis,yaw),scale.set(w,h,d)).clone(),c])
+   },(x,z,w,d,h)=>solids.push({x,z,a:w/2,b:d/2,h}))
+ }
+ for(const [geo,items] of gardenBatch){
+   const mesh=new T.InstancedMesh(geo,neutral,items.length)
+   mesh.name='music-garden'
+   items.forEach(([a,c],i)=>{mesh.setMatrixAt(i,a);mesh.setColorAt(i,color.setHex(c))})
+   mesh.computeBoundingSphere();mesh.receiveShadow=true;root.add(mesh)
+   globalThis.__aysuVisibility61?.attach(mesh)
+ }
+ gardenBatch.clear()
  function index(a,adding){
   for(const o of a.colliders){
    for(let x=Math.floor((o.x-o.a)/16);x<=Math.floor((o.x+o.a)/16);x++)
@@ -281,6 +393,10 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
 }
 const old=globalThis.__aysuRegion;
 if(old){const insideOld=old.inside,mapOld=old.map;old.inside=(x,z)=>insideOld(x,z)||inside(x,z);old.map=(...args)=>{mapOld(...args);map(...args)};for(const v of grid.stops61)old.publicRows.push([v.id,v.name,v.sym,v.x,v.z]);for(const s of districts){old.points.push(s.point);old.publicRows.push([s.point.id,s.point.name,s.point.sym,s.point.x,s.point.z])}for(const s of layouts)for(const v of s.venues){old.publicRows.push([v.id,v.name,v.kind==='cafe'?'Coffee':'Store',v.x,v.z]);}}
-const api={START,END,WIDTH,STEP,COUNT,layouts,districts,inside,position,population,create,route:grid.route,road:grid.road};
+if(old)for(const p of stops){
+ p.sym='Trees';p.description=p.local?'Музыкальная прогулка по Северному парку.':'Городской сад с музыкальной скульптурой.'
+ old.points.push(p);old.publicRows.push([p.id,p.name,p.sym,p.x,p.z])
+}
+const api={garden,stops,START,END,WIDTH,STEP,COUNT,layouts,districts,inside,position,population,create,route:grid.route,road:grid.road};
 globalThis.__aysuWorld61=api;if(typeof module!=='undefined')module.exports=api;
 })();
