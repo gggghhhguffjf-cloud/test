@@ -1019,3 +1019,15 @@ sub("arm.rotation.x = -0.21;\n                arm.rotation.z = s * 0.14;", """co
 sub("        const blink = Math.max(0, 1 - Math.abs(cycle - 2.6) / 0.114);","""        const blink = Avenue61.beat(cycle,2.498,2.588,2.746);""")
 sub("0.34 + 0.25 * Math.sin(t * 1.11) + blink * 0.26;", """0.32 + .16*Math.sin(t*1.11)+blink*.26+(base_1.g.incident?.activeRemaining>0?.19:0);""")
 p.write_text(s)
+
+sub("                    opacity: 0.26,\n                    depthWrite: false,\n                    metalness: 0.25,", """                    opacity: 0.21,
+                    depthWrite: false,
+                    forceSinglePass:true,
+                    metalness: 0.08,""")
+sub("        m.castShadow = i < 2;\n        m.receiveShadow = i < 2;", """        m.castShadow=i<2;m.receiveShadow=i<2
+        m.userData.bodyClass61=i
+        if(i===3)m.name='glazing'""")
+p.write_text(s)
+
+sub("    const skin61=await import('three')","    const skin61=await import('three')\n    globalThis.Avenue61.coat=skin61.MeshPhysicalMaterial")
+p.write_text(s)
