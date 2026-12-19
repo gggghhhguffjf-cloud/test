@@ -97,7 +97,11 @@ def play(page):
             assert end['shifts']==start['shifts']+1
             assert end['boss']['memory'][-1]['reason']=='рабочая смена'
             walk(0,-29.45)
-            walk(1,700.48)
+            # Go behind the manager at (-28,700.10), then round the
+            # return wall. Keep every move under normal player collision.
+            walk(1,701.38)
+            walk(0,-26.77)
+            walk(1,700.27)
             walk(0,-24.1)
             walk(1,702.45)
             station('office-boss')
