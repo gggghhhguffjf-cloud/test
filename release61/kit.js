@@ -13,10 +13,15 @@ const items61=[
 ].map(([name,price,capacity,reach,period,points],id)=>({id,name,price,capacity,reach,period,points}))
 function kit61(g){
  const k=g.kit61??={selected:0,stock:{},rewards:{},practice:0}
+ k.stock??={};k.rewards??={};k.practice??=0;k.selected??=0
  if(k.selected&&(!items61[k.selected]||!k.stock[k.selected]))k.selected=0
  // Preserve the collection but retire the active legacy effects.
  if(g.artifact)g.artifact=0
  return k
+}
+function needsReload61(g){
+ const k=kit61(g),w=items61[k.selected],s=k.stock[k.selected]
+ return !!(w.capacity&&s&&s.loaded<w.capacity&&s.reserve>0)
 }
 function issue61(g,id,source){
  const k=kit61(g),w=items61[id]
@@ -64,7 +69,7 @@ function refill61(g){
  s.reserve-=n;s.loaded+=n
  return n
 }
-if(typeof module!=='undefined'&&typeof window==='undefined')module.exports={items61,kit61,issue61,reward61,pay61,draw61,spend61,refill61}
+if(typeof module!=='undefined'&&typeof window==='undefined')module.exports={items61,kit61,needsReload61,issue61,reward61,pay61,draw61,spend61,refill61}
 
 // Combat timers live on the 60 Hz simulation clock. Saving never grants a
 // weapon or carries a transient combo, dodge or block into another game.

@@ -73,3 +73,12 @@
 
 .bulletin61 { width:100%; height:auto; aspect-ratio:2; display:block; margin:0 auto 12px; border-radius:9px }
 #panel .report .bulletin61 { max-width:340px }
+
+#panel .gearTitle61{margin:12px 0 3px;color:#f7c06b;font:800 12px Man;letter-spacing:.1em;text-transform:uppercase}
+#panel .gearItem61{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid #fff2;font:600 15px Man;color:#f4efde}
+#panel .gearItem61 b{white-space:nowrap;font-variant-numeric:tabular-nums;color:#d8e6d4}
+#panel .gearItem61 small{display:block;color:#b7c6c4;font-size:12px}
+#panel .gearGPS61{color:#ffda90;border:1px solid #ffc76a66;background:#ffd18512}
+#hud #cityActions .gearShortcut61{height:44px;width:auto;border-radius:24px;padding:0 14px;gap:7px;font:800 13px Man;color:#ffda90}
+#hud.touch #cityActions .gearShortcut61{height:43px;width:43px;padding:0}
+#hud.touch .gearShortcut61 span{display:none}
