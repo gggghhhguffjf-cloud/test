@@ -67,7 +67,7 @@ function magic(scene,player,rescue,geometryAPI,cam,merge61){
  const view=document.querySelector('#view canvas')
  const allowed=()=>!state.sip61&&!globalThis.__aysuPlaces60Active?.darts.active&&canCast()&&!state.panel&&state.mode==='play'&&!document.hidden&&!document.getElementById('life50')
  const selected=()=>items61[kit61(g).selected]
- let clock=.001,stance=stance61()
+ let clock=.001,stance=stance61(),pending=null,guardMix=0,elapsedStrike=.43,lead=0
  const local=()=>clock
  const ray=new T.Vector3()
  function defend(dodge){
@@ -80,6 +80,11 @@ function magic(scene,player,rescue,geometryAPI,cam,merge61){
    stance.step(dt)
    state.block61=canCast()&&stance.block&&!selected().capacity
    state.dodge61=canCast()?stance.evade:0
+   guardMix+=((stance.block?1:0)-guardMix)*(1-Math.exp(-dt*19))
+   if(pending&&clock>=pending.at){
+     const blow=pending;pending=null
+     if(allowed()&&selected().id===blow.w.id&&!g.drive)contact(blow.w,blow.points,blow.kick)
+   }
    if(pressed&&selected().id===8)attack()
    if(reloading&&clock>=reloading){
      refill61(g);reloading=0;cue('kit-reload');save()
@@ -129,7 +134,24 @@ function magic(scene,player,rescue,geometryAPI,cam,merge61){
    pulse=local();ready=pulse+(alt?.72:w.period)
    state.pose61=action
    cue(w.capacity?'kit-shot':'kit-swing',w.id)
+   if(!w.capacity){
+     elapsedStrike=Avenue61.duration(alt,w.id)
+     lead=!w.id&&stance.combo===2?1:0
+     ready=Math.max(ready,pulse+elapsedStrike)
+     pending={at:pulse+.51*elapsedStrike,w,points,kick:alt}
+     return
+   }
+   contact(w,points,false)
+ }
+ function contact(w,points,kick){
    const hit=target(w)
+   if(hit&&!w.capacity&&hit.tag!=='range'){
+     const victim=hit.o,dx=victim.x-g.x,dz=victim.z-g.z,r=Math.hypot(dx,dz)
+     if(r>(kick?1.56:w.id?w.reach:1.24))return
+     const force=Math.min(3.1,.05*points+(kick?.65:.24))
+     victim.impulse61={x:force*dx/(r||1),z:force*dz/(r||1)}
+     cue('stumble')
+   }
    if(hit?.tag==='range'){
       kit61(g).practice++;blink=pulse+.4;mark=hit.o
       cue('gate',1)
@@ -139,10 +161,12 @@ function magic(scene,player,rescue,geometryAPI,cam,merge61){
       patrol_1.report('assault')
    }else if(hit?.tag==='resident'){
       const p=hit.o
+      Avenue61.offend(p,g)
+      const response=Avenue61.react(p,g,'blow')
       if(impact61(p,points)||w.capacity){
         if(rescue.aid(p,points))p.balance61=100
       }else{
-        p.calling=2.6
+        p.calling=response==='fight'?0:2.6
         patrol_1.report('assault',null,p)
       }
    }
@@ -151,7 +175,7 @@ function magic(scene,player,rescue,geometryAPI,cam,merge61){
  function release(){aim=pressed=false;state.aim61=false}
  function reset(){
     state.sip61=null;cup.visible=false;rack.visible=true
-    release();ready=reloading=blink=pulse=0;held=-1;mark=null
+    pending=null;guardMix=0;release();ready=reloading=blink=pulse=0;held=-1;mark=null
     stance=stance61();state.block61=false;state.dodge61=0
     for(const m of models)m.visible=false
     readout.hidden=ret.hidden=true
@@ -182,34 +206,23 @@ function magic(scene,player,rescue,geometryAPI,cam,merge61){
    if(!allowed())release()
    if(mark){mark.hit.visible=now<blink;if(!mark.hit.visible)mark=null}
    const stock=k.stock[w.id],leg=player.limbs[1].leg,{arm,fore}=player.limbs[0]
-   const age=now-pulse,phase=age/(action==='kick'?.48:.31)
+   const age=now-pulse,phase=age/(action==='fire'?.31:elapsedStrike)
    const arc=pulse&&phase<1?Math.sin(Math.PI*phase):0
    state.aim61=aim
    state.pose61=reloading?'reload':arc?action:aim?'aim':''
-   if(w.capacity||arc||stance.block)player.root.rotation.y=Math.PI-g.yaw
-   if(stance.block){
-     for(const {arm,fore} of player.limbs.slice(0,2)){
-        arm.rotation.x=-.67;fore.rotation.x=-1.94
-     }
-   }else if(stance.evade){
+   if(w.capacity||arc||guardMix>.04)player.root.rotation.y=Math.PI-g.yaw
+   if(stance.evade){
       player.root.position.y-=.095
       player.limbs[1].arm.rotation.z=-.74
-   }else if(w.id||arc){
-      if(w.capacity){
-        arm.rotation.x=reloading?-.28:-(aim?1.38:.82)
-        fore.rotation.x=reloading?-1.8:-(aim?.17:.54)-arc*.18
-        arm.rotation.z=0
-        rack.rotation.x=-arm.rotation.x-fore.rotation.x+(reloading?-.6:arc*.12)
-      }else if(action==='kick'&&arc){
-        leg.rotation.x=-1.49*arc
-      }else if(!w.id&&stance.combo===2&&arc){
-        player.limbs[1].arm.rotation.x=-1.54*arc
-        player.limbs[1].fore.rotation.x=-.38*arc
-      }else{
-        arm.rotation.x=-.22-arc*1.12
-        fore.rotation.x=-.37-arc*.17
-        rack.rotation.x=-arm.rotation.x-fore.rotation.x+.56-arc*.7
-      }
+   }else if(w.capacity){
+      arm.rotation.x=reloading?-.28:-(aim?1.38:.82)
+      fore.rotation.x=reloading?-1.8:-(aim?.17:.54)-arc*.18
+      arm.rotation.z=0
+      rack.rotation.x=-arm.rotation.x-fore.rotation.x+(reloading?-.6:arc*.12)
+   }else{
+      if(w.id){arm.rotation.x=-.22;fore.rotation.x=-.37}
+      if(arc||guardMix>.002)Avenue61.pose(player,arc?phase:1,action==='kick',lead,!!w.id,guardMix)
+      if(w.id)rack.rotation.x=-arm.rotation.x-fore.rotation.x+.56-arc*.7
    }
    readout.hidden=!w.id&&!mark&&!stance.block&&!stance.evade&&!stance.combo
    ret.hidden=!w.capacity
