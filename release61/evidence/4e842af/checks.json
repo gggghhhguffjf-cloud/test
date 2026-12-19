@@ -1,0 +1,116 @@
+{
+  "revision": "4e842afc194a46c32c93a3a9543f7c5d1f043304",
+  "published": "ace36245ec3d816f8076ab13573059a903013c82",
+  "publicUrl": "https://tihiy-bereg-aysu.onrender.com/?v=4e842af",
+  "publishedAt": "2026-12-19T12:07:54.947662Z",
+  "run": "https://github.com/gggghhhguffjf-cloud/test/actions/runs/50484989174",
+  "smoke": 50485444045,
+  "staging": 50485136547,
+  "firstAttempt": {
+    "id": 155775125080,
+    "scenario": "story (exploration)",
+    "failure": "Interrupted after gate 2/5 at (-49.462, 191.645) on the park walk, 148 s limit."
+  },
+  "jobs": [
+    {
+      "name": "story (exploration)",
+      "id": 155776719238,
+      "result": "success"
+    },
+    {
+      "name": "build",
+      "id": 155776719492,
+      "result": "success"
+    },
+    {
+      "name": "performance",
+      "id": 155776719748,
+      "result": "success"
+    },
+    {
+      "name": "test (bulletin-browser)",
+      "id": 155776719834,
+      "result": "success"
+    },
+    {
+      "name": "test (studio-test)",
+      "id": 155776719867,
+      "result": "success"
+    },
+    {
+      "name": "factions",
+      "id": 155776719896,
+      "result": "skipped"
+    },
+    {
+      "name": "story (apartment-test)",
+      "id": 155776719897,
+      "result": "success"
+    },
+    {
+      "name": "test (kit-browser)",
+      "id": 155776719961,
+      "result": "success"
+    },
+    {
+      "name": "unit",
+      "id": 155776719974,
+      "result": "success"
+    },
+    {
+      "name": "story (legacy-browser)",
+      "id": 155776720040,
+      "result": "success"
+    },
+    {
+      "name": "test (playtest)",
+      "id": 155776720058,
+      "result": "success"
+    },
+    {
+      "name": "story (avenue-browser)",
+      "id": 155776720442,
+      "result": "success"
+    },
+    {
+      "name": "story (shift)",
+      "id": 155776720492,
+      "result": "success"
+    },
+    {
+      "name": "test (weather-browser)",
+      "id": 155776720627,
+      "result": "success"
+    },
+    {
+      "name": "story (pub-browser)",
+      "id": 155776720645,
+      "result": "success"
+    },
+    {
+      "name": "story (coach-browser)",
+      "id": 155776720841,
+      "result": "success"
+    },
+    {
+      "name": "soak",
+      "id": 155776720843,
+      "result": "skipped"
+    },
+    {
+      "name": "story (garden-browser)",
+      "id": 155776721044,
+      "result": "success"
+    },
+    {
+      "name": "story (campaign)",
+      "id": 155776745316,
+      "result": "success"
+    },
+    {
+      "name": "story (deliveries)",
+      "id": 155776757565,
+      "result": "success"
+    }
+  ]
+}
