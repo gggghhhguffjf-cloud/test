@@ -694,6 +694,9 @@ sub('    scene.add(player.root, personal);',(src/'portrait-visibility.js').read_
 # geometry (before transparencies), so early depth tests reject covered pixels.
 sub("    hidden.push(lake);","""    lake.renderOrder=998
     dome.renderOrder=999
+    // Keep opaque geometry on depth ties, including the distant shoreline.
+    // Use Three's LessDepth value in builds where the export is tree-shaken.
+    lake.material.depthFunc=dome.material.depthFunc=T.LessDepth??2
     hidden.push(lake);""")
 # Two copies of skyGL are bundled, only the active one is integrated here.
 sky=s.index('function atmosphere(scene, tex, hidden, reflect) {')
