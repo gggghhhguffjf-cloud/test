@@ -1,0 +1,15 @@
+{
+  "job": "https://github.com/gggghhhguffjf-cloud/test/actions/runs/50484989174/job/155775124919",
+  "file": "world61-results/stationary.json",
+  "revision": "4e842afc194a46c32c93a3a9543f7c5d1f043304",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "n": 120,
+  "fps": 5.128,
+  "low1": 1.622,
+  "low01": null,
+  "p95": 483.3,
+  "p99": 550,
+  "calls": 279.19,
+  "peak": 292,
+  "lost": 1.567033333333347
+}

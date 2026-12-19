@@ -1,0 +1,23 @@
+{
+  "viewport": [
+    390,
+    844
+  ],
+  "touch": true,
+  "errors": [],
+  "revision": "21337c72b3ffe6cc07125c9ed229502943d3a3b9",
+  "walk": [
+    {
+      "step": 1,
+      "complete": false
+    },
+    {
+      "step": 2,
+      "complete": false
+    },
+    {
+      "step": 0,
+      "complete": true
+    }
+  ]
+}

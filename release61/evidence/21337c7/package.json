@@ -1,0 +1,10 @@
+{
+  "revision": "21337c72b3ffe6cc07125c9ed229502943d3a3b9",
+  "files": 480,
+  "zip": "60ad3d99f28cfcd4a0a9dc271d2dce301df205d3f4cae7e7ef957d8b2697f6d8",
+  "bytes": 127944611,
+  "parts": {
+    "aysu-452-web-part01.bin": "0cfa13c7e1ceca4bd7db4a721610ead81b0e6dce26f17b4dbeb03bc5f2574cc0",
+    "aysu-452-web-part02.bin": "8ae26b603fe52c86e1f26817ae21025f760c9934f4c163f2d1735ebce255eff3"
+  }
+}

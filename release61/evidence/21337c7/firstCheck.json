@@ -1,0 +1,97 @@
+[
+  {
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "all": 284383,
+    "cut": 278645,
+    "pixels": 0,
+    "worst": 0,
+    "first": null,
+    "active": true
+  },
+  {
+    "x": 0,
+    "y": 0,
+    "z": -1420,
+    "all": 286626,
+    "cut": 280888,
+    "pixels": 1,
+    "worst": 65,
+    "first": [
+      451,
+      121
+    ],
+    "active": true,
+    "repeat": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "sky": {
+      "pixels": 1,
+      "worst": 65,
+      "first": [
+        451,
+        121
+      ]
+    },
+    "face": {
+      "pixels": 0,
+      "worst": 0,
+      "first": null
+    },
+    "combined": {
+      "pixels": 1,
+      "worst": 65,
+      "first": [
+        451,
+        121
+      ]
+    }
+  },
+  {
+    "x": -0.095,
+    "y": 0.11,
+    "z": -1000,
+    "all": 275737,
+    "cut": 269999,
+    "pixels": 0,
+    "worst": 0,
+    "first": null,
+    "active": true
+  },
+  {
+    "x": 0.099,
+    "y": -0.11,
+    "z": -1800,
+    "all": 302890,
+    "cut": 297152,
+    "pixels": 0,
+    "worst": 0,
+    "first": null,
+    "active": true
+  },
+  {
+    "x": 0.24,
+    "y": 0,
+    "z": -1000,
+    "all": 303856,
+    "cut": 303856,
+    "pixels": 0,
+    "worst": 0,
+    "first": null,
+    "active": false
+  },
+  {
+    "x": 0,
+    "y": 0,
+    "z": 1300,
+    "all": 790951,
+    "cut": 790951,
+    "pixels": 0,
+    "worst": 0,
+    "first": null,
+    "active": false
+  }
+]

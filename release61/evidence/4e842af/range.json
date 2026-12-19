@@ -1,0 +1,90 @@
+{
+  "revision": "4e842afc194a46c32c93a3a9543f7c5d1f043304",
+  "errors": [],
+  "events": [
+    {
+      "id": 1,
+      "score": 1,
+      "stock": {
+        "source": "Рубеж",
+        "loaded": 0,
+        "reserve": 0
+      }
+    },
+    {
+      "id": 2,
+      "score": 2,
+      "stock": {
+        "source": "Рубеж",
+        "loaded": 0,
+        "reserve": 0
+      }
+    },
+    {
+      "id": 3,
+      "score": 3,
+      "stock": {
+        "source": "Рубеж",
+        "loaded": 0,
+        "reserve": 0
+      }
+    },
+    {
+      "id": 4,
+      "score": 4,
+      "stock": {
+        "source": "Рубеж",
+        "loaded": 9,
+        "reserve": 26
+      }
+    },
+    {
+      "id": 5,
+      "score": 5,
+      "stock": {
+        "source": "Рубеж",
+        "loaded": 6,
+        "reserve": 11
+      }
+    },
+    {
+      "id": 6,
+      "score": 6,
+      "stock": {
+        "source": "Рубеж",
+        "loaded": 4,
+        "reserve": 7
+      }
+    },
+    {
+      "id": 7,
+      "score": 7,
+      "stock": {
+        "source": "Рубеж",
+        "loaded": 10,
+        "reserve": 19
+      }
+    },
+    {
+      "id": 8,
+      "score": 8,
+      "stock": {
+        "source": "Рубеж",
+        "loaded": 18,
+        "reserve": 35
+      }
+    }
+  ],
+  "scope": "Independent starting coordinates at each scene. All objectives performed through controls.",
+  "warmup": {
+    "passes": 4,
+    "ready": true,
+    "error": null,
+    "venuePasses": 11,
+    "mainPasses": 11,
+    "world61Passes": 4,
+    "equipmentPasses": 1,
+    "equipmentPrograms": 0
+  },
+  "restored": true
+}
