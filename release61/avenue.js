@@ -205,3 +205,76 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
     return Math.max(-.59,Math.min(.59,Math.atan2(Math.sin(f),Math.cos(f))))
  }
 })(globalThis.Avenue61)
+
+;(function(A){
+ A.dentTraffic=(other,nx,nz,shock)=>{
+    // Incoming normal is the impulse applied TO the other vehicle.
+    const u=nz*other.fx-nx*other.fz,v=-nx*other.fx-nz*other.fz
+    const flank=Math.abs(u)>Math.abs(v)
+    const x=flank?.95*Math.sign(u):u*.95,z=flank?1.6*v:Math.sign(v)*2.18
+    const patch=flank?(u<0?'left':'right'):(v>0?'nose':'tail')
+    const state=other.bodyDamage61??={damage:0,zones:{}}
+    state.damage=Math.min(100,state.damage+shock*2.5)
+    state.zones[patch]={x,z,power:Math.min(1,(state.zones[patch]?.power||0)+shock*.052)}
+    return state
+ }
+ A.crush=(p,i,x,y,z,zones)=>{
+    if(!zones.length||y<.11||y>1.17){p.setXYZ(i,x,y,z);return}
+    let dx=0,dy=0,dz=0
+    for(const h of zones){
+       const side=Math.abs(h.z)<1.7
+       const s=x-h.x,t=z-h.z,d=s*s*(side?6:2.75)+t*t*(side?1.98:3.25)
+       if(d>7)continue
+       const fold=Math.sin(27*y+11*(side?z:x))*.053
+       const gain=h.power*Math.min(1,(1.17-y)*6,(y-.11)*6)*Math.exp(-d)
+       dx+=side?-Math.sign(h.x)*gain*(.208+fold):-gain*x*.05
+       dy+=gain*(y>.59?.096+fold:-.054+fold)
+       dz+=side?-gain*z*.038:-Math.sign(h.z)*gain*(.345+fold)
+    }
+    const cap=(k,b)=>Math.min(b,Math.max(-b,k))
+    p.setXYZ(i,x+cap(dx,.253),y+cap(dy,.136),z+cap(dz,.415))
+ }
+ // Cast in the actual glazing's local frame. Keep the broken pattern attached
+ // to the pane when the suspension moves, and dispose it on workshop repairs.
+ A.fracture=(car,zones)=>{
+   const T=A.graphics
+   const pane=car.getObjectByName('glazing')
+   if(!pane||!T)return
+   const old=pane.getObjectByName('impact-glass')
+   if(old){pane.remove(old);old.geometry.dispose();old.material.dispose()}
+   const severe=zones.filter(h=>h.power>=.53)
+   if(!severe.length)return
+   const dummy=new T.Mesh(pane.geometry,pane.material),ray=new T.Raycaster(),points=[]
+   const add=(a,b)=>{if(a&&b&&a.distanceToSquared(b)<.019)points.push(...a.toArray(),...b.toArray())}
+   for(const h of severe){
+     const side=Math.abs(h.z)<1.7,n=Math.sign(side?h.x:h.z)
+     ray.ray.direction.set(side?-n:0,0,side?0:-n)
+     function hit(u,v){
+       ray.ray.origin.set(side?n*2:h.x*.57+u,1.162+v,side?h.z*.52+u:n*3)
+       const k=ray.intersectObject(dummy,false)[0]
+       if(k&&k.distance<(side?1.65:2.93))return k.point.addScaledVector(ray.ray.direction,-.006)
+     }
+     const center=hit(0,0)
+     if(!center)continue
+     let ring
+     for(let j=0;j<11;j++){
+       let prev=center
+       const a=j*.577+h.x*.21
+       for(let k=1;k<=4+j%4;k++){
+          const theta=a+.118*Math.sin(j*3.1+k*2.63),r=h.power*k*.042
+          const q=hit(Math.cos(theta)*r,Math.sin(theta)*r*.65)
+          if(!q)break
+          add(prev,q)
+          if(k===2){if(j%4!==1)add(q,ring);ring=q}
+          if(k===3&&j%2===1)add(q,hit(Math.cos(theta+.38)*r*1.3,Math.sin(theta+.38)*r*.86))
+          prev=q
+       }
+     }
+   }
+   if(!points.length)return
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
+   const m=new T.LineSegments(geo,new T.LineBasicMaterial({color:0xd4eeff,transparent:true,opacity:.79,depthWrite:false}))
+   m.renderOrder=3;m.name='impact-glass';pane.add(m)
+ }
+})(globalThis.Avenue61)

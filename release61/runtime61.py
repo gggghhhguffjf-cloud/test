@@ -1031,3 +1031,23 @@ p.write_text(s)
 
 sub("    const skin61=await import('three')","    const skin61=await import('three')\n    globalThis.Avenue61.coat=skin61.MeshPhysicalMaterial")
 p.write_text(s)
+
+sub('globalThis.Avenue61.coat=skin61.MeshPhysicalMaterial', 'globalThis.Avenue61.coat=skin61.MeshPhysicalMaterial;globalThis.Avenue61.graphics=skin61')
+span('        // Baked traffic geometry mixes several materials. Never warp it.', '    function crash(speed, blocked, police)', """        const state=globalThis.Avenue61.dentTraffic(other,nx,nz,shock)
+        dent(other.model,state)
+    }
+""")
+sub('    function dent(car, d) {','    const damageStamped61=new WeakMap();\n    function dent(car, d) {')
+sub('        const key=JSON.stringify(zones);',"""        const key=zones.length?JSON.stringify(zones):''
+        if(damageStamped61.get(car)===key)return
+        damageStamped61.set(car,key)
+        globalThis.Avenue61.fracture(car,zones)""")
+span('            // Imported body panels are explicitly tagged.', '            if(!geometry.has(panel))', """            if(imported){
+                if(!panel.userData.damageable)continue
+            }else if(!(panel.userData.bodyClass61<3||panel.userData.trim61||panel.material===car.userData.paint))continue
+            else if(panel.position.lengthSq()>.0001||Math.abs(panel.scale.x-1)+Math.abs(panel.scale.y-1)+Math.abs(panel.scale.z-1)>.001)continue
+""")
+span('                const x=orig[3*i],y=orig[3*i+1],z=orig[3*i+2];let dx=0,dy=0,dz=0;', '            p.needsUpdate=true;',"""                globalThis.Avenue61.crush(p,i,orig[3*i],orig[3*i+1],orig[3*i+2],zones)
+            }
+""")
+p.write_text(s)
