@@ -182,3 +182,26 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
     return [0,0,0,'Поговорили у набережной','Понимаю. У всех свои заботы.']
  }
 })(globalThis.Avenue61)
+
+;(function(A){
+ // Depth variations follow the existing face atlas. Keep the hero's own portrait.
+ A.relief=(u,y,id,variant)=>{
+   const d=(x,w)=>Math.exp(-x*x/(w*w)),x=Math.abs(u)
+   const cheek=d(x-.53,.24)*d(y-151,19),eye=d(x-.39,.19)*d(y-132,10)
+   const brow=d(x-.4,.25)*d(y-120,9),lip=d(x,.32)*d(y-181,6)
+   return (3.9+variant%4*.47)*cheek-4.4*eye+3.1*brow+2.7*lip+
+    (id===1?1.65:4.35)*d(x,.32)*d(y-203,11)+d(x,.13)*d(y-158,15)*(variant%4-1)
+ }
+ A.curl=(x,y,z,s)=>{
+   // Pivot both phalanges around the knuckles. The thumb stays outside the fingers.
+   const t=Math.max(0,-y-222)
+   if(!t)return [x,y,z]
+   const r=30,angle=Math.min(2.33,t/r)
+   return [x-s*r*(1-Math.cos(angle)),-222-r*Math.sin(angle),z-3.5*Math.sin(angle)]
+ }
+ A.sway=(phase,m,run)=>Math.sin(phase+.34)*m*(.031+.024*run)
+ A.turn=(a,b,c,d,yaw)=>{
+    const f=Math.atan2(a-c,b-d)-yaw
+    return Math.max(-.59,Math.min(.59,Math.atan2(Math.sin(f),Math.cos(f))))
+ }
+})(globalThis.Avenue61)

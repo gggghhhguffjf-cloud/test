@@ -965,3 +965,57 @@ sub("    talkCitizen(i, response);","""    if(cmd==='no61'&&p.duel61?.mode==='fi
     talkCitizen(i, response);""")
 sub("            else if (role === 'sit' || role === 'fish' || role === 'chat') {","            else if (!p.street61&&(role === 'sit' || role === 'fish' || role === 'chat')) {")
 p.write_text(s)
+
+sub("n = face ? 40 : young ? 24 : 18,", "n = face ? 40 : part==='head'&&!side?30:young?24:18,")
+sub("z + d * v + nose - org.z", "z+d*v+nose-org.z+(part==='head'&&!back&&!side?Avenue61.relief(u,y,id,variant):0)")
+sub("head.scale.x = 0.95 + (variant % 5) * 0.025;", """head.scale.x = .94+(variant%5)*.026
+        head.scale.y = .975+((variant*7)%5)*.012
+        head.scale.z = .959+((variant*3)%7)*.013
+        torso.scale.x = .961+((variant*13)%6)*.016
+        const complexion=[0xf7eee3,0xf5dfce,0xfff6ef,0xeac7ad,0xf7e3d7]
+        if(!face)mat.color.set(complexion[(variant+id)%5])""")
+sub("let m = new T.Mesh((0, BufferGeometryUtils_js_1.mergeGeometries)(pieces), material);", """const joined=(0,BufferGeometryUtils_js_1.mergeGeometries)(pieces)
+        const hand=parts.find(v=>v.fore===node)
+        if(hand){
+            const pos=joined.attributes.position,grip=pos.clone()
+            for(let i=0;i<pos.count;i++)grip.setXYZ(i,...Avenue61.curl(pos.getX(i),pos.getY(i),pos.getZ(i),hand.s))
+            joined.morphAttributes.position=[grip]
+        }
+        let m = new T.Mesh(joined,material)
+        if(hand)hand.gripMesh=m;""")
+sub("    function animate(dt, t, speed = 0, fishing = false, role = '', motion = null) {","""    let grasp61=0, attention61=0
+    function animate(dt, t, speed = 0, fishing = false, role = '', motion = null) {
+        if(face){
+          const target=base_1.state.pose61==='punch'||base_1.state.block61?1:
+            fishing||role==='driver'||(base_1.g.kit61?.selected||0)>0 ? .52:.064
+          grasp61+=(target-grasp61)*(1-Math.exp(-22*dt))
+          for(const part of limbs)if(part.gripMesh)part.gripMesh.morphTargetInfluences[0]=grasp61
+        }""")
+sub("        if (motion)\n            (0, movement_1.pose)", """        const stride61=Avenue61.sway(phase,m,running)
+        hips.rotation.z=stride61
+        torso.rotation.z=-stride61*.7
+        head.rotation.z=-stride61*.3
+        if(!role||role==='walk'||role==='run'){
+            torso.rotation.x+=Math.sin(t*2.18+variant)*.012*(1-m)
+            for(const l of limbs){
+                const swing=Math.sin(phase+.28)*l.s
+                l.fore.rotation.x-=m*(.11+.12*running)*(1+swing)
+                l.foot.rotation.x+=Math.max(0,swing)*m*.096
+                l.arm.rotation.z+=l.s*.039*(1-m)
+            }
+        }
+        if(!face&&role!=='driver'){
+           const dx=base_1.g.x-root.position.x,dz=base_1.g.z-root.position.z
+           const turn=dx*dx+dz*dz<12?Avenue61.turn(base_1.g.x,base_1.g.z,root.position.x,root.position.z,root.rotation.y):0
+           attention61+=(turn-attention61)*(1-Math.exp(-dt*5))
+           head.rotation.y+=attention61*(1-.6*m)
+        }
+        if (motion)
+            (0, movement_1.pose)""")
+sub("arm.rotation.x = -0.21;\n                arm.rotation.z = s * 0.14;", """const beat61=.5+.5*Math.sin(2.6*t+variant+1.4*s)
+                arm.rotation.x=-.19-.3*beat61*beat61
+                arm.rotation.z=s*(.11+.18*beat61)
+                fore.rotation.z=-s*.21*beat61""")
+sub("        const blink = Math.max(0, 1 - Math.abs(cycle - 2.6) / 0.114);","""        const blink = Avenue61.beat(cycle,2.498,2.588,2.746);""")
+sub("0.34 + 0.25 * Math.sin(t * 1.11) + blink * 0.26;", """0.32 + .16*Math.sin(t*1.11)+blink*.26+(base_1.g.incident?.activeRemaining>0?.19:0);""")
+p.write_text(s)
