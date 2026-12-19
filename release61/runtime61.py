@@ -1051,3 +1051,17 @@ span('                const x=orig[3*i],y=orig[3*i+1],z=orig[3*i+2];let dx=0,dy=
             }
 """)
 p.write_text(s)
+
+sub("env),base_2.toast,base_2.save);\n    globalThis.__aysuWorld61Active","env),base_2.toast,base_2.save,base_2.cue);\n    globalThis.__aysuWorld61Active")
+sub("            case 'delivery':\n                chime([76, 71]", """            case 'musicGarden61':
+                chime(n,.39)
+                break
+            case 'delivery':
+                chime([76, 71]""")
+q=p.parent/'assets'/'places60.js'
+d=q.read_text()
+assert d.count("const line=h?'E · '")==1 and d.count("        interact()\n     }")==1
+d=d.replace("const line=h?'E · '","const melody=globalThis.__aysuWorld61Active?.gardenHint();const line=melody?'E · '+melody:h?'E · '")
+d=d.replace("        interact()\n     }","        if(!globalThis.__aysuWorld61Active?.playGarden())interact()\n     }")
+q.write_text(d)
+p.write_text(s)

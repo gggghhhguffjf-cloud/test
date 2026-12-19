@@ -71,6 +71,8 @@ jobs:
           node release61/buckets.test.js
           node release61/cup.test.js
           node release61/darts.test.js
+          for test in feet lights form figure request response dent garden melody; do node "release61/$test.test.js"; done
+          node release61/coach.test.mjs
           node release61/kitchen.test.js
           node release61/newsroom.test.js
           node release61/park.test.js
@@ -117,7 +119,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [apartment-test, campaign, shift, deliveries, pub-browser, exploration, legacy-browser]
+        scenario: [apartment-test, campaign, shift, deliveries, pub-browser, exploration, legacy-browser, avenue-browser, coach-browser, garden-browser]
     runs-on: ubuntu-latest
     timeout-minutes: 32
     steps:

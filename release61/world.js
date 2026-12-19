@@ -93,7 +93,28 @@ function garden(site,place,block){
  }
 }
 
-function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
+function stopAt(g){
+ if(g.drive||g.cruise||g.passenger61!=null)return
+ return stops.find(o=>Math.abs(g.x-o.x)<2.85&&Math.hypot(g.x-o.x,g.z-o.z)<2.85)
+}
+function playNote(g,site){
+ const a=g.soundWalk61??={step:0,complete:false}
+ const found=g.regionSeen??={},fresh=!found[site.id]
+ found[site.id]=true
+ const melody=[[60,64,67],[69,72,76],[79,76,72,69,67,60]][site.variant]
+ if(!site.local)return {melody,xp:fresh?10:0,line:site.name+(fresh?' · +10 опыта':'')}
+ const right=a.step===site.variant
+ a.step=right?(a.step+1)%3:site.variant===0?1:0
+ if(right&&!a.step){
+   const reward=a.complete?0:45
+   a.complete=true
+   return {melody,xp:reward,line:'Мелодия Северного парка'+(reward?' · +45 опыта':' · на бис')}
+ }
+ const tip=['Начни у сферы на западе','Дальше к фонтану за главной дорожкой','Финал у колоколов на востоке']
+ return {melody,xp:0,line:site.name+' · '+a.step+'/3 · '+tip[a.step]}
+}
+
+function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
  const root=new T.Group();root.name='world61';scene.add(root);
  const box=new T.BoxGeometry(1,1,1),cyl=new T.CylinderGeometry(1,1,1,8),crown=new T.IcosahedronGeometry(1,1),roof=new T.CylinderGeometry(0,1,1,4);
  const neutral=new T.MeshStandardMaterial({color:0xffffff,roughness:.88}),glass=new T.MeshStandardMaterial({color:0x536d78,roughness:.3,metalness:.25}),glow=new T.MeshStandardMaterial({color:0xf0cc90,emissive:0xf0cc90,emissiveIntensity:.3});
@@ -328,7 +349,27 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   }
  }
  function roomAt(x,z){for(const a of active.values())for(const r of a.rooms)if(Math.abs(x-r.v.x)<r.v.w/2&&Math.abs(z-r.v.z)<r.v.d/2)return r;return null}
- function interact(){if(g.drive||g.cruise)return false;const r=roomAt(g.x,g.z);if(!r||Math.hypot(g.x-r.serviceX,g.z-r.serviceZ)>2.3)return false;const price=r.v.kind==='cafe'?18:8;if(g.money<price){toast('Недостаточно денег');return true}g.money-=price;if(r.v.kind==='cafe'){g.food=Math.min(100,g.food+25);g.energy=Math.min(100,g.energy+10);toast('Кофе и закуска · −'+price)}else{g.bag??={};g.bag.apple=(g.bag.apple||0)+1;toast('Яблоко добавлено в рюкзак · −'+price)}save();return true}
+ // A single reused pulse highlights the sounding installation, also when muted.
+ const pulse=new T.Mesh(new T.TorusGeometry(1,.031,6,48),new T.MeshBasicMaterial({color:0xffd571,transparent:true,depthWrite:false}))
+ pulse.visible=false;pulse.rotation.x=Math.PI/2;root.add(pulse)
+ let beat=0
+ function gardenHint(){
+   const v=stopAt(g)
+   return v?'Сыграть · '+v.name:''
+ }
+ function playGarden(){
+   const v=stopAt(g)
+   if(!v)return false
+   if(beat>.96)return true
+   const note=playNote(g,v)
+   if(note.xp)globalThis.__aysuLife50.xp(note.xp)
+   beat=1.34;pulse.position.set(v.x,.11,v.z);pulse.visible=true
+   cue('musicGarden61',note.melody)
+   toast(note.line,5100)
+   save()
+   return true
+ }
+ function interact(){if(g.drive||g.cruise)return false;if(playGarden())return true;const r=roomAt(g.x,g.z);if(!r||Math.hypot(g.x-r.serviceX,g.z-r.serviceZ)>2.3)return false;const price=r.v.kind==='cafe'?18:8;if(g.money<price){toast('Недостаточно денег');return true}g.money-=price;if(r.v.kind==='cafe'){g.food=Math.min(100,g.food+25);g.energy=Math.min(100,g.energy+10);toast('Кофе и закуска · −'+price)}else{g.bag??={};g.bag.apple=(g.bag.apple||0)+1;toast('Яблоко добавлено в рюкзак · −'+price)}save();return true}
  function trafficBlocked(x,z,r){return traffic.some(s=>{if(!s.id||!s.a.visible)return false;const dx=x-s.a.position.x,dz=z-s.a.position.z,c=Math.cos(s.a.rotation.y),k=Math.sin(s.a.rotation.y);return Math.abs(dx*c-dz*k)<r+1.05&&Math.abs(dx*k+dz*c)<r+2.4})}
  let trafficTime=0,last=-999,queue=[],scan=0;const desired=new Set();
  function stream(){
@@ -361,6 +402,12 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   trafficTime+=dt;updateTraffic(dt,weather);
  }
  function present(dt,t){
+  if(beat>0){
+    beat=Math.max(0,beat-dt)
+    pulse.visible=beat>0
+    pulse.scale.setScalar(1.66+(1.34-beat)*.85)
+    pulse.material.opacity=Math.min(.94,beat*1.16)
+  }
   for(const slot of traffic)if(slot.id)slot.a.userData.lights?.(slot.braking,slot.indicator,t,light)
   for(const a of active.values())for(const r of a.rooms)r.top.visible=!(Math.abs(g.x-r.v.x)<r.v.w/2&&Math.abs(g.z-r.v.z)<r.v.d/2);
   for(const slot of pool)if(slot.id){const p=slot.a.root.position,v=slot.target,f=Math.min(1,dt*3);const nx=p.x+(v.x-p.x)*f,nz=p.z+(v.z-p.z)*f
@@ -389,7 +436,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save){
   return passes;
  }
  function update(dt,t){stream();advance(dt,t);present(dt,t)}
- return {spatial,stream,advance,present,update,stats,active,cache,pool,traffic,warm,trafficBlocked,roomAt,interact};
+ return {spatial,stream,advance,present,update,stats,active,cache,pool,traffic,warm,trafficBlocked,roomAt,interact,gardenHint,playGarden};
 }
 const old=globalThis.__aysuRegion;
 if(old){const insideOld=old.inside,mapOld=old.map;old.inside=(x,z)=>insideOld(x,z)||inside(x,z);old.map=(...args)=>{mapOld(...args);map(...args)};for(const v of grid.stops61)old.publicRows.push([v.id,v.name,v.sym,v.x,v.z]);for(const s of districts){old.points.push(s.point);old.publicRows.push([s.point.id,s.point.name,s.point.sym,s.point.x,s.point.z])}for(const s of layouts)for(const v of s.venues){old.publicRows.push([v.id,v.name,v.kind==='cafe'?'Coffee':'Store',v.x,v.z]);}}
@@ -397,6 +444,6 @@ if(old)for(const p of stops){
  p.sym='Trees';p.description=p.local?'Музыкальная прогулка по Северному парку.':'Городской сад с музыкальной скульптурой.'
  old.points.push(p);old.publicRows.push([p.id,p.name,p.sym,p.x,p.z])
 }
-const api={garden,stops,START,END,WIDTH,STEP,COUNT,layouts,districts,inside,position,population,create,route:grid.route,road:grid.road};
+const api={stopAt,playNote,garden,stops,START,END,WIDTH,STEP,COUNT,layouts,districts,inside,position,population,create,route:grid.route,road:grid.road};
 globalThis.__aysuWorld61=api;if(typeof module!=='undefined')module.exports=api;
 })();
