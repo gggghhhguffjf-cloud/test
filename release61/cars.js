@@ -177,16 +177,16 @@ function coach61(color, env, kind = 'sedan', live = false) {
     const n=4*steps+2*(lateral+longitudinal)
     for (const [y, w, f, b, r] of rows) {
       const start = pos.length / 3
-      function point(x,z) {
+      function point(x,z,yy=y) {
         const side=Math.min(1,Math.pow(Math.abs(x)/w,5))
         const wheel=Math.exp(-((Math.abs(z)-wheelbase)**2)/.117)
         const waist=Math.exp(-((y-.61)**2)/.022)
         if(m===body&&y<1.04){
           x+=Math.sign(x)*side*(wheel*.058-.021*waist+.01*Math.sin(2*z+1))
-          y+=side*wheel*.037*Math.min(1,y/.55)
-          if(z>1&&y>.735)y+=.052*(1-side)*Math.min(1,(y-.735)*6)*Math.sin((z-1)*2.53)
+          yy+=side*wheel*.037*Math.min(1,y/.55)
+          if(z>1&&y>.735)yy+=.052*(1-side)*Math.min(1,(y-.735)*6)*Math.sin((z-1)*2.53)
         }
-        pos.push(x,y,z)
+        pos.push(x,yy,z)
       }
       for (let j=0;j<4;j++){
         for(let i=0;i<steps;i++){
