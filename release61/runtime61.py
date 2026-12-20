@@ -1267,3 +1267,33 @@ sub(anchor,"""        if (Harbour61.has('planter_box_01'))
                 Harbour61.place(put,'flower_gazania',x+.484*j,.58,5.1+.11*Math.sin(j*5),.65,.46+.07*Math.cos(x+j),.63,j*2)
 """+anchor)
 p.write_text(s)
+
+anchor="    const parked = [[12, 14.31]];"
+sub(anchor,"""    function monument61(key,x,z,y,w,h,d,rotation,diameter,title) {
+        if (!Harbour61.place(put,key,x,y,z,w,h,d,rotation)) return
+        const foot=.055
+        pole(x,foot+.055,z,diameter,.11,0x564f48)
+        pole(x,foot+.129,z,diameter*.914,.038,0xb69252)
+        pole(x,(foot+.15+y-.084)/2,z,diameter*.88,y-foot-.234,0x304042)
+        pole(x,y-.069,z,diameter*.93,.03,0xae8a48)
+        pole(x,y-.027,z,diameter*.96,.054,0x455457)
+        const plaque=document.createElement('canvas')
+        plaque.width=512;plaque.height=116
+        const ctx=plaque.getContext('2d')
+        ctx.fillStyle='#32271d';ctx.fillRect(0,0,512,116)
+        ctx.strokeStyle='#c89c62';ctx.lineWidth=5;ctx.strokeRect(5,5,502,106)
+        ctx.fillStyle='#ffe2a5';ctx.textAlign='center';ctx.font='bold 46px Georgia,serif'
+        ctx.fillText(title,256,74,470)
+        const map=new T.CanvasTexture(plaque);map.colorSpace=T.SRGBColorSpace
+        const plate=new T.MeshStandardMaterial({map,roughness:.52,metalness:.22})
+        const width=Math.min(diameter*.58,1.13)
+        put(plane,plate,x,y*.54+.05,z+diameter*.445,width,width*.227,1,0xffffff,0,0,false)
+        solid(x,z,diameter,diameter,y+h)
+        shade(x,z,diameter*1.84,diameter*1.84)
+    }
+    monument61('bronze_whale_statue',-2.89,3.89,.71,1.72,1.99,2.54,-1.18,1.86,'ВОЛНА')
+    monument61('bronze_ray_statue',29.7,3.38,.84,2.56,2.13,1.94,.3,1.94,'ТЕЧЕНИЕ')
+    monument61('horse_statue_01',-32,183,.99,2.86,3.93,1.96,-.38,2.98,'ВЕТЕР С ГОР')
+    monument61('concrete_cat_statue',-66.7,6.66,.57,.32,.62,.55,2.71,.78,'СТОРОЖ')
+"""+anchor)
+p.write_text(s)
