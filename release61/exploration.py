@@ -66,7 +66,7 @@ def run(p,url):
           const {g,state}=__qa,held=new Set(),trace=[]
           const marks=[[-75,193],[-49,178],[-49,209],[-23,193],[-49,193]]
           const started=performance.now()
-          let last=0,course=[],step=-1,lastUpdate=0,via=false
+          let last=0,course=[],step=-1,lastUpdate=0,via=false,anchor=null
           function plan(tx,tz){
             const open=[{x:g.x,z:g.z,path:[]}],seen=new Set()
             for(let i=0;i<open.length&&i<12000;i++){
@@ -103,7 +103,9 @@ def run(p,url):
               if(i==null)return end(g.northWalks>0?'':'Cancelled')
               if(now-started>148000||state.panel)return end('Interrupted near '+[g.x,g.z,state.panel])
               const detour=i===2&&g.z<195
-              if(i!==step||now-lastUpdate>4200||via!==detour){
+              const stalled=anchor&&now-anchor.t>1450&&Math.hypot(g.x-anchor.x,g.z-anchor.z)<.22
+              if(!anchor||now-anchor.t>1450)anchor={x:g.x,z:g.z,t:now}
+              if(stalled||i!==step||now-lastUpdate>4200||via!==detour){
                 via=detour
                 course=plan(...(detour?[-46.5,196]:marks[i]));step=i;lastUpdate=now
               }

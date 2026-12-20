@@ -14,3 +14,10 @@ for(const kind of ['street','region','venue','pair']){
  g.z=0
 }
 console.log('Four actor sources, run-in, slide and overlap recovery passed')
+for(const hz of [30,60,120]){
+ const hero={x:.26,z:.47},point={x:0,z:0},dist=Math.hypot(hero.x,hero.z)
+ assert(A.slide(hero,point,0,-5.65,1/hz,()=>true))
+ assert(hero.x>.26&&Math.hypot(hero.x,hero.z)>=dist)
+ assert(!A.slide({x:0,z:.56},point,0,-5,1/hz,()=>true))
+ assert(!A.slide(hero,point,0,-5,1/hz,()=>false))
+}

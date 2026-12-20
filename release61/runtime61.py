@@ -1186,3 +1186,27 @@ sub("    if(!m.angry&&p.stress>.52)", """    if(!m.angry&&m.seenFight61===base_1
       'После того, что ты устроил у меня на глазах, давай держать дистанцию.'
     if(!m.angry&&p.stress>.52)""")
 p.write_text(s)
+
+sub("    function blocked(x, z, r, drive = false, checkCamera = false, feet = 0) {","""    function blocked(x, z, r, drive = false, checkCamera = false, feet = 0,contact61=null) {""")
+sub("Avenue61.body(base_2.g,x,z,r,base_2.state,world61,places60)","Avenue61.body(base_2.g,x,z,r,base_2.state,world61,places60,contact61)")
+sub("function locomotion(solids, blocked,near61) {","""function locomotion(solids, blocked,near61) {
+    const obstacle61={hit:false}
+    const clear61=(x,z)=>!blocked(x,z,.25,false,false,a.height)&&support(x,z,.25)<=a.height+.005""")
+sub("                if (!blocked(xx, zz, 0.25, false, false, canStep ? step : Math.max(old, a.height))) {","""                obstacle61.hit=false
+                if (!blocked(xx, zz, 0.25, false, false, canStep ? step : Math.max(old, a.height),obstacle61)) {""")
+sub("                else if (!a.vault && !a.prep) {","""                else if (obstacle61.hit&&!a.air&&!a.prep&&Avenue61.slide(base_1.g,obstacle61,axis==='x'?a[v]:0,axis==='z'?a[v]:0,h,clear61))return
+                else if (!a.vault && !a.prep) {""")
+sub("                p.x=lastX61;p.z=lastZ61;walk=0","""                const vx=p.x-lastX61,vz=p.z-lastZ61,dist=Math.hypot(vx,vz)
+                p.x=lastX61;p.z=lastZ61
+                let pass=false
+                if(!p.street61&&!p.crossing&&!p.duel61&&dist>.00001){
+                   for(const sign of [1,-1]){
+                     const x=p.x+sign*vz,z=p.z-sign*vx
+                     if(!Avenue61.approaching(x,z,p,base_1.g.x,base_1.g.z,.56)&&findPath.free(x,z)&&
+                       !people.some(q=>q!==p&&(q.x-x)**2+(q.z-z)**2<.285)){
+                       p.x=x;p.z=z;pass=true;break
+                     }
+                   }
+                }
+                if(!pass)walk=0""")
+p.write_text(s)
