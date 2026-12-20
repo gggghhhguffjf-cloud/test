@@ -1331,3 +1331,37 @@ sub(a,"""        if (Harbour61.has('wooden_crate_01')) {
     """+a+"""
         }""")
 p.write_text(s)
+
+sub('    0x426999, 0xf9fcfc,','    0x426999, 0xf9fcfc, 0x9c2724, 0x161e27, 0xdedbc9, 0xc52d16,')
+sub('    const paths = [\n        route(-96, 18, 192, 126, false),',"""    if (Harbour61.has('gt')) models[12]=bake((0, car_1.sedan)(exports.colors[12],env,'gt'),env)
+    const paths = [
+        route(-96, 18, 192, 126, false),""")
+sub('const variant = patrol ? 8 : (j + i * 3) % 8;',
+    'const variant = patrol ? 8 : models[12] && i===1 && j===1 ? 12 : (j + i * 3) % 8;')
+anchor='    const harbourLights = (0, skyline_1.skyline)(scene, tex, blocks, solids);'
+sub(anchor,"""    // Append the showroom demonstrator so existing saved vehicle keys keep their meaning.
+    if (Harbour61.has('gt')) {
+        parked.push([28,14.31,12])
+        solid(28,14.31,4.48,2,1.4)
+        solids.at(-1).slot='c'+(parked.length-1)
+    }
+"""+anchor)
+sub("""    const curb = parked.map(([x, z], i) => {
+        let m = models[1 + ((i * 3) % 7)].clone();""","""    const curb = parked.map(([x, z, kind=1+((i*3)%7)], i) => {
+        let m = models[kind].clone();""")
+sub('            kind: 1 + ((i * 3) % 7),','            kind,')
+sub('        a.position.set(0.405, seatHeight(v.kind, i === 8 ? 2 : variants[i]), -0.07);',"""        a.position.set(v.kind===12?0:.405, seatHeight(v.kind, i === 8 ? 2 : variants[i]), v.kind===12?.15:-.07);""")
+sub('seat: local(v, 0.405, -0.07),','seat: v.kind===12 ? local(v,0,.15) : local(v, 0.405, -0.07),')
+sub('            at(player.root, local(v, 0.402, -0.058), seatHeight(base_1.g.car.kind ?? 4, 0));',"""            const modelId=base_1.g.car.kind ?? base_1.g.activeModel ?? 4
+            at(player.root, modelId===12 && Harbour61.has('gt')?local(v,0,.15):local(v, .402,-.058),seatHeight(modelId,0));""")
+sub('    const x = g.x + (driving ? (-.405 * rightX + .11 * fx) : 0),',"""    const sport=driving && (g.car?.kind ?? g.activeModel)===12 && globalThis.Harbour61?.has('gt')
+    const x = g.x + (driving ? (sport?.29*fx:-.405 * rightX + .11 * fx) : 0),""")
+sub('(-.405 * rightZ + .11 * fz) : 0), y = driving ?', '(sport?.29*fz:-.405 * rightZ + .11 * fz) : 0), y = sport?1.148:driving ?')
+anchor='            const k = v.kind === 1 || v.kind === 6 ? 0.82 : 1;'
+sub(anchor,"""            if (v.kind===12) {
+                for (const sign of [-1,1]) light(sign*.38,-1.918,1.14,.38,v.brake?.065:.022,v.brake?on:off)
+                if (v.turn && t%.81<.423) light(-v.turn*.69,-1.71,1.15,.104,.05,amber)
+                continue
+            }
+"""+anchor)
+p.write_text(s)
