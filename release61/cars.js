@@ -4,10 +4,10 @@ function coach61(color, env, kind = 'sedan', live = false) {
     body = new Coat({
       ...(Coat !== T.MeshStandardMaterial ? { clearcoat: .79, clearcoatRoughness: .18 } : {}),
       color,
-      roughness: 0.23,
+      roughness: 0.19,
       metalness: 0.48,
       envMap: env,
-      envMapIntensity: 0.7,
+      envMapIntensity: 0.94,
     })
   const glass = new T.MeshStandardMaterial({
     color: 0x789cb3,
@@ -171,19 +171,35 @@ function coach61(color, env, kind = 'sedan', live = false) {
     const geom = new T.BufferGeometry(),
       pos = [],
       indices = []
-    const steps = live ? 10 : 5,
-      n = 4 * (steps + 1)
+    // Sample the straight sections as well as the bends. This keeps the
+    // central door and bonnet vertices available for local impacts.
+    const steps = live ? 9 : 5, lateral=live?16:6, longitudinal=live?34:12
+    const n=4*steps+2*(lateral+longitudinal)
     for (const [y, w, f, b, r] of rows) {
       const start = pos.length / 3
-      for (let j = 0; j < 4; j++)
-        for (let i = 0; i <= steps; i++) {
-          const a = (j + i / steps) * Math.PI * 0.5
-          pos.push(
-            (j === 0 || j === 3 ? w - r : r - w) + r * Math.cos(a),
-            y,
-            (j < 2 ? f - r : b + r) + r * Math.sin(a),
-          )
+      function point(x,z) {
+        const side=Math.min(1,Math.pow(Math.abs(x)/w,5))
+        const wheel=Math.exp(-((Math.abs(z)-wheelbase)**2)/.117)
+        const waist=Math.exp(-((y-.61)**2)/.022)
+        if(m===body&&y<1.04){
+          x+=Math.sign(x)*side*(wheel*.058-.021*waist+.01*Math.sin(2*z+1))
+          y+=side*wheel*.037*Math.min(1,y/.55)
+          if(z>1&&y>.735)y+=.052*(1-side)*Math.min(1,(y-.735)*6)*Math.sin((z-1)*2.53)
         }
+        pos.push(x,y,z)
+      }
+      for (let j=0;j<4;j++){
+        for(let i=0;i<steps;i++){
+          const a=(j+i/steps)*Math.PI*.5
+          point((j===0||j===3?w-r:r-w)+r*Math.cos(a),(j<2?f-r:b+r)+r*Math.sin(a))
+        }
+        const N=j%2?longitudinal:lateral
+        for(let k=0;k<N;k++){
+          const u=k/N,v=4*u*(1-u),arc=m===glass?.037:m===body?.014:.004
+          if(j%2)point((j===1?-1:1)*(w+arc*v),j===1?f-r-(f-b-2*r)*u:b+r+(f-b-2*r)*u)
+          else point((j===0?1:-1)*(w-r)*(1-2*u),j===0?f+v*arc:b-v*arc)
+        }
+      }
       if (start)
         for (let i = 0; i < n; i++) {
           const a = start + i,
@@ -192,8 +208,11 @@ function coach61(color, env, kind = 'sedan', live = false) {
         }
     }
     const end = pos.length / 3 - n
-    if (closed)
-      for (let j = 1; j < n - 1; j++) indices.push(end, end + j + 1, end + j)
+    if (closed){
+      const [height,width,front,rear]=rows.at(-1),centre=pos.length/3
+      pos.push(0,height+(height>1.17?.048:.009),(front+rear)*.5)
+      for(let j=0;j<n;j++)indices.push(centre,end+(j+1)%n,end+j)
+    }
     geom.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
     geom.setIndex(indices)
     geom.computeVertexNormals()
@@ -284,7 +303,7 @@ function coach61(color, env, kind = 'sedan', live = false) {
     }
   } else {
     const [height, front, rear, tail, edge, width] = {
-      tracker: [1.626, 0.16, -1.46, -2.11, 0.978, 0.932],
+      tracker: [1.612, 0.102, -1.351, -2.043, 0.989, 0.938],
       wagon: [1.525, 0.18, -1.696, -2.18, 0.931, 0.965],
       coupe: [1.39, 0.035, -0.89, -1.926, 0.88, 0.979],
       gt: [1.36, -0.068, -0.944, -2.135, 0.859, 0.997],
@@ -296,7 +315,7 @@ function coach61(color, env, kind = 'sedan', live = false) {
       e = edge,
       h = height,
       roof = w - (sport ? 0.297 : 0.203),
-      nose = sport ? 1.28 : 1.045
+      nose = sport ? 1.28 : tracker ? 1.184 : 1.045
     skin(black, [
       [0.149, w - 0.119, 2.147, -2.16, 0.27],
       [0.227, w - 0.017, 2.279, -2.26, 0.24],
@@ -305,10 +324,10 @@ function coach61(color, env, kind = 'sedan', live = false) {
     skin(body, [
       [0.222, w - 0.03, 2.231, -2.224, 0.231],
       [0.286, w - 0.009, 2.264, -2.268, 0.25],
-      [0.42, w - 0.018, 2.236, -2.286, 0.26],
-      [0.558, w - 0.012, 2.265, -2.286, 0.27],
+      [0.392, w - 0.028, 2.236, -2.286, 0.26],
+      [0.551, w - 0.015, 2.265, -2.286, 0.27],
       [0.697, w + 0.007, 2.246, -2.265, 0.269],
-      [0.773, w, 2.175, -2.218, 0.224],
+      [0.754, w, 2.175, -2.218, 0.224],
       [e - 0.09, w - 0.025, sport ? 1.82 : 2.084, -2.185, 0.239],
       [e - 0.046, w - 0.05, 1.654, -2.141, 0.272],
       [e, w - 0.083, nose, tail, 0.213],
@@ -377,6 +396,11 @@ function coach61(color, env, kind = 'sedan', live = false) {
         0.031,
       )
       if (tracker) {
+        // Deep rear quarters. Fixed C-pillars, kick-up and lower rocker panel.
+        trim(body,[s*.862,.97,-1.7],[s*.75,1.53,-1.391],.133,.29)
+        trim(metal,[s*.884,.99,-1.23],[s*.833,1.113,-1.792],.036,.036)
+        trim(black,[s*.957,.27,-1.08],[s*.952,.22,1.05],.095,.143)
+        trim(metal,[s*1.003,.276,-.991],[s*.998,.238,.959],.012,.032)
         trim(
           black,
           [s * 0.777, 1.053, -1.893],
@@ -554,6 +578,16 @@ function coach61(color, env, kind = 'sedan', live = false) {
       o.rotation.z = s * r
       return o
     }
+    if(live){
+      for(let j=0;j<2;j++){
+        const x=.636+j*.116
+        oval(black,s*x,a-.012,2.252-j*.037,.061,.055,.046)
+        oval(metal,s*x,a-.009,2.269-j*.037,.052,.04,.033)
+        oval(glass,s*x,a-.008,2.284-j*.037,.047,.034,.029)
+      }
+      for(let i=0;i<4;i++)lamp(chrome,.729,.312+i*.036,2.273,.189,.012,.02)
+      if(tracker)for(let i=0;i<8;i++)box(chrome,s*(.04+i*.072),.54,2.304,.009,.33,.011)
+    }
     lamp(chrome, 0.694, a, 2.191, span + 0.044, 0.142, 0.099, 0.113)
     lamp(white, 0.694, a + 0.016, 2.248, span, 0.032, 0.021, 0.113)
     lamp(
@@ -638,12 +672,12 @@ function coach61(color, env, kind = 'sedan', live = false) {
       box(metal, s * 1.015, 1.041, 0.543, 0.181, 0.072, 0.022)
     }
     if(live&&!kit){
-      const width=tracker?.934:sport?.982:kind==='wagon'?.966:.953
+      const width=tracker?.948:sport?.982:kind==='wagon'?.966:.953
       for(const z of [-.98,-.203,.955]){
         trim(black,[s*width,.331,z-.067],[s*width,.715,z],.008,.009)
       }
     }
-    const side = kit ? 0.825 : tracker ? 0.925 : sport ? 0.978 : 0.943
+    const side = kit ? 0.825 : tracker ? 0.948 : sport ? 0.978 : 0.943
     for (const z of sport || kind === 'pickup' ? [0.015] : [-0.998, 0.065]) {
       box(chrome, s * side, 0.784, z, 0.049, 0.045, 0.203)
       box(metal, s * (side + 0.017), 0.794, z, 0.047, 0.021, 0.161)
@@ -693,6 +727,13 @@ function coach61(color, env, kind = 'sedan', live = false) {
         ring(black,r-.062,.062,-.041)
         ring(metal,r*.685,.012,.111)
         ring(chrome,r*.492,.011,.125)
+        ring(black,r*.806,.005,.102)
+        disk(metal,.129,r*.489,.006)
+        for(let j=0;j<18;j++){
+          const k=j*Math.PI/9
+          mesh(new T.CylinderGeometry(.007,.007,.006,6),chrome,s*.133,Math.sin(k)*.142,Math.cos(k)*.142,wheel).rotation.z=Math.PI/2
+        }
+        box(sport?red:chrome,s*1.041,r+.008,z-.134,.025,.126,.062)
         for(let j=0;j<5;j++){
           const k=j*Math.PI*.4
           mesh(new T.CylinderGeometry(.009,.01,.013,7),chrome,s*.149,Math.sin(k)*.044,Math.cos(k)*.044,wheel).rotation.z=Math.PI/2
