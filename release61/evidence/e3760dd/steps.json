@@ -1,0 +1,52 @@
+[
+  [
+    "0fd5daf",
+    "Разрешение и локальная резкость без ореолов",
+    "node release61/lens.test.js && python -m py_compile release61/{lens-browser,runtime61}.py"
+  ],
+  [
+    "16c83d1",
+    "Масштаб текстур, рельеф стен и глубина дымки",
+    "node release61/material.test.js && node --check release61/world.js && python -m py_compile release61/runtime61.py"
+  ],
+  [
+    "a96a764",
+    "Рельефные фасады, лоджии, складские ворота и крыши",
+    "node release61/elevation.test.js && node release61/layout.test.js"
+  ],
+  [
+    "4659c76",
+    "Кроны деревьев и реагирующие на музыку струи фонтанов",
+    "node release61/garden.test.js && node release61/melody.test.js && python -m py_compile release61/lens-browser.py"
+  ],
+  [
+    "911f7ae",
+    "Кривизна кузова, новые крылья Tracker, оптика и тормозные диски",
+    "node release61/coach.test.mjs && node release61/vehicle.test.js"
+  ],
+  [
+    "65b6029",
+    "Отрыв номерного знака, отскок, отказ оптики и восстановление после ремонта",
+    "node release61/dent.test.js && node release61/coach.test.mjs && python -m py_compile release61/{coach-browser,runtime61}.py"
+  ],
+  [
+    "3dba138",
+    "Пропорции портрета, взгляд, дыхание и плавные смены шага",
+    "node release61/figure.test.js && node release61/character.test.js && python -m py_compile release61/runtime61.py"
+  ],
+  [
+    "0f59958",
+    "Связанные движения плеча и локтя, реакции и память свидетелей",
+    "node release61/form.test.js && node release61/response.test.js && node release61/request.test.js"
+  ],
+  [
+    "08fbee9",
+    "Касательное движение при контакте и обход пешеходов без автопрыжка",
+    "node release61/feet.test.js && python -m py_compile release61/{runtime61,exploration}.py"
+  ],
+  [
+    "3a5c53b",
+    "Продление красного до освобождения перехода и остановка перед занятой зеброй",
+    "node release61/lights.test.js && node release61/wet-traffic.test.js && node release61/timing.test.js"
+  ]
+]

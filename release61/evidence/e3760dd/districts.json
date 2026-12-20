@@ -1,0 +1,28 @@
+{
+  "errors": [],
+  "revision": "e3760dda4ee1de44bcf043c265d5615d025010ad",
+  "garden": {
+    "x": -37,
+    "z": 202,
+    "front": 202,
+    "kind": "garden"
+  },
+  "villas": {
+    "x": -2752,
+    "z": 1162,
+    "front": 1144.0015912586823,
+    "kind": "villas"
+  },
+  "business": {
+    "x": -1252,
+    "z": 1162,
+    "front": 1149.7661776416935,
+    "kind": "business"
+  },
+  "industry": {
+    "x": 1650,
+    "z": -142,
+    "front": -166.29673952725716,
+    "kind": "industry"
+  }
+}

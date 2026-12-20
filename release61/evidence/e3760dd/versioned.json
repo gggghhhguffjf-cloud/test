@@ -1,0 +1,62 @@
+[
+  {
+    "url": "?v=e3760dd",
+    "bytes": 4046,
+    "sha256": "2ed8cee9028ca0b5e0b9923ee5246f6d0220a5a575e33f7cea4e87df7cc23338"
+  },
+  {
+    "url": "assets/models/vehicle48.js?v=e3760dda4ee1de44bcf043c265d5615d025010ad",
+    "bytes": 377417,
+    "sha256": "02d70cdf909e89245535a4c46517591b09a2cc09989fb641e12696c39eb0a5b0"
+  },
+  {
+    "url": "assets/region49.js?v=e3760dda4ee1de44bcf043c265d5615d025010ad",
+    "bytes": 12497,
+    "sha256": "2dcfc09098ae6e06684e7e99809d5718157fb0c4b6235c85662487b203f6d698"
+  },
+  {
+    "url": "assets/life50.js?v=e3760dda4ee1de44bcf043c265d5615d025010ad",
+    "bytes": 52138,
+    "sha256": "caea396863d6fab4c68c1f76eb456776b9dc8793d268a42936c26de727171c6b"
+  },
+  {
+    "url": "assets/places60.js?v=e3760dda4ee1de44bcf043c265d5615d025010ad",
+    "bytes": 36575,
+    "sha256": "ffee45d8a11d31e9498b4361be0e75fe6b6d6931ab3ddffc5fd7fa2f595cb7f2"
+  },
+  {
+    "url": "assets/perf-diagnostics.js?v=e3760dda4ee1de44bcf043c265d5615d025010ad",
+    "bytes": 8733,
+    "sha256": "3dd15c0fbee1b83b1fb999792da523f2fb5f77a6615e74e24134bb422cc9cc58"
+  },
+  {
+    "url": "assets/vehicle61.js?v=e3760dda4ee1de44bcf043c265d5615d025010ad",
+    "bytes": 3423,
+    "sha256": "2336d483b3c44690dd34614a1827329281f499c6b18425053229f2946c7cb91e"
+  },
+  {
+    "url": "assets/fixed-clock.js?v=e3760dda4ee1de44bcf043c265d5615d025010ad",
+    "bytes": 1696,
+    "sha256": "3cd34d82ab399092c711e52a76c3056fbe2dfe47b013ce38798ab3657233edbc"
+  },
+  {
+    "url": "assets/grid61.js?v=e3760dda4ee1de44bcf043c265d5615d025010ad",
+    "bytes": 42368,
+    "sha256": "47a855a3b1a48abcdfa60d2808af29c0778e02c5caace31cea0831d47cb8b131"
+  },
+  {
+    "url": "assets/world61.js?v=e3760dda4ee1de44bcf043c265d5615d025010ad",
+    "bytes": 33654,
+    "sha256": "85e443ca3aab5da693b0f1997be51045944ee29b4edc0b00071c9ceea387596c"
+  },
+  {
+    "url": "assets/character61.js?v=e3760dda4ee1de44bcf043c265d5615d025010ad",
+    "bytes": 7138,
+    "sha256": "07dadea4ddffbd50de4a956c4cc74797968869abcfe72957e9e54aa91deab46e"
+  },
+  {
+    "url": "game.js?v=e3760dda4ee1de44bcf043c265d5615d025010ad",
+    "bytes": 2021370,
+    "sha256": "3ddc7aa9afb025c7a904a46344f95a5c1cde63116fe81dd07b53f9fcea70de35"
+  }
+]

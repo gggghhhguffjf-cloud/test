@@ -1,0 +1,111 @@
+{
+  "revision": "e3760dda4ee1de44bcf043c265d5615d025010ad",
+  "published": "dd92b587accd1f575c1f164b7706aa3a743825f9",
+  "publishedAt": "2026-12-20T15:47:22.120269Z",
+  "publicUrl": "https://tihiy-bereg-aysu.onrender.com/?v=e3760dd",
+  "run": "https://github.com/gggghhhguffjf-cloud/test/actions/runs/50645018128",
+  "smoke": 50645994406,
+  "staging": 50645253790,
+  "jobs": [
+    {
+      "name": "build",
+      "databaseId": 156273544480,
+      "conclusion": "success"
+    },
+    {
+      "name": "performance",
+      "databaseId": 156273778593,
+      "conclusion": "success"
+    },
+    {
+      "name": "unit",
+      "databaseId": 156273778657,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (weather-browser)",
+      "databaseId": 156273778679,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (kit-browser)",
+      "databaseId": 156273778699,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (bulletin-browser)",
+      "databaseId": 156273778710,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (campaign)",
+      "databaseId": 156273778714,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (playtest)",
+      "databaseId": 156273778731,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (pub-browser)",
+      "databaseId": 156273778752,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (shift)",
+      "databaseId": 156273778753,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (apartment-test)",
+      "databaseId": 156273778755,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (studio-test)",
+      "databaseId": 156273778756,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (deliveries)",
+      "databaseId": 156273778778,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (avenue-browser)",
+      "databaseId": 156273778779,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (legacy-browser)",
+      "databaseId": 156273778781,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (garden-browser)",
+      "databaseId": 156273778791,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (coach-browser)",
+      "databaseId": 156273778794,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (exploration)",
+      "databaseId": 156273778825,
+      "conclusion": "success"
+    },
+    {
+      "name": "factions",
+      "databaseId": 156273780788,
+      "conclusion": "skipped"
+    },
+    {
+      "name": "soak",
+      "databaseId": 156274627740,
+      "conclusion": "skipped"
+    }
+  ]
+}
