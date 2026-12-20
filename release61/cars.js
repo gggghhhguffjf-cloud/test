@@ -836,6 +836,8 @@ function coach61(color, env, kind = 'sedan', live = false) {
     group(root)
     for(const m of root.children){
       if(m.material===body)m.userData.damageable=true
+      if(m.material===plate)m.userData.plate61=true
+      if(m.material===white||m.material===red)m.userData.light61=true
       if(m.material===glass){m.name='glazing';m.castShadow=false}
       if([chrome,gold,plate,metal,black,white,red,rear,...indicator].includes(m.material))m.userData.trim61=true
     }

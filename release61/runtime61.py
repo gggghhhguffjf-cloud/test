@@ -1118,3 +1118,18 @@ p.write_text(s)
 sub("scene.fog.far=base_2.opt.far*(1-veil*.78)","scene.fog.far=(base_2.opt.far+198*(1-veil))*(1-veil*.78)")
 sub("scene.fog.color.set(0x27374a).lerp(new T.Color(0xc6d0d5), day);","scene.fog.color.set(0x27374a).lerp(new T.Color(0xad9280).lerp(new T.Color(0x8194a1),noon).lerp(new T.Color(0xa1abb2),veil),day);")
 p.write_text(s)
+
+sub("function impacts(scene, solids) {","function impacts(scene, solids) {\n    const panels61=Avenue61.panels(scene)")
+sub("        wait = Math.max(0, wait - dt);\n        shake *=", "        panels61.step(dt)\n        wait = Math.max(0, wait - dt);\n        shake *=")
+sub("        debris.length = 0;","        panels61.clear()\n        debris.length = 0;")
+sub("        globalThis.Avenue61.fracture(car,zones)","""        panels61.release(car,zones,car.userData.damageZones)
+        globalThis.Avenue61.fracture(car,zones)""")
+sub("                globalThis.Avenue61.crush(p,i,orig[3*i],orig[3*i+1],orig[3*i+2],zones)","""                const x=orig[3*i],z=orig[3*i+2]
+                if(panel.userData.plate61&&Avenue61.lost(zones,Math.sign(z))){
+                    p.setXYZ(i,0,.46,0);continue
+                }
+                if(panel.userData.light61&&zones.some(q=>q.power>.62&&q.z*z>3.2&&Math.abs(q.x-Math.sign(x)*.68)<.76)){
+                    p.setXYZ(i,0,.42,0);continue
+                }
+                globalThis.Avenue61.crush(p,i,x,orig[3*i+1],z,zones)""")
+p.write_text(s)

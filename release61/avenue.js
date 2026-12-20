@@ -324,3 +324,52 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
     return material
  }
 })(globalThis.Avenue61)
+
+;(function(A){
+ // Forced release of the front or rear plate after a severe end impact.
+ A.lost=(zones,sign)=>zones.some(h=>h.power>=.76&&h.z*sign>1.79&&Math.abs(h.x)<.72)
+ A.fall=(part,dt)=>{
+   const {position:p,rotation:r}=part.mesh
+   part.life-=dt
+   if(part.asleep)return
+   part.vy-=9.81*dt
+   p.x+=part.vx*dt;p.z+=part.vz*dt;p.y+=part.vy*dt
+   r.x+=part.spin*dt;r.y+=dt*.6
+   if(p.y<.026){
+     p.y=.026;part.vy*=-.33;part.vx*=.55;part.vz*=.55;part.spin*=-.42
+     if(part.vy<.38){part.asleep=true;r.x=-Math.PI/2;r.z=0}
+   }
+ }
+ A.panels=scene=>{
+   const T=A.graphics,pieces=[]
+   function remove(i){
+     const [{mesh}]=pieces.splice(i,1)
+     scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()
+   }
+   function release(car,zones,previous){
+     for(let i=pieces.length-1;i>=0;i--)if(pieces[i].car===car&&!A.lost(zones,pieces[i].sign))remove(i)
+     if(!previous)return
+     const plate=car.children.find(o=>o.userData.plate61)
+     if(!plate)return
+     for(const sign of [-1,1]){
+       if(!A.lost(zones,sign)||A.lost(previous,sign))continue
+       const mat=plate.material.clone();mat.side=T.DoubleSide
+       const mesh=new T.Mesh(new T.BoxGeometry(.557,.128,.013),mat)
+       mesh.name='loose-plate';mesh.castShadow=true
+       mesh.position.set(0,.499,2.34*sign)
+       car.localToWorld(mesh.position)
+       mesh.rotation.y=car.rotation.y+(sign>0?0:Math.PI)
+       const speed=1.94
+       pieces.push({mesh,car,sign,vx:Math.sin(mesh.rotation.y)*speed,vy:1.13,vz:Math.cos(mesh.rotation.y)*speed,spin:8*sign,life:12})
+       scene.add(mesh)
+       if(pieces.length>16)remove(0)
+     }
+   }
+   return {release,step(dt){
+     for(let i=pieces.length-1;i>=0;i--){
+       A.fall(pieces[i],dt)
+       if(pieces[i].life<=0)remove(i)
+     }
+   },clear(){while(pieces.length)remove(0)}}
+ }
+})(globalThis.Avenue61)

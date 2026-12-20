@@ -41,20 +41,22 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
    }
    const body=car.children.find(o=>o.userData.damageable)
    const positions=()=>body.geometry.attributes.position.array.slice()
+   physics.dent(car,{damage:0})
    const original=positions(),before=shot()
    physics.dent(car,{damage:70,zones:{front:{x:.54,z:2.18,power:1}}})
-   const after=shot(),dent=positions()
+   const after=shot(),dent=positions(),detached=!!scene.getObjectByName('loose-plate')
    const delta=(v)=>v.reduce((n,x,i)=>Math.max(n,Math.abs(x-original[i])),0)
    const cracked=!!car.getObjectByName('impact-glass')
    physics.dent(car,{damage:0})
    const v=__qa.state.traffic.find(o=>o.model?.getObjectByName('glazing'))
    const a=v.model.children[0].geometry
    physics.dentTraffic(v,v.fx,v.fz,15)
-   return {before,after,dent:delta(dent),cracked,repair:delta(positions()),opacity:glass.material.opacity,
+   return {detached,removed:!scene.getObjectByName('loose-plate'),before,after,dent:delta(dent),cracked,repair:delta(positions()),opacity:glass.material.opacity,
    coat:car.userData.paint.clearcoat,cloned:a!==v.model.children[0].geometry}
   }"""))
   for k in ['before','after']:(out/(k+'.png')).write_bytes(base64.b64decode(report.pop(k)))
   print(report)
+  assert report['detached'] and report['removed']
   assert report['repair']==0 and report['opacity']<.24
   assert report['coat']==.79 and report['cloned'] and report['cracked'] and report['dent']>.25
   assert not errors,errors
