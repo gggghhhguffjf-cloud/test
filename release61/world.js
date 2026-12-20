@@ -44,7 +44,7 @@ function garden(site,place,block){
    for(const [y,r] of [[1.19,.86],[1.95,.45]]){
      C(bronze,0,y-.42,0,r*.32,.84);C(iron,0,y-.13,0,r*.74,.2);C(bronze,0,y,0,r,.12)
      C(0x86bac0,0,y+.06,0,r*.95,.028)
-     for(let i=0;i<12;i++)C(0xa4d7de,r*Math.sin(i*Math.PI/6),y-.36,r*Math.cos(i*Math.PI/6),.024,.79)
+     for(let i=0;i<12;i++)C(brass,r*Math.sin(i*Math.PI/6),y+.03,r*Math.cos(i*Math.PI/6),.041,.092)
    }
    orb(brass,0,2.22,0,.19)
    block(x,z,2.91,2.91,2.45)
@@ -114,13 +114,104 @@ function playNote(g,site){
  return {melody,xp:0,line:site.name+' · '+a.step+'/3 · '+tip[a.step]}
 }
 
+// Parametric street elevations. Doors, piers, spandrels and sills all share
+// the existing district instance buffers. The street setback stays clear.
+function elevation({x,z,w,d,h,color,kind},emit){
+ const seed=Math.abs(x*7+z*11)|0
+ const villa=['forest','village','hills','suburb','villas','lake'].includes(kind)
+ const factory=kind==='industry',tower=kind==='business'
+ const iron=0x374349,stone=0xd1c5ad,edge=[0x684337,0x344742,0x364457,0x6d5446][seed%4]
+ const stucco=(factory||kind==='village'||seed%7===0)?3:2
+ emit(stucco,color,x,h/2,z,w,h,d)
+ emit(0,stone,x,h+.11,z,w+.48,.22,d+.48)
+ emit(0,0x817667,x,.31,z,w+.22,.62,d+.22)
+ if(villa){
+   emit(4,edge,x,h+1.76,z,w*.75,3.24,d*.75,Math.PI/4)
+   emit(3,0xaa8770,x+w*.22,h+1.55,z-d*.18,1.04,3.22,1.04)
+   emit(0,iron,x+w*.22,h+3.2,z-d*.18,1.19,.16,1.19)
+ }else{
+   emit(0,edge,x-w*.15,h+1.23,z,w*.39,2.11,d*.45)
+   for(let j=0;j<3;j++)emit(0,0x939c99,x+w*.24,h+.87,z+2.5*j,2.7,1.32,1.88)
+ }
+ for(let dir=0;dir<4;dir++){
+   const axial=dir%2,sign=dir<2?-1:1,L=axial?d:w,F=sign*(axial?w:d)*.5
+   const face=(m,c,u,y,offset,width,height,depth)=>{
+     const v=F+sign*offset
+     emit(m,c,x+(axial?v:u),y,z+(axial?u:v),axial?depth:width,height,axial?width:depth)
+   }
+   const count=2*Math.floor(L/(factory?13:8))+1, pitch=L/count,mid=count>>1
+   const n=factory?1:Math.floor(h/3.1),step=h/n
+   for(let i=0;i<count;i++){
+     const u=(i-mid)*pitch
+     if(tower||factory||i===0||i===count-1)face(0,tower?iron:stone,u-pitch*.43,h*.5,.09,.24,h,.23)
+     if(!dir&&factory&&i%2===0){
+       face(0,iron,u,1.89,.067,4,3.78,.17)
+       for(let k=0;k<8;k++)face(0,0x808584,u,.28+k*.42,.15,3.72,.38,.06)
+       face(0,edge,u,3.91,.92,4.8,.19,2.04)
+       continue
+     }
+     for(let j=0;j<n;j++){
+       if(!dir&&i===mid&&j===0){
+         face(0,iron,0,1.32,.075,2.65,2.64,.19)
+         for(const a of [-1,1])face(1,0xcbdfed,a*.59,1.44,.18,1.12,2.12,.06)
+         face(0,edge,0,2.8,.98,4.22,.2,2.2)
+         continue
+       }
+       const y=factory?h-.99:(j+.54)*step,W=pitch*(tower?.82:factory?.74:.59),H=tower?step*.81:factory?1.15:1.83
+       face(1,(seed+i*9+j*7)%5?0xdbe0e1:0x89939c,u,y,.045,W,H,.12)
+       if(j<2&&!tower&&!factory){
+         face(0,stone,u,y-H*.5,.14,W+.25,.11,.35)
+         face(0,iron,u,y,.12,.072,H,.075)
+         if(villa&&dir===0)for(const side of [-1,1])face(0,edge,u+side*(W*.5+.24),y,.08,.39,H,.17)
+       }
+     }
+   }
+   if(tower)for(let j=1;j<n;j+=4)face(0,edge,0,j*step,.18,L,.44,.51)
+   else if(!factory&&n>1)for(let j=1;j<n;j+=2){
+     face(0,stone,0,j*step,.38,L-.21,.16,1.02)
+     face(1,0x9dbeaf,0,j*step+.58,.83,L-.24,.91,.085)
+     face(0,iron,0,j*step+1.06,.83,L-.2,.06,.11)
+   }
+ }
+}
 function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
  const root=new T.Group();root.name='world61';scene.add(root);
  const box=new T.BoxGeometry(1,1,1),cyl=new T.CylinderGeometry(1,1,1,8),crown=new T.IcosahedronGeometry(1,1),roof=new T.CylinderGeometry(0,1,1,4);
  const neutral=new T.MeshStandardMaterial({color:0xffffff,roughness:.88}),glass=new T.MeshStandardMaterial({color:0x536d78,roughness:.3,metalness:.25}),glow=new T.MeshStandardMaterial({color:0xf0cc90,emissive:0xf0cc90,emissiveIntensity:.3});
  const shapes={box,cyl,crown,ring:new T.TorusGeometry(1,.045,8,48)}
- const groundM=new Map();
- function ground(key){if(!groundM.has(key)){const t=tex[key]?.clone();if(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,1);t.needsUpdate=true}groundM.set(key,new T.MeshStandardMaterial({color:0xffffff,map:t||null,roughness:.95,vertexColors:true}))}return groundM.get(key)}
+ // Slice the original photographed trees into curved, intersecting crowns.
+ const leaves=new T.MeshLambertMaterial({map:tex.trees,alphaTest:.49,side:T.DoubleSide})
+ const branches=[[.001,.483],[.488,.595],[.601,.999]].map(([l,r])=>{
+   const shape=new T.PlaneGeometry(1,1,6,4),{uv,position:p}=shape.attributes
+   for(let j=0;j<p.count;j++){
+     const u=uv.getX(j),v=uv.getY(j)
+     p.setZ(j,(u-.5)**2*v*.8+Math.sin(v*8)*.026)
+     uv.setX(j,l+u*(r-l))
+   }
+   shape.computeVertexNormals()
+   return shape
+ })
+ const groundM=new Map()
+ const localMap=key=>{
+   const t=tex[key]?.clone()
+   if(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,1);t.needsUpdate=true}
+   return t||null
+ }
+ const finish=['plastered_wall_02','red_brick'].map((key,i)=>Avenue61.masonry(new T.MeshStandardMaterial({
+    map:localMap(key),normalMap:localMap(key+'-n'),roughness:.79
+ }),!!i))
+ glass.envMap=tex.env;glass.envMapIntensity=.82;glass.roughness=.176;glass.metalness=.45
+
+ function ground(key){
+   if(!groundM.has(key)){
+     const stone=key==='concrete_pavers_02',road=key==='asphalt_02'
+     groundM.set(key,new T.MeshStandardMaterial({
+       color:0xffffff,map:localMap(key),normalMap:localMap(key+'-n'),
+       normalScale:new T.Vector2(.72,.72),roughness:road?.72:stone?.83:.94,vertexColors:true
+     }))
+   }
+   return groundM.get(key)
+ }
  const matrix=new T.Matrix4(),pos=new T.Vector3(),scale=new T.Vector3(),quat=new T.Quaternion(),axis=new T.Vector3(0,1,0),color=new T.Color();
  const spatial=new Map(),active=new Map(),cache=new Map(),stats={colliders:0,loaded:0,peak:0,queued:0,activeNPCs:0,logicalNPCs:0,revision:0,maxBuildMs:0};
  // Permanent contiguous roadway and underlying terrain: collision availability never depends on chunk mesh timing.
@@ -235,19 +326,17 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
     group.add(face);owned.push(map,face.geometry,face.material)
    }
   }
-  for(const b of s.buildings){const {x,z,w,d,h}=b;put(box,neutral,b.color,x,h/2,z,w,h,d);block(x,z,w,d,h);
-   put(box,neutral,0xd0c9bb,x,h+.13,z,w+.4,.26,d+.4);
-   if(['villas','suburb','village','annex'].includes(b.kind))put(roof,neutral,0x745b4c,x,h+1.3,z,w*.79,2.6,d*.79,Math.PI/4);
-   else{for(let y=1.8;y<h-1;y+=3.2){for(let xx=x-w/2+2;xx<x+w/2-1;xx+=3.8)for(const side of [-1,1])put(box,glass,0xffffff,xx,y,z+side*(d/2+.045),2.45,1.65,.09);for(let zz=z-d/2+2;zz<z+d/2-1;zz+=4)for(const side of [-1,1])put(box,glass,0xffffff,x+side*(w/2+.045),y,zz,.09,1.65,2.4)}}
-   put(box,neutral,0x3b4546,x,1.15,z-d/2-.05,2.3,2.3,.12);
+  for(const b of s.buildings){
+    block(b.x,b.z,b.w,b.d,b.h)
+    elevation(b,(style,c,...args)=>put(style===4?roof:box,[neutral,glass,...finish,neutral][style],c,...args))
   }
   for(const v of s.venues){
    const {x,z,w,d}=v,wall=0xe3d9c4,trim=0x435456,wood=0x98734b,front=z-d/2;
    owned.push(surface(group,'concrete_pavers_02',x,z,w,d,.03,0xc2b89f).geometry);
-   for(const side of [-1,1]){put(box,neutral,wall,x+side*(w/2-.12),1.6,z,.24,3.2,d);block(x+side*(w/2-.12),z,.24,d,3.2)}
-   put(box,neutral,wall,x,1.6,z+d/2-.12,w,3.2,.24);block(x,z+d/2-.12,w,.24,3.2);
+   for(const side of [-1,1]){put(box,finish[0],wall,x+side*(w/2-.12),1.6,z,.24,3.2,d);block(x+side*(w/2-.12),z,.24,d,3.2)}
+   put(box,finish[0],wall,x,1.6,z+d/2-.12,w,3.2,.24);block(x,z+d/2-.12,w,.24,3.2);
    const half=(w-2.4)/2;
-   for(const side of [-1,1]){const xx=x+side*(1.2+half/2);put(box,neutral,wall,xx,.4,front,half,.8,.24);put(box,glass,0xffffff,xx,1.65,front,half,1.7,.16);put(box,neutral,wall,xx,2.85,front,half,.7,.24);block(xx,front,half,.24,3.2)}
+   for(const side of [-1,1]){const xx=x+side*(1.2+half/2);put(box,finish[0],wall,xx,.4,front,half,.8,.24);put(box,glass,0xffffff,xx,1.65,front,half,1.7,.16);put(box,finish[0],wall,xx,2.85,front,half,.7,.24);block(xx,front,half,.24,3.2)}
    put(box,neutral,trim,x,2.85,front,2.4,.7,.24);
    const top=new T.Mesh(box,neutral);top.position.set(x,3.36,z);top.scale.set(w+.4,.22,d+.4);group.add(top);
    const cv=document.createElement('canvas');cv.width=768;cv.height=128;const ctx=cv.getContext('2d');ctx.fillStyle='#26393d';ctx.fillRect(0,0,768,128);ctx.font='bold 45px Arial';ctx.textAlign='center';ctx.fillStyle='#f4e5c7';ctx.fillText(v.name,384,80,740);const st=new T.CanvasTexture(cv);st.colorSpace=T.SRGBColorSpace;const sg=new T.PlaneGeometry(8,1.33),sm=new T.MeshBasicMaterial({map:st,side:T.DoubleSide}),sign=new T.Mesh(sg,sm);sign.position.set(x,2.85,front-.15);group.add(sign);owned.push(sg,sm,st);
@@ -256,7 +345,12 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
    else for(const xx of [x-6,x+6]){put(box,neutral,wood,xx,1,z,1,2,4);block(xx,z,1,4,2);for(let yy=.6;yy<1.8;yy+=.45)for(let zz=z-1.5;zz<=z+1.5;zz+=.5)put(box,neutral,0xcab27b,xx,yy,zz,1.06,.25,.3)}
    rooms.push({v,top,serviceX:x,serviceZ:z+2.1});
   }
-  for(const t of s.trees){put(cyl,neutral,0x65503b,t.x,t.h*.3,t.z,.28,t.h*.6,.28);block(t.x,t.z,.5,.5,t.h*.6);for(let i=0;i<3;i++)put(crown,neutral,0x476a43,t.x+Math.cos(i*2.1)*t.h*.13,t.h*(.66+i*.08),t.z+Math.sin(i*2.1)*t.h*.13,t.h*.32,t.h*.35,t.h*.32)}
+  for(const {x,z,h} of s.trees){
+    const species=Math.floor(Math.abs(7*x+z*3))%3,span=h*[.96,.235,.82][species]
+    put(cyl,neutral,0x65503b,x,h*.247,z,.21,h*.5,.21)
+    block(x,z,.5,.5,h*.6)
+    for(let i=0;i<3;i++)put(branches[species],leaves,i?0xc2caac:0xfff4d8,x,h*.5,z,span,h,span,x+i*Math.PI/3)
+  }
   for(const f of s.fields)for(let x=f.x-f.w/2;x<f.x+f.w/2;x+=5)put(box,neutral,0x9a864d,x,.015,f.z,2.6,.03,f.d);
   for(const f of s.features){if(f.kind==='lake'){owned.push(surface(group,'leafy_grass',f.x,f.z,f.w,f.d,.03,0x397c90).geometry);block(f.x,f.z,f.w,f.d,.3)}else{put(crown,neutral,0x777e70,f.x,17,f.z,35,22,35);block(f.x,f.z,70,70,37)}}
   joinSurfaces(group,owned)
@@ -401,7 +495,34 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
   if(scan>=.2){scan=0;scanResidents(active,pool,g,ambient,stats)}
   trafficTime+=dt;updateTraffic(dt,weather);
  }
+ // One moving particle pool shared by all fountains. Recompute only near water.
+ const fountains=stops.filter(o=>o.variant===1)
+ const drops=new T.InstancedMesh(new T.SphereGeometry(1,5,4),
+   new T.MeshStandardMaterial({color:0x9bdbe2,roughness:.13,envMap:tex.env,metalness:.29}),24*19)
+ drops.visible=false;drops.frustumCulled=false;root.add(drops)
+ const bead=new T.Object3D()
+ function jets(t){
+   const site=fountains.find(o=>Math.abs(o.x-g.x)<59&&Math.abs(o.z-g.z)<59)
+   drops.visible=!!site
+   if(!site)return
+   drops.position.set(site.x,0,site.z)
+   const loud=beat>0&&Math.abs(site.x-pulse.position.x)<1&&Math.abs(site.z-pulse.position.z)<1
+   const lift=.19+(loud?.69*Math.sin(Math.PI*beat/1.34):0)
+   let index=0
+   for(let j=0;j<24;j++){
+     const a=j*Math.PI/6,X=Math.sin(a),Z=Math.cos(a)
+     for(let k=0;k<19;k++){
+       const u=((t*1.28+j*.247+k/19)%1),r=(j<12?.45:.86)+(j<12?.32:.47)*u
+       bead.position.set(r*X,(j<12?2.04:1.28)+lift*u-(lift+.8)*u*u,r*Z)
+       bead.rotation.set(0,a,0);bead.rotateX(Math.atan2(j<12?.32:.47,lift-2*(lift+.8)*u))
+       bead.scale.set(.017,.026+u*.029,.017);bead.updateMatrix()
+       drops.setMatrixAt(index++,bead.matrix)
+     }
+   }
+   drops.instanceMatrix.needsUpdate=true
+ }
  function present(dt,t){
+  jets(t)
   if(beat>0){
     beat=Math.max(0,beat-dt)
     pulse.visible=beat>0
@@ -444,6 +565,6 @@ if(old)for(const p of stops){
  p.sym='Trees';p.description=p.local?'Музыкальная прогулка по Северному парку.':'Городской сад с музыкальной скульптурой.'
  old.points.push(p);old.publicRows.push([p.id,p.name,p.sym,p.x,p.z])
 }
-const api={stopAt,playNote,garden,stops,START,END,WIDTH,STEP,COUNT,layouts,districts,inside,position,population,create,route:grid.route,road:grid.road};
+const api={elevation,stopAt,playNote,garden,stops,START,END,WIDTH,STEP,COUNT,layouts,districts,inside,position,population,create,route:grid.route,road:grid.road};
 globalThis.__aysuWorld61=api;if(typeof module!=='undefined')module.exports=api;
 })();

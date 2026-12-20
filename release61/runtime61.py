@@ -1082,3 +1082,136 @@ sub("<span><kbd>R</kbd>Оружие</span><span><kbd>F</kbd>Эффект</span>"
 s=s.replace("'city:armory', 'Снаряжение', 'BriefcaseBusiness'", "'city:armory', 'Оружие', 'BriefcaseBusiness'")
 s=s.replace("Снаряжение открывается клавишей X. F — удар или выстрел, R — перезарядка.","R или X открывает оружие. Если в магазине не хватает патронов и есть запас, R перезаряжает. F — удар или выстрел.")
 p.write_text(s)
+
+# Cycle 03. Sharpen only resolved, locally consistent texture detail. Do not
+# resample the UI or add a full-screen copy to the native low preset.
+sub("    { res: 85, hdTextures: false, textureTier: 0, anisotropy: 4,", "    { res: 100, hdTextures: false, textureTier: 0, anisotropy: 8,")
+sub("    bright: 100,", "    bright: 100, sharpness61:58,")
+sub("        slide('bright', 'Яркость', 65, 140) +", """        slide('bright', 'Яркость', 65, 140) +
+        slide('sharpness61','Резкость при сглаживании и эффектах',0,100,'%',1) +""")
+span('        let ratio = (Math.min(2, devicePixelRatio)', '        let w = Math.max(1, Math.floor(innerWidth * ratio))', """        const ratio=Avenue61.pixelRatio(innerWidth,innerHeight,devicePixelRatio,base_2.opt,renderScale,renderer.capabilities.maxTextureSize)
+""")
+span("                const next = Math.max(.5, Math.min(1, renderScale", "                if (next !== renderScale)", """                const next=Avenue61.adjustScale(renderScale,slowFrames,measuredFrames)
+""")
+sub("            smoothAA: { value: 0 },","            smoothAA: { value: 0 }, edgeStrength61:{value:.58},")
+legacy61,s=s.split("            smoothAA: { value: 0 }, edgeStrength61:{value:.58},")
+sub(" uniform float intensity,level,aspect,time,rain,tanHalf,daylight,smoothAA;"," uniform float intensity,level,aspect,time,rain,tanHalf,daylight,smoothAA,edgeStrength61;")
+sub("        u.smoothAA.value = base_1.opt.aa ? 1 : 0;", """        u.smoothAA.value = base_1.opt.aa ? 1 : 0;
+        u.edgeStrength61.value=Math.max(0,Math.min(1,(base_1.opt.sharpness61??58)*.01));""")
+sub(" if(smoothAA>.5){"," if(smoothAA>.5||edgeStrength61>.001){")
+span("    if(level>1.5){\n      vec3 detail=c-.25*(l+r+b+t);", " }\n if(level>.5){\n vec2 sc", """    vec3 lo=min(c,min(min(l,r),min(b,t))),hi=max(c,max(max(l,r),max(b,t)));
+    float contrast=luma(hi-lo);
+    float lx=abs(luma(l-r)),ly=abs(luma(t-b));
+    vec3 centre=mix(c,lx>ly?(b+t)*.5:(l+r)*.5,.125*smoothAA*smoothstep(.07,.32,min(lx,ly)));
+    float gain=edgeStrength61*(1.-.8*smoothstep(.064,.32,contrast));
+    vec3 detail=centre-.25*(l+r+b+t);
+    vec3 margin=min((hi-lo)*.19,vec3(.018));
+    c=max(vec3(0.),clamp(centre+gain*detail,lo-margin,hi+margin));
+""")
+s=legacy61+"            smoothAA: { value: 0 }, edgeStrength61:{value:.58},"+s
+p.write_text(s)
+
+sub("        return new T.MeshStandardMaterial({ map: m, normalMap: n, roughness: 0.84 });","""        m.wrapS=m.wrapT=n.wrapS=n.wrapT=T.RepeatWrapping
+        return Avenue61.masonry(new T.MeshStandardMaterial({map:m,normalMap:n,roughness:.81}),t===tex.red_brick);""")
+p.write_text(s)
+
+sub("scene.fog.far=base_2.opt.far*(1-veil*.78)","scene.fog.far=(base_2.opt.far+198*(1-veil))*(1-veil*.78)")
+sub("scene.fog.color.set(0x27374a).lerp(new T.Color(0xc6d0d5), day);","scene.fog.color.set(0x27374a).lerp(new T.Color(0xad9280).lerp(new T.Color(0x8194a1),noon).lerp(new T.Color(0xa1abb2),veil),day);")
+p.write_text(s)
+
+sub("function impacts(scene, solids) {","function impacts(scene, solids) {\n    const panels61=Avenue61.panels(scene)")
+sub("        wait = Math.max(0, wait - dt);\n        shake *=", "        panels61.step(dt)\n        wait = Math.max(0, wait - dt);\n        shake *=")
+sub("        debris.length = 0;","        panels61.clear()\n        debris.length = 0;")
+sub("        globalThis.Avenue61.fracture(car,zones)","""        panels61.release(car,zones,car.userData.damageZones)
+        globalThis.Avenue61.fracture(car,zones)""")
+sub("                globalThis.Avenue61.crush(p,i,orig[3*i],orig[3*i+1],orig[3*i+2],zones)","""                const x=orig[3*i],z=orig[3*i+2]
+                if(panel.userData.plate61&&Avenue61.lost(zones,Math.sign(z))){
+                    p.setXYZ(i,0,.46,0);continue
+                }
+                if(panel.userData.light61&&zones.some(q=>q.power>.62&&q.z*z>3.2&&Math.abs(q.x-Math.sign(x)*.68)<.76)){
+                    p.setXYZ(i,0,.42,0);continue
+                }
+                globalThis.Avenue61.crush(p,i,x,orig[3*i+1],z,zones)""")
+p.write_text(s)
+
+sub("        [147, 42, 52],\n        [207, 43, 48, 0, 4, 40],\n        [224, 46, 54, 0, 1, 41, 0, 219],","""        [147, 37, 46],
+        [207, 37, 43, 0, 4, 40],
+        [224, 42, 49, 0, 1, 41, 0, 219],""")
+sub("    const emote = face &&", """    if(face)head.scale.set(1.094,1.046,1.063)
+    else{head.scale.x*=1.032;head.scale.z*=1.024}
+    const emote = face &&""")
+sub("let half = 17 * Math.pow(Math.max(0.001, 1 - u * u), 0.69);","let half = 18.9 * Math.pow(Math.max(0.001, 1 - u * u), 0.69);")
+sub("Math.sin(t * 1.76) * 0.47 + Math.sin(t * 0.84) * 0.59","Avenue61.glance(t)")
+sub("let grasp61=0, attention61=0","let grasp61=0, attention61=0, jog61=0, nod61=0, scan61=0")
+sub("""        movement += (Math.min(speed / 1.75, 1) - movement) * Math.min(dt * 11, 1);
+        const running = Math.min(Math.max(0, (speed - 2) / 3), 1), m = movement;
+        phase += dt * (speed > 0 ? 6 + speed * 1.6 : 0);""","""        movement=Avenue61.follow(movement,Math.min(speed/1.75,1),11,dt)
+        jog61=Avenue61.follow(jog61,Math.min(Math.max(0,(speed-2)/3),1),9,dt)
+        const running=jog61,m=movement
+        phase+=dt*m*(6+Math.min(speed,6)*1.6)""")
+sub("        if (motion)\n            (0, movement_1.pose)", """        if(role!=='driver'){
+           const speaking=role==='chat',seed=variant*1.735+id
+           const scan=Avenue61.glance(t,face?0:seed)
+           const breath=Math.sin(t*2.26+seed)
+           const listen=speaking?.079*Math.sin(t*5.23+seed)*(.56+.44*Math.sin(t*1.8)):0
+           scan61=Avenue61.follow(scan61,scan*(speaking?.072:.19),6,dt)
+           nod61=Avenue61.follow(nod61,listen+breath*.012,10,dt)
+           head.rotation.y+=scan61*(1-.8*m)
+           head.rotation.x+=nod61+.023*m*Math.sin(phase*2+.4)
+           torso.rotation.y+=scan61*.26*(1-m)
+           for(const l of limbs){
+              const b=Math.sin(phase-.46)*l.s
+              if(!fishing&&(!role||role==='walk'||role==='run')){
+                 l.arm.rotation.x+=b*.061*m+.022*breath*(1-m)
+                 l.fore.rotation.z-=l.s*(.077+.18*running)*(1+b*.43)*m
+                 l.fore.rotation.x-=.047*breath*(1-m)
+              }
+           }
+        }
+        if (motion)
+            (0, movement_1.pose)""")
+p.write_text(s)
+
+sub("   const hit=target(w)\n   if(hit&&!w.capacity", """   const hit=target(w)
+   if(hit?.tag!=='range'&&(w.capacity||hit?.tag==='resident'||hit?.tag==='officer')){
+      Avenue61.witnesses(state.citizens,g,hit?.o,!!w.capacity,(p,r)=>{
+        const n=Math.ceil(r/.62)
+        for(let i=1;i<n;i++)if(state.world.collisionTest(g.x+(p.x-g.x)*i/n,g.z+(p.z-g.z)*i/n,.04,false,true,1.32))return false
+        return true
+      })
+   }
+   if(hit&&!w.capacity""")
+sub("    if(!m.angry&&p.stress>.52)", """    if(!m.angry&&m.seenFight61===base_1.g.day)return m.trust>=25?
+      'Отабек, я за тебя переживаю. Давай отойдём в сторону и спокойно поговорим о том, что случилось.' :
+      'После того, что ты устроил у меня на глазах, давай держать дистанцию.'
+    if(!m.angry&&p.stress>.52)""")
+p.write_text(s)
+
+sub("    function blocked(x, z, r, drive = false, checkCamera = false, feet = 0) {","""    function blocked(x, z, r, drive = false, checkCamera = false, feet = 0,contact61=null) {""")
+sub("Avenue61.body(base_2.g,x,z,r,base_2.state,world61,places60)","Avenue61.body(base_2.g,x,z,r,base_2.state,world61,places60,contact61)")
+sub("function locomotion(solids, blocked,near61) {","""function locomotion(solids, blocked,near61) {
+    const obstacle61={hit:false}
+    const clear61=(x,z)=>!blocked(x,z,.25,false,false,a.height)&&support(x,z,.25)<=a.height+.005""")
+sub("                if (!blocked(xx, zz, 0.25, false, false, canStep ? step : Math.max(old, a.height))) {","""                obstacle61.hit=false
+                if (!blocked(xx, zz, 0.25, false, false, canStep ? step : Math.max(old, a.height),obstacle61)) {""")
+sub("                else if (!a.vault && !a.prep) {","""                else if (obstacle61.hit&&!a.air&&!a.prep&&Avenue61.slide(base_1.g,obstacle61,axis==='x'?a[v]:0,axis==='z'?a[v]:0,h,clear61))return
+                else if (!a.vault && !a.prep) {""")
+sub("                p.x=lastX61;p.z=lastZ61;walk=0","""                const vx=p.x-lastX61,vz=p.z-lastZ61,dist=Math.hypot(vx,vz)
+                p.x=lastX61;p.z=lastZ61
+                let pass=false
+                if(!p.street61&&!p.crossing&&!p.duel61&&dist>.00001){
+                   for(const sign of [1,-1]){
+                     const x=p.x+sign*vz,z=p.z-sign*vx
+                     if(!Avenue61.approaching(x,z,p,base_1.g.x,base_1.g.z,.56)&&findPath.free(x,z)&&
+                       !people.some(q=>q!==p&&(q.x-x)**2+(q.z-z)**2<.285)){
+                       p.x=x;p.z=z;pass=true;break
+                     }
+                   }
+                }
+                if(!pass)walk=0""")
+p.write_text(s)
+
+sub("        base_1.state.signalClock += dt;","""        base_1.state.signalClock += dt;
+        Avenue61.clearCrossings(signals_1.junctions,base_1.state.citizens,base_1.state.signalClock,dt)""")
+sub("v.free = !gate || v.line > 18 || space(v, gate);","v.free = !gate || v.line > 18 || (!gate.j.occupied61 && space(v, gate));")
+p.write_text(s)

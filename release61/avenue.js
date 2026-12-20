@@ -7,17 +7,22 @@
    // Allow escape from an overlapping spawn. Tangential motion slides along the circle.
    return n<r*r&&n<(g.x-u)**2+(g.z-v)**2-1e-10
  }
- function body(g,x,z,r,state,city,places){
+ function body(g,x,z,r,state,city,places,contact){
    const reach=r+.29
-   for(const p of state.citizens||[])if(p.a.root.visible&&approaching(x,z,g,p.x,p.z,reach))return true
+   function touches(u,v){
+     if(!approaching(x,z,g,u,v,reach))return false
+     if(contact){contact.x=u;contact.z=v;contact.hit=true}
+     return true
+   }
+   for(const p of state.citizens||[])if(p.a.root.visible&&touches(p.x,p.z))return true
    for(const m of city.pool)if(m.id&&m.a.root.visible){
      const v=m.a.root.position
-     if(approaching(x,z,g,v.x,v.z,reach))return true
+     if(touches(v.x,v.z))return true
    }
    for(const m of places.actors)if(m.v.group.visible&&m.a.root.visible&&
-     approaching(x,z,g,m.v.x+m.a.root.position.x,m.v.z+m.a.root.position.z,reach))return true
+     touches(m.v.x+m.a.root.position.x,m.v.z+m.a.root.position.z))return true
    const pair=places.pairGroup
-   if(pair?.visible)for(const a of places.pair)if(approaching(x,z,g,pair.position.x+a.root.position.x,pair.position.z+a.root.position.z,reach))return true
+   if(pair?.visible)for(const a of places.pair)if(touches(pair.position.x+a.root.position.x,pair.position.z+a.root.position.z))return true
    return false
  }
  Object.assign(A,{approaching,body})
@@ -66,8 +71,21 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
    for(let i=0;i<2;i++){
      const {arm,fore,s}=limbs[i],j=i===armIndex&&!kick
      const grip=guard>0?.96:1
-     arm.rotation.x=mix(arm.rotation.x,-.65*grip,brace)+(j?.27*coil-.86*drive:.16*drive)
-     fore.rotation.x=mix(fore.rotation.x,-1.71,brace)+(j?1.52*snap:0)
+     // Solve the shoulder and elbow from a smooth hand path in the sagittal
+     // plane, keeping both measured bone lengths and a small bend at contact.
+     const reach=A.beat(phase,.21,.51,.95)
+     if(j){
+       const upper=.294,lower=.261
+       const f=.383-.068*coil+.164*reach,up=.043+.022*coil-.014*reach
+       const elbow=Math.acos(Math.min(.996,Math.max(-1,(f*f+up*up-upper*upper-lower*lower)/(2*upper*lower))))
+       const shoulder=-Math.PI/2-Math.atan2(up,f)+Math.atan2(lower*Math.sin(elbow),upper+lower*Math.cos(elbow))
+       const blend=Math.max(brace,reach)
+       arm.rotation.x=mix(arm.rotation.x,shoulder,blend)
+       fore.rotation.x=mix(fore.rotation.x,-elbow,blend)
+     }else{
+       arm.rotation.x=mix(arm.rotation.x,-.65*grip,brace)+.16*drive
+       fore.rotation.x=mix(fore.rotation.x,-1.71,brace)
+     }
      arm.rotation.z=mix(arm.rotation.z,s*.14,brace)+s*(j?(weapon?.42:.19)*coil-.13*snap:.08*drive)
      fore.rotation.z+=s*(-.21*brace+.18*(j?snap:0))
    }
@@ -87,7 +105,7 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
     const courage=(c.temper??.45)-.48*(c.fear??.5)
     const fight=!armed&&(kind==='refusal'||kind==='blow'&&courage>.16||kind==='insult'&&courage>.52)
     p.duel61={mode:fight?'fight':armed||kind==='blow'||c.fear>.59?'flee':'warn',
-      ttl:fight?7:3.6,cool:.62,wind:0,count:0}
+      ttl:fight?7:3.6,duration:fight?7:3.6,cool:.62,wind:0,count:0}
     p.nav=null
     return p.duel61.mode
  }
@@ -146,6 +164,15 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
  A.responsePose=(p,a)=>{
    const u=p.duel61
    if(u?.mode==='fight')A.pose(a,u.wind/.6,false,u.count%2,false,.84)
+   if(u?.mode==='warn'||u?.mode==='flee'){
+      const mv=Math.min(1,u.ttl*3,Math.max(0,(u.duration-u.ttl)*4))
+      if(u.mode==='warn'){
+        a.limbs[0].arm.rotation.x-=mv*.62
+        a.limbs[0].fore.rotation.x-=mv*.79
+        a.limbs[0].arm.rotation.z+=mv*.23
+        a.torso.rotation.x-=mv*.079
+      }else if(u.ttl>1.6)a.head.rotation.y+=mv*.39
+   }
    if(p.reaction61>0){
      const f=Math.sin(Math.PI*p.reaction61/.42)
      a.torso.rotation.x-=.26*f;a.head.rotation.x-=.16*f
@@ -276,5 +303,171 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
    geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
    const m=new T.LineSegments(geo,new T.LineBasicMaterial({color:0xd4eeff,transparent:true,opacity:.79,depthWrite:false}))
    m.renderOrder=3;m.name='impact-glass';pane.add(m)
+ }
+})(globalThis.Avenue61)
+
+;(function(A){
+ // Keep the chosen graphics tier and respect manual sub-native settings.
+ A.pixelRatio=(w,h,dpr,opt,scale,limit)=>{
+   const cap=opt.res>=130?12e6:opt.res>=100?5e6:2.2e6
+   const device=Math.min(opt.res>=100?2.25:2,dpr)
+   return Math.min(device*opt.res*Math.max(.72,scale)/100,limit/Math.max(w,h),Math.sqrt(cap/(w*h)))
+ }
+ A.adjustScale=(current,slow,n)=>{
+   if(!n)return current
+   const step=slow/n>.35?-.07:slow/n<.025?.035:0
+   return Math.max(.72,Math.min(1,current+step))
+ }
+})(globalThis.Avenue61)
+
+;(function(A){
+ // In the batched box meshes only the instance matrix knows the dimensions.
+ // Project at a constant metres-per-repeat density on all six faces.
+ A.masonry=(material,brick=false)=>{
+    const old=material.onBeforeCompile
+    material.customProgramCacheKey=()=>brick?'masonry-brick-v3':'masonry-lime-v3'
+    material.onBeforeCompile=function(shader,renderer){
+      old.call(this,shader,renderer)
+      shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+      #ifdef USE_INSTANCING
+        vec3 scale61=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+        vec3 point61=(instanceMatrix*vec4(position,1.)).xyz;
+        vec2 surface61=abs(normal.y)>.5?scale61.xz:vec2(abs(normal.x)>.5?scale61.z:scale61.x,scale61.y);
+        vec2 detail61=uv*surface61/${brick?'2.25':'3.05'}+fract(instanceMatrix[3].xz*.1367);
+        #ifdef USE_MAP
+          vMapUv=detail61;
+        #endif
+        #ifdef USE_NORMALMAP
+          vNormalMapUv=detail61;
+        #endif
+        vSoil61=point61.y;
+      #else
+        vSoil61=2.;
+      #endif`)
+      shader.vertexShader='varying float vSoil61;\n'+shader.vertexShader
+      shader.fragmentShader='varying float vSoil61;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        diffuseColor.rgb*=mix(vec3(1.18),vec3(.71,.72,.68),1.-smoothstep(.05,1.5,vSoil61));`)
+    }
+    return material
+ }
+})(globalThis.Avenue61)
+
+;(function(A){
+ // Forced release of the front or rear plate after a severe end impact.
+ A.lost=(zones,sign)=>zones.some(h=>h.power>=.76&&h.z*sign>1.79&&Math.abs(h.x)<.72)
+ A.fall=(part,dt)=>{
+   const {position:p,rotation:r}=part.mesh
+   part.life-=dt
+   if(part.asleep)return
+   part.vy-=9.81*dt
+   p.x+=part.vx*dt;p.z+=part.vz*dt;p.y+=part.vy*dt
+   r.x+=part.spin*dt;r.y+=dt*.6
+   if(p.y<.026){
+     p.y=.026;part.vy*=-.33;part.vx*=.55;part.vz*=.55;part.spin*=-.42
+     if(part.vy<.38){part.asleep=true;r.x=-Math.PI/2;r.z=0}
+   }
+ }
+ A.panels=scene=>{
+   const T=A.graphics,pieces=[]
+   function remove(i){
+     const [{mesh}]=pieces.splice(i,1)
+     scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()
+   }
+   function release(car,zones,previous){
+     for(let i=pieces.length-1;i>=0;i--)if(pieces[i].car===car&&!A.lost(zones,pieces[i].sign))remove(i)
+     if(!previous)return
+     const plate=car.children.find(o=>o.userData.plate61)
+     if(!plate)return
+     for(const sign of [-1,1]){
+       if(!A.lost(zones,sign)||A.lost(previous,sign))continue
+       const mat=plate.material.clone();mat.side=T.DoubleSide
+       const mesh=new T.Mesh(new T.BoxGeometry(.557,.128,.013),mat)
+       mesh.name='loose-plate';mesh.castShadow=true
+       mesh.position.set(0,.499,2.34*sign)
+       car.localToWorld(mesh.position)
+       mesh.rotation.y=car.rotation.y+(sign>0?0:Math.PI)
+       const speed=1.94
+       pieces.push({mesh,car,sign,vx:Math.sin(mesh.rotation.y)*speed,vy:1.13,vz:Math.cos(mesh.rotation.y)*speed,spin:8*sign,life:12})
+       scene.add(mesh)
+       if(pieces.length>16)remove(0)
+     }
+   }
+   return {release,step(dt){
+     for(let i=pieces.length-1;i>=0;i--){
+       A.fall(pieces[i],dt)
+       if(pieces[i].life<=0)remove(i)
+     }
+   },clear(){while(pieces.length)remove(0)}}
+ }
+})(globalThis.Avenue61)
+
+;(function(A){
+ // Orient head and shoulders with different relaxation times.
+ A.follow=(x,target,rate,dt)=>x+(target-x)*(-Math.expm1(-Math.max(0,dt)*rate))
+ A.glance=(t,seed=0)=>{
+    const phase=(t+seed*.317)%6.3
+    return .53*A.beat(phase,.24,.41,1.47)-.71*A.beat(phase,3.25,3.47,4.69)+.059*Math.sin(3*t+seed)
+ }
+})(globalThis.Avenue61)
+
+;(function(A){
+ A.witnesses=(people,g,target,loud,clear)=>{
+   let seen=0
+   for(const p of people||[]){
+     if(p===target||p.emergency||p.sleeping||p.calling||p.duel61||p.crossing||!p.a?.root.visible)continue
+     const dx=g.x-p.x,dz=g.z-p.z,r=Math.hypot(dx,dz)
+     if(r>(loud?12:5.7)||r<.1)continue
+     if(!loud&&r>2.7&&Math.sin(p.yaw)*dx+Math.cos(p.yaw)*dz<-.36*r)continue
+     if(!clear(p,r))continue
+     const flee=loud||(p.profile?.fear??.4)>.55
+     const duration=flee?3.4:2.58
+     p.duel61={mode:flee?'flee':'warn',wind:0,cool:0,ttl:duration,duration}
+     p.nav=null
+     p.stress=Math.max(p.stress||0,flee?.73:.38)
+     const m=g.memory[p.index]
+     if(m&&m.seenFight61!==g.day){
+       m.seenFight61=g.day
+       m.trust=Math.max(-50,m.trust-(flee?5:2))
+       m.history??=[]
+       m.history.unshift('День '+g.day+(loud?' · Рядом со мной Отабек открыл огонь':' · При мне Отабек начал драку'))
+       m.history.length=Math.min(6,m.history.length)
+     }
+     seen++
+   }
+   return seen
+ }
+})(globalThis.Avenue61)
+
+;(function(A){
+ // Project the attempted move onto the contact tangent. A frontal approach
+ // still stops within conversation range. Never promote a pedestrian to a step.
+ A.slide=(g,contact,vx,vz,h,valid)=>{
+   const dx=g.x-contact.x,dz=g.z-contact.z,r=Math.hypot(dx,dz)
+   if(r<.001)return false
+   const tx=-dz/r,tz=dx/r,v=vx*tx+vz*tz
+   if(Math.abs(v)<Math.hypot(vx,vz)*.22)return false
+   const x=g.x+tx*v*h,z=g.z+tz*v*h
+   if(!valid(x,z))return false
+   g.x=x;g.z=z
+   return true
+ }
+})(globalThis.Avenue61)
+
+;(function(A){
+ // End of the protected pedestrian phase. Hold both directions red while
+ // walkers clear the carriageway. Never reopen the walk signal mid-crossing.
+ A.clearCrossings=(junctions,people,clock,dt)=>{
+   for(const j of junctions)j.occupied61=false
+   for(const p of people||[]){
+     const c=p.crossing
+     if(!c?.j||p.sleeping||p.emergency)continue
+     const dx=Math.abs(c.x-p.x),dz=Math.abs(c.z-p.z)
+     if(dx<(c.alongX?4.97:1.42)&&dz<(c.alongX?1.42:4.97))c.j.occupied61=true
+   }
+   for(const j of junctions){
+     const v=A.phase(j,clock)
+     if(!j.occupied61||v<40.5||v>=41.8)continue
+     j.offset-=Math.min(v-40.5,dt)
+   }
  }
 })(globalThis.Avenue61)
