@@ -1,4 +1,5 @@
 function coach61(color, env, kind = 'sedan', live = false) {
+  if (kind==='gt' && globalThis.Harbour61?.has('gt')) return Harbour61.sport(color,env,live)
   const root = new T.Group(),
     Coat = live && (T.MeshPhysicalMaterial || globalThis.Avenue61?.coat) || T.MeshStandardMaterial,
     body = new Coat({

@@ -1234,3 +1234,145 @@ sub("""                a.vx += (0, base_1.clamp)((targetX - a.vx) * blend, -13 *
                 a.vx+=ax*gain
                 a.vz+=az*gain""")
 p.write_text(s)
+
+harbour=Path('release61/harbour')
+for file in ('harbour.js','harbour.bin','concept.bin'):
+    (p.parent/'assets'/file).write_bytes((harbour/file).read_bytes())
+f=p.parent/'index.html'
+tag='<script src="assets/grid61.js'
+assert f.read_text().count(tag)==1
+f.write_text(f.read_text().replace(tag,'<script src="assets/harbour.js"></script>'+tag))
+f=p.parent/'licenses.txt'
+f.write_text(f.read_text()+'\n'+(harbour/'assets.txt').read_text())
+sky='    const sky = (0, city_1.atmosphere)(scene, tex, hidden, fx.reflect);'
+sub(sky,"    await Harbour61.load(await import('three'),tex,base_2.opt);\n"+sky)
+p.write_text(s)
+
+def harbour_fallback(begin,end,condition):
+    start=s.index(begin)
+    old=s[start:s.index(end,start)]
+    sub(old,'        if (!('+condition+')) {\n'+''.join('    '+row+'\n' for row in old.splitlines())+'        }\n')
+
+harbour_fallback('        const b = (u, y, v, w, h, d, c) => box(x + u,','        if (parent === scene) {',
+    "Harbour61.place(put,'painted_wooden_bench',x,.058,z,2,.918,.55,r,parent)")
+harbour_fallback('        pole(x, 2.13, z, 0.094,','    }\n    for (let x = -103;',
+    "z===1.25 && Harbour61.place(put,'street_lamp_01',x,.054,z,.86,4.65,.46)")
+harbour_fallback('        pole(x, 0.49, z, 0.11, 0.96,','        if (!parent) {',
+    "Harbour61.place(put,'outdoor_table_chair_set_01',x,.06,z,.94,1.04,2.46,Math.PI/2,parent)")
+harbour_fallback('        box(x, 0.3, 5.1, 2.8,','        solid(x, 5.1, 2.94,',
+    "Harbour61.place(put,'planter_box_01',x,.053,5.1,2.8,.63,.96)")
+anchor='        solid(x, 5.1, 2.94, 1.07, 0.91);'
+sub(anchor,"""        if (Harbour61.has('planter_box_01'))
+            for (let j=-2;j<=2;j++)
+                Harbour61.place(put,'flower_gazania',x+.484*j,.58,5.1+.11*Math.sin(j*5),.65,.46+.07*Math.cos(x+j),.63,j*2)
+"""+anchor)
+p.write_text(s)
+
+anchor="    const parked = [[12, 14.31]];"
+sub(anchor,"""    function monument61(key,x,z,y,w,h,d,rotation,diameter,title) {
+        if (!Harbour61.place(put,key,x,y,z,w,h,d,rotation)) return
+        const foot=.055
+        pole(x,foot+.055,z,diameter,.11,0x564f48)
+        pole(x,foot+.129,z,diameter*.914,.038,0xb69252)
+        pole(x,(foot+.15+y-.084)/2,z,diameter*.88,y-foot-.234,0x304042)
+        pole(x,y-.069,z,diameter*.93,.03,0xae8a48)
+        pole(x,y-.027,z,diameter*.96,.054,0x455457)
+        const plaque=document.createElement('canvas')
+        plaque.width=512;plaque.height=116
+        const ctx=plaque.getContext('2d')
+        ctx.fillStyle='#32271d';ctx.fillRect(0,0,512,116)
+        ctx.strokeStyle='#c89c62';ctx.lineWidth=5;ctx.strokeRect(5,5,502,106)
+        ctx.fillStyle='#ffe2a5';ctx.textAlign='center';ctx.font='bold 46px Georgia,serif'
+        ctx.fillText(title,256,74,470)
+        const map=new T.CanvasTexture(plaque);map.colorSpace=T.SRGBColorSpace
+        const plate=new T.MeshStandardMaterial({map,roughness:.52,metalness:.22})
+        const width=Math.min(diameter*.58,1.13)
+        put(plane,plate,x,y*.54+.05,z+diameter*.445,width,width*.227,1,0xffffff,0,0,false)
+        solid(x,z,diameter,diameter,y+h)
+        shade(x,z,diameter*1.84,diameter*1.84)
+    }
+    monument61('bronze_whale_statue',-2.89,3.89,.71,1.72,1.99,2.54,-1.18,1.86,'ВОЛНА')
+    monument61('bronze_ray_statue',29.7,3.38,.84,2.56,2.13,1.94,.3,1.94,'ТЕЧЕНИЕ')
+    monument61('horse_statue_01',-32,183,.99,2.86,3.93,1.96,-.38,2.98,'ВЕТЕР С ГОР')
+    monument61('concrete_cat_statue',-68.25,6.66,.57,.32,.62,.55,2.71,.78,'СТОРОЖ')
+"""+anchor)
+p.write_text(s)
+
+anchor="    kiosk(-4.5, 10.74, 'У ОЗЕРА', 0xba5538);"
+sub(anchor,"""    if (Harbour61.place(put,'CoffeeCart_01',-4.04,.057,10.27,2.48,1.97,1.23,Math.PI)) {
+        box(-4.5,2.747,10.74,4.28,.195,2.45,0x303c39)
+        box(-4.5,1.36,11.795,3.96,2.64,.082,0x21312e)
+        sign(-4.5,9.65,'КОФЕ У ОЗЕРА','#29483f')
+        solid(-4.5,10.74,4,2.16,2.86)
+        shade(-4.04,10.27,3.66,2.2)
+    } else {
+    """+anchor+"""
+    }
+    function streetProp61(key,x,z,w,h,d,yaw=0) {
+        if (!Harbour61.place(put,key,x,.054,z,w,h,d,yaw)) return
+        solid(x,z,w,d,h)
+        shade(x,z,w*1.88,d*1.92)
+    }
+    for (let x of [-88,-54,-30,-10,22,41,71,90])
+        streetProp61('fire_hydrant',x,12.28,.375,1.02,.411,.13*x)
+    for (let x of [-61,-24,26,59,84])
+        streetProp61('metal_trash_can',x,9.94,.72,.934,.57,x*.26)
+    for (let i=0;i<4;i++)
+        streetProp61('barrel_03',-61.96+(i%2)*.78,6.59+Math.floor(i/2)*.76,.71,1.01,.71,i*1.73)
+    for (let i=0;i<19;i++) {
+        const x=-96+i*10.58,k=.74+.38*Math.sin(i*4.1)
+        if (Math.abs(x-9)>5)
+            Harbour61.place(put,'rock_09',x,-.92,-2.71-1.57*Math.cos(i*2.9),2.11*k,1.12*k,4.7*k,i*2.64)
+    }""")
+sub("row('store', 'Купить продукты', 'ShoppingCart'), p.id === 'market' &&",
+    "row('store', 'Купить продукты', 'ShoppingCart'), p.id==='stand' && (0, base_1.button)('coffee','Кофе с собой · 65 ₽','Coffee'), p.id === 'market' &&")
+a='        box(-70 + i * 1.65, 0.46, 109.89, 1.55, 0.95, 0.96, 0x926637);'
+sub(a,"""        if (Harbour61.has('wooden_crate_01')) {
+            for (let j=0;j<2;j++)
+                Harbour61.place(put,'wooden_crate_01',-70+i*1.65,.05+j*.5,109.89,1.56,.51,.966)
+        } else {
+    """+a+"""
+        }""")
+p.write_text(s)
+
+sub('    0x426999, 0xf9fcfc,','    0x426999, 0xf9fcfc, 0x9c2724, 0x161e27, 0xdedbc9, 0xc52d16,')
+sub('    const paths = [\n        route(-96, 18, 192, 126, false),',"""    if (Harbour61.has('gt')) models[12]=bake((0, car_1.sedan)(exports.colors[12],env,'gt'),env)
+    const paths = [
+        route(-96, 18, 192, 126, false),""")
+sub('const variant = patrol ? 8 : (j + i * 3) % 8;',
+    'const variant = patrol ? 8 : models[12] && i===1 && j===1 ? 12 : (j + i * 3) % 8;')
+anchor='    const harbourLights = (0, skyline_1.skyline)(scene, tex, blocks, solids);'
+sub(anchor,"""    // Append the showroom demonstrator so existing saved vehicle keys keep their meaning.
+    if (Harbour61.has('gt')) {
+        parked.push([28,14.31,12])
+        solid(28,14.31,4.48,2,1.4)
+        solids.at(-1).slot='c'+(parked.length-1)
+    }
+"""+anchor)
+sub("""    const curb = parked.map(([x, z], i) => {
+        let m = models[1 + ((i * 3) % 7)].clone();""","""    const curb = parked.map(([x, z, special], i) => {
+        const kind=special??(1+((i*3)%7));
+        let m = models[kind].clone();""")
+sub('            kind: 1 + ((i * 3) % 7),','            kind,')
+sub('        a.position.set(0.405, seatHeight(v.kind, i === 8 ? 2 : variants[i]), -0.07);',"""        a.position.set(v.kind===12?0:.405, seatHeight(v.kind, i === 8 ? 2 : variants[i]), v.kind===12?.15:-.07);""")
+sub('seat: local(v, 0.405, -0.07),','seat: v.kind===12 ? local(v,0,.15) : local(v, 0.405, -0.07),')
+sub('            at(player.root, local(v, 0.402, -0.058), seatHeight(base_1.g.car.kind ?? 4, 0));',"""            const modelId=base_1.g.car.kind ?? base_1.g.activeModel ?? 4
+            at(player.root, modelId===12 && Harbour61.has('gt')?local(v,0,.15):local(v, .402,-.058),seatHeight(modelId,0));""")
+sub('    const x = g.x + (driving ? (-.405 * rightX + .11 * fx) : 0),',"""    const sport=driving && (g.car?.kind ?? g.activeModel)===12 && globalThis.Harbour61?.has('gt')
+    const x = g.x + (driving ? (sport?.29*fx:-.405 * rightX + .11 * fx) : 0),""")
+sub('(-.405 * rightZ + .11 * fz) : 0), y = driving ?', '(sport?.29*fz:-.405 * rightZ + .11 * fz) : 0), y = sport?1.095:driving ?')
+anchor='            const k = v.kind === 1 || v.kind === 6 ? 0.82 : 1;'
+sub(anchor,"""            if (v.kind===12) {
+                for (const sign of [-1,1]) light(sign*.38,-1.918,1.14,.38,v.brake?.065:.022,v.brake?on:off)
+                if (v.turn && t%.81<.423) light(-v.turn*.69,-1.71,1.15,.104,.05,amber)
+                continue
+            }
+"""+anchor)
+p.write_text(s)
+
+sub('        box(x, 0.927, z - 1.14, 3.986, 0.1, 0.1, bronze);',
+    "        if (x!==-4.5 || !Harbour61.has('CoffeeCart_01')) box(x, 0.927, z - 1.14, 3.986, 0.1, 0.1, bronze);")
+a='function seatHeight(kind, person) {'
+sub(a,a+"""
+ if (kind===12 && globalThis.Harbour61?.has('gt')) return -.356+[0,.076,-.023,-.079][person]""")
+p.write_text(s)
