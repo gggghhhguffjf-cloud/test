@@ -15,6 +15,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
  p=b.new_page(viewport={'width':1024,'height':600})
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
+ p.on('console',lambda m:errors.append(m.text[:600]) if m.type=='error' and 'shader' in m.text.lower() else None)
  report={'errors':errors,'revision':(root/'build-revision.txt').read_text().strip()}
  try:
   def expose(route):

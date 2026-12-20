@@ -44,7 +44,7 @@ function garden(site,place,block){
    for(const [y,r] of [[1.19,.86],[1.95,.45]]){
      C(bronze,0,y-.42,0,r*.32,.84);C(iron,0,y-.13,0,r*.74,.2);C(bronze,0,y,0,r,.12)
      C(0x86bac0,0,y+.06,0,r*.95,.028)
-     for(let i=0;i<12;i++)C(0xa4d7de,r*Math.sin(i*Math.PI/6),y-.36,r*Math.cos(i*Math.PI/6),.024,.79)
+     for(let i=0;i<12;i++)C(brass,r*Math.sin(i*Math.PI/6),y+.03,r*Math.cos(i*Math.PI/6),.041,.092)
    }
    orb(brass,0,2.22,0,.19)
    block(x,z,2.91,2.91,2.45)
@@ -179,6 +179,18 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
  const box=new T.BoxGeometry(1,1,1),cyl=new T.CylinderGeometry(1,1,1,8),crown=new T.IcosahedronGeometry(1,1),roof=new T.CylinderGeometry(0,1,1,4);
  const neutral=new T.MeshStandardMaterial({color:0xffffff,roughness:.88}),glass=new T.MeshStandardMaterial({color:0x536d78,roughness:.3,metalness:.25}),glow=new T.MeshStandardMaterial({color:0xf0cc90,emissive:0xf0cc90,emissiveIntensity:.3});
  const shapes={box,cyl,crown,ring:new T.TorusGeometry(1,.045,8,48)}
+ // Slice the original photographed trees into curved, intersecting crowns.
+ const leaves=new T.MeshLambertMaterial({map:tex.trees,alphaTest:.49,side:T.DoubleSide})
+ const branches=[[.001,.483],[.488,.595],[.601,.999]].map(([l,r])=>{
+   const shape=new T.PlaneGeometry(1,1,6,4),{uv,position:p}=shape.attributes
+   for(let j=0;j<p.count;j++){
+     const u=uv.getX(j),v=uv.getY(j)
+     p.setZ(j,(u-.5)**2*v*.8+Math.sin(v*8)*.026)
+     uv.setX(j,l+u*(r-l))
+   }
+   shape.computeVertexNormals()
+   return shape
+ })
  const groundM=new Map()
  const localMap=key=>{
    const t=tex[key]?.clone()
@@ -333,7 +345,12 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
    else for(const xx of [x-6,x+6]){put(box,neutral,wood,xx,1,z,1,2,4);block(xx,z,1,4,2);for(let yy=.6;yy<1.8;yy+=.45)for(let zz=z-1.5;zz<=z+1.5;zz+=.5)put(box,neutral,0xcab27b,xx,yy,zz,1.06,.25,.3)}
    rooms.push({v,top,serviceX:x,serviceZ:z+2.1});
   }
-  for(const t of s.trees){put(cyl,neutral,0x65503b,t.x,t.h*.3,t.z,.28,t.h*.6,.28);block(t.x,t.z,.5,.5,t.h*.6);for(let i=0;i<3;i++)put(crown,neutral,0x476a43,t.x+Math.cos(i*2.1)*t.h*.13,t.h*(.66+i*.08),t.z+Math.sin(i*2.1)*t.h*.13,t.h*.32,t.h*.35,t.h*.32)}
+  for(const {x,z,h} of s.trees){
+    const species=Math.floor(Math.abs(7*x+z*3))%3,span=h*[.96,.235,.82][species]
+    put(cyl,neutral,0x65503b,x,h*.247,z,.21,h*.5,.21)
+    block(x,z,.5,.5,h*.6)
+    for(let i=0;i<3;i++)put(branches[species],leaves,i?0xc2caac:0xfff4d8,x,h*.5,z,span,h,span,x+i*Math.PI/3)
+  }
   for(const f of s.fields)for(let x=f.x-f.w/2;x<f.x+f.w/2;x+=5)put(box,neutral,0x9a864d,x,.015,f.z,2.6,.03,f.d);
   for(const f of s.features){if(f.kind==='lake'){owned.push(surface(group,'leafy_grass',f.x,f.z,f.w,f.d,.03,0x397c90).geometry);block(f.x,f.z,f.w,f.d,.3)}else{put(crown,neutral,0x777e70,f.x,17,f.z,35,22,35);block(f.x,f.z,70,70,37)}}
   joinSurfaces(group,owned)
@@ -478,7 +495,34 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
   if(scan>=.2){scan=0;scanResidents(active,pool,g,ambient,stats)}
   trafficTime+=dt;updateTraffic(dt,weather);
  }
+ // One moving particle pool shared by all fountains. Recompute only near water.
+ const fountains=stops.filter(o=>o.variant===1)
+ const drops=new T.InstancedMesh(new T.SphereGeometry(1,5,4),
+   new T.MeshStandardMaterial({color:0x9bdbe2,roughness:.13,envMap:tex.env,metalness:.29}),24*19)
+ drops.visible=false;drops.frustumCulled=false;root.add(drops)
+ const bead=new T.Object3D()
+ function jets(t){
+   const site=fountains.find(o=>Math.abs(o.x-g.x)<59&&Math.abs(o.z-g.z)<59)
+   drops.visible=!!site
+   if(!site)return
+   drops.position.set(site.x,0,site.z)
+   const loud=beat>0&&Math.abs(site.x-pulse.position.x)<1&&Math.abs(site.z-pulse.position.z)<1
+   const lift=.19+(loud?.69*Math.sin(Math.PI*beat/1.34):0)
+   let index=0
+   for(let j=0;j<24;j++){
+     const a=j*Math.PI/6,X=Math.sin(a),Z=Math.cos(a)
+     for(let k=0;k<19;k++){
+       const u=((t*1.28+j*.247+k/19)%1),r=(j<12?.45:.86)+(j<12?.32:.47)*u
+       bead.position.set(r*X,(j<12?2.04:1.28)+lift*u-(lift+.8)*u*u,r*Z)
+       bead.rotation.set(0,a,0);bead.rotateX(Math.atan2(j<12?.32:.47,lift-2*(lift+.8)*u))
+       bead.scale.set(.017,.026+u*.029,.017);bead.updateMatrix()
+       drops.setMatrixAt(index++,bead.matrix)
+     }
+   }
+   drops.instanceMatrix.needsUpdate=true
+ }
  function present(dt,t){
+  jets(t)
   if(beat>0){
     beat=Math.max(0,beat-dt)
     pulse.visible=beat>0
