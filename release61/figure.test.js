@@ -12,3 +12,11 @@ for(const side of [-1,1]){
 assert.equal(A.turn(0,1,0,0,0),0)
 assert(Math.abs(A.turn(1,-1,0,0,0))<=.59)
 console.log('Head profile, hand articulation and gaze limits passed')
+for(const rate of [15,30,60,120]){
+ let x=0
+ for(let i=0;i<rate;i++){
+   x=A.follow(x,1,5,1/rate)
+   assert(Math.abs(A.glance(i/rate,i))<1)
+ }
+ assert(Math.abs(x-1+Math.exp(-5))<1e-9)
+}

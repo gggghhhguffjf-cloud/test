@@ -1133,3 +1133,41 @@ sub("                globalThis.Avenue61.crush(p,i,orig[3*i],orig[3*i+1],orig[3*
                 }
                 globalThis.Avenue61.crush(p,i,x,orig[3*i+1],z,zones)""")
 p.write_text(s)
+
+sub("        [147, 42, 52],\n        [207, 43, 48, 0, 4, 40],\n        [224, 46, 54, 0, 1, 41, 0, 219],","""        [147, 37, 46],
+        [207, 37, 43, 0, 4, 40],
+        [224, 42, 49, 0, 1, 41, 0, 219],""")
+sub("    const emote = face &&", """    if(face)head.scale.set(1.094,1.046,1.063)
+    else{head.scale.x*=1.032;head.scale.z*=1.024}
+    const emote = face &&""")
+sub("let half = 17 * Math.pow(Math.max(0.001, 1 - u * u), 0.69);","let half = 18.9 * Math.pow(Math.max(0.001, 1 - u * u), 0.69);")
+sub("Math.sin(t * 1.76) * 0.47 + Math.sin(t * 0.84) * 0.59","Avenue61.glance(t)")
+sub("let grasp61=0, attention61=0","let grasp61=0, attention61=0, jog61=0, nod61=0, scan61=0")
+sub("""        movement += (Math.min(speed / 1.75, 1) - movement) * Math.min(dt * 11, 1);
+        const running = Math.min(Math.max(0, (speed - 2) / 3), 1), m = movement;
+        phase += dt * (speed > 0 ? 6 + speed * 1.6 : 0);""","""        movement=Avenue61.follow(movement,Math.min(speed/1.75,1),11,dt)
+        jog61=Avenue61.follow(jog61,Math.min(Math.max(0,(speed-2)/3),1),9,dt)
+        const running=jog61,m=movement
+        phase+=dt*m*(6+Math.min(speed,6)*1.6)""")
+sub("        if (motion)\n            (0, movement_1.pose)", """        if(role!=='driver'){
+           const speaking=role==='chat',seed=variant*1.735+id
+           const scan=Avenue61.glance(t,face?0:seed)
+           const breath=Math.sin(t*2.26+seed)
+           const listen=speaking?.079*Math.sin(t*5.23+seed)*(.56+.44*Math.sin(t*1.8)):0
+           scan61=Avenue61.follow(scan61,scan*(speaking?.072:.19),6,dt)
+           nod61=Avenue61.follow(nod61,listen+breath*.012,10,dt)
+           head.rotation.y+=scan61*(1-.8*m)
+           head.rotation.x+=nod61+.023*m*Math.sin(phase*2+.4)
+           torso.rotation.y+=scan61*.26*(1-m)
+           for(const l of limbs){
+              const b=Math.sin(phase-.46)*l.s
+              if(!fishing&&(!role||role==='walk'||role==='run')){
+                 l.arm.rotation.x+=b*.061*m+.022*breath*(1-m)
+                 l.fore.rotation.z-=l.s*(.077+.18*running)*(1+b*.43)*m
+                 l.fore.rotation.x-=.047*breath*(1-m)
+              }
+           }
+        }
+        if (motion)
+            (0, movement_1.pose)""")
+p.write_text(s)

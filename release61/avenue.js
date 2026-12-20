@@ -373,3 +373,12 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
    },clear(){while(pieces.length)remove(0)}}
  }
 })(globalThis.Avenue61)
+
+;(function(A){
+ // Orient head and shoulders with different relaxation times.
+ A.follow=(x,target,rate,dt)=>x+(target-x)*(-Math.expm1(-Math.max(0,dt)*rate))
+ A.glance=(t,seed=0)=>{
+    const phase=(t+seed*.317)%6.3
+    return .53*A.beat(phase,.24,.41,1.47)-.71*A.beat(phase,3.25,3.47,4.69)+.059*Math.sin(3*t+seed)
+ }
+})(globalThis.Avenue61)
