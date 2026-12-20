@@ -1225,3 +1225,12 @@ sub("""            moveAxis('x', 'vx');
                 moveAxis('z','vz')
             }""")
 p.write_text(s)
+
+sub("""                a.vx += (0, base_1.clamp)((targetX - a.vx) * blend, -13 * grip * h, 13 * grip * h);
+                a.vz += (0, base_1.clamp)((targetZ - a.vz) * blend, -13 * grip * h, 13 * grip * h);""","""                // Clamp total acceleration, not the individual axes. The
+                // old clamp curved a straight sprint toward the nearest diagonal.
+                const ax=(targetX-a.vx)*blend,az=(targetZ-a.vz)*blend
+                const gain=Math.min(1,13*grip*h/Math.max(.000001,Math.hypot(ax,az)))
+                a.vx+=ax*gain
+                a.vz+=az*gain""")
+p.write_text(s)
