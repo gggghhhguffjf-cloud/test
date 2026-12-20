@@ -66,8 +66,21 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
    for(let i=0;i<2;i++){
      const {arm,fore,s}=limbs[i],j=i===armIndex&&!kick
      const grip=guard>0?.96:1
-     arm.rotation.x=mix(arm.rotation.x,-.65*grip,brace)+(j?.27*coil-.86*drive:.16*drive)
-     fore.rotation.x=mix(fore.rotation.x,-1.71,brace)+(j?1.52*snap:0)
+     // Solve the shoulder and elbow from a smooth hand path in the sagittal
+     // plane, keeping both measured bone lengths and a small bend at contact.
+     const reach=A.beat(phase,.21,.51,.95)
+     if(j){
+       const upper=.294,lower=.261
+       const f=.383-.068*coil+.164*reach,up=.043+.022*coil-.014*reach
+       const elbow=Math.acos(Math.min(.996,Math.max(-1,(f*f+up*up-upper*upper-lower*lower)/(2*upper*lower))))
+       const shoulder=-Math.PI/2-Math.atan2(up,f)+Math.atan2(lower*Math.sin(elbow),upper+lower*Math.cos(elbow))
+       const blend=Math.max(brace,reach)
+       arm.rotation.x=mix(arm.rotation.x,shoulder,blend)
+       fore.rotation.x=mix(fore.rotation.x,-elbow,blend)
+     }else{
+       arm.rotation.x=mix(arm.rotation.x,-.65*grip,brace)+.16*drive
+       fore.rotation.x=mix(fore.rotation.x,-1.71,brace)
+     }
      arm.rotation.z=mix(arm.rotation.z,s*.14,brace)+s*(j?(weapon?.42:.19)*coil-.13*snap:.08*drive)
      fore.rotation.z+=s*(-.21*brace+.18*(j?snap:0))
    }
@@ -87,7 +100,7 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
     const courage=(c.temper??.45)-.48*(c.fear??.5)
     const fight=!armed&&(kind==='refusal'||kind==='blow'&&courage>.16||kind==='insult'&&courage>.52)
     p.duel61={mode:fight?'fight':armed||kind==='blow'||c.fear>.59?'flee':'warn',
-      ttl:fight?7:3.6,cool:.62,wind:0,count:0}
+      ttl:fight?7:3.6,duration:fight?7:3.6,cool:.62,wind:0,count:0}
     p.nav=null
     return p.duel61.mode
  }
@@ -146,6 +159,15 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
  A.responsePose=(p,a)=>{
    const u=p.duel61
    if(u?.mode==='fight')A.pose(a,u.wind/.6,false,u.count%2,false,.84)
+   if(u?.mode==='warn'||u?.mode==='flee'){
+      const mv=Math.min(1,u.ttl*3,Math.max(0,(u.duration-u.ttl)*4))
+      if(u.mode==='warn'){
+        a.limbs[0].arm.rotation.x-=mv*.62
+        a.limbs[0].fore.rotation.x-=mv*.79
+        a.limbs[0].arm.rotation.z+=mv*.23
+        a.torso.rotation.x-=mv*.079
+      }else if(u.ttl>1.6)a.head.rotation.y+=mv*.39
+   }
    if(p.reaction61>0){
      const f=Math.sin(Math.PI*p.reaction61/.42)
      a.torso.rotation.x-=.26*f;a.head.rotation.x-=.16*f
@@ -380,5 +402,33 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
  A.glance=(t,seed=0)=>{
     const phase=(t+seed*.317)%6.3
     return .53*A.beat(phase,.24,.41,1.47)-.71*A.beat(phase,3.25,3.47,4.69)+.059*Math.sin(3*t+seed)
+ }
+})(globalThis.Avenue61)
+
+;(function(A){
+ A.witnesses=(people,g,target,loud,clear)=>{
+   let seen=0
+   for(const p of people||[]){
+     if(p===target||p.emergency||p.sleeping||p.calling||p.duel61||p.crossing||!p.a?.root.visible)continue
+     const dx=g.x-p.x,dz=g.z-p.z,r=Math.hypot(dx,dz)
+     if(r>(loud?12:5.7)||r<.1)continue
+     if(!loud&&r>2.7&&Math.sin(p.yaw)*dx+Math.cos(p.yaw)*dz<-.36*r)continue
+     if(!clear(p,r))continue
+     const flee=loud||(p.profile?.fear??.4)>.55
+     const duration=flee?3.4:2.58
+     p.duel61={mode:flee?'flee':'warn',wind:0,cool:0,ttl:duration,duration}
+     p.nav=null
+     p.stress=Math.max(p.stress||0,flee?.73:.38)
+     const m=g.memory[p.index]
+     if(m&&m.seenFight61!==g.day){
+       m.seenFight61=g.day
+       m.trust=Math.max(-50,m.trust-(flee?5:2))
+       m.history??=[]
+       m.history.unshift('День '+g.day+(loud?' · Рядом со мной Отабек открыл огонь':' · При мне Отабек начал драку'))
+       m.history.length=Math.min(6,m.history.length)
+     }
+     seen++
+   }
+   return seen
  }
 })(globalThis.Avenue61)

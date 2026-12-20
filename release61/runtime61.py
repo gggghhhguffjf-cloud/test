@@ -1171,3 +1171,18 @@ sub("        if (motion)\n            (0, movement_1.pose)", """        if(role!
         if (motion)
             (0, movement_1.pose)""")
 p.write_text(s)
+
+sub("   const hit=target(w)\n   if(hit&&!w.capacity", """   const hit=target(w)
+   if(hit?.tag!=='range'&&(w.capacity||hit?.tag==='resident'||hit?.tag==='officer')){
+      Avenue61.witnesses(state.citizens,g,hit?.o,!!w.capacity,(p,r)=>{
+        const n=Math.ceil(r/.62)
+        for(let i=1;i<n;i++)if(state.world.collisionTest(g.x+(p.x-g.x)*i/n,g.z+(p.z-g.z)*i/n,.04,false,true,1.32))return false
+        return true
+      })
+   }
+   if(hit&&!w.capacity""")
+sub("    if(!m.angry&&p.stress>.52)", """    if(!m.angry&&m.seenFight61===base_1.g.day)return m.trust>=25?
+      'Отабек, я за тебя переживаю. Давай отойдём в сторону и спокойно поговорим о том, что случилось.' :
+      'После того, что ты устроил у меня на глазах, давай держать дистанцию.'
+    if(!m.angry&&p.stress>.52)""")
+p.write_text(s)
