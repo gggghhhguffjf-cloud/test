@@ -15,11 +15,11 @@ def read(name):
         return res.read()
 assert read('build-revision.txt').decode().strip()==revision,'Wrong revision'
 manifest=json.loads(read('checksums.json'))
-assert {'game.js','index.html','assets/grid61.js','assets/world61.js','assets/character61.js','assets/perf-diagnostics.js'}<=manifest.keys()
+assert {'game.js','index.html','assets/grid61.js','assets/world61.js','assets/character61.js','assets/perf-diagnostics.js','assets/harbour.bin','assets/concept.bin','assets/harbour.js','licenses.txt'}<=manifest.keys()
 def verify(name):
     assert not name.startswith('/') and '..' not in name
     assert hashlib.sha256(read(name)).hexdigest()==manifest[name],name
-names=sorted(manifest) if not remote else [x for x in manifest if x.endswith(('.html','.js','.css')) and '/vendor/' not in x]
+names=sorted(manifest) if not remote else [x for x in manifest if x.endswith(('.html','.js','.css')) and '/vendor/' not in x or x in {'licenses.txt','assets/harbour.bin','assets/concept.bin'}]
 with concurrent.futures.ThreadPoolExecutor(4) as ex:
     list(ex.map(verify,names))
 print('Verified',revision,len(names),'files',site if remote else 'local')
@@ -36,6 +36,8 @@ if remote:
             p.evaluate("Object.assign(__qa.opt,__qa.presets[0],{muted:true,trees:1,res:60,shadows:0,water:0,effects:0,aa:false,traffic:1,crowd:1,rain:0})")
         p.locator('[data-do=new]').click()
         p.wait_for_function("()=>!document.querySelector('#hud').hidden",timeout=300000)
+        assert p.evaluate("()=>Harbour61.has('gt') && Object.keys(Harbour61.placed).length===15")
+        print('Loaded GT mesh and all 15 waterfront models')
         out=Path(os.getenv('LIVE_RESULTS','live61'));out.mkdir(exist_ok=True)
         p.keyboard.down('w');p.wait_for_timeout(3500);p.keyboard.up('w')
         p.screenshot(path=str(out/'game.png'),timeout=120000)

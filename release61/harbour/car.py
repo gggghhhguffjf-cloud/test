@@ -26,6 +26,10 @@ def parts(o):
     for group,(x,y,z,a,b,c,u,v) in collect(o,ratio,material,axis):
         lift=1.025 if corner or y<.55 else 1.38
         y=y*1.025 if lift==1.025 else .55*1.025+(y-.55)*lift
+        if y>.95:
+            y+=.19*(y-.95)
+            lift*=1.19
+        if group=='indicator':group+=('L' if x>0 else 'R')
         nx,ny,nz=a/.866,b/lift,c/1.025
         l=math.hypot(nx,ny,nz) or 1
         yield group,(x*.866,y,(z-.24)*1.025,nx/l,ny/l,nz/l,0,0)

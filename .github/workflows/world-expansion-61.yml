@@ -72,6 +72,7 @@ jobs:
           node release61/cup.test.js
           node release61/darts.test.js
           for test in feet approach lights form figure request response dent garden melody; do node "release61/$test.test.js"; done
+          python3 release61/harbour/check.py release/assets/harbour.bin release/assets/concept.bin
           node release61/coach.test.mjs
           node release61/lens.test.js
           node release61/elevation.test.js
@@ -122,7 +123,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [apartment-test, campaign, shift, deliveries, pub-browser, exploration, legacy-browser, avenue-browser, coach-browser, garden-browser]
+        scenario: [apartment-test, campaign, shift, deliveries, pub-browser, exploration, legacy-browser, avenue-browser, coach-browser, garden-browser, harbour-browser]
     runs-on: ubuntu-latest
     timeout-minutes: 32
     steps:

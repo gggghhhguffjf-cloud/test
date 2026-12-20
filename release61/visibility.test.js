@@ -68,6 +68,20 @@ async function test(){
  stats.attach(full);scene.onBeforeRender(r,scene,cam)
  assert.equal(full.count,512)
  assert(stats.acceptedGroups>=8&&stats.sphereTests<=n+128)
+ const street=new T.Scene()
+ const pane=new T.InstancedMesh(geometry,new T.MeshStandardMaterial({transparent:true}),4)
+ pane.material.name='harbour/street_lamp_01_glass'
+ pane.userData.static61=true
+ street.add(pane)
+ for(let i=0;i<4;i++){
+   pane.setMatrixAt(i,new T.Matrix4().makeTranslation(0,0,i*10-15))
+   pane.setColorAt(i,new T.Color(i/4,0,0))
+ }
+ make(T,street,cam)
+ street.onBeforeRender(r,street,cam)
+ assert.equal(pane.count,2)
+ street.onBeforeRender(r,street,new T.Camera())
+ assert.equal(pane.count,4)
  console.log('Whole group fast path:',stats.acceptedGroups,'groups accepted')
  console.log('145 visibility passes matched brute force including shadows, secondary cameras and stable buffer reuse')
 }

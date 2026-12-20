@@ -1300,7 +1300,10 @@ p.write_text(s)
 
 anchor="    kiosk(-4.5, 10.74, 'У ОЗЕРА', 0xba5538);"
 sub(anchor,"""    if (Harbour61.place(put,'CoffeeCart_01',-4.04,.057,10.27,2.48,1.97,1.23,Math.PI)) {
-        solid(-4.04,10.27,2.47,1.21,1.98)
+        box(-4.5,2.747,10.74,4.28,.195,2.45,0x303c39)
+        box(-4.5,1.36,11.795,3.96,2.64,.082,0x21312e)
+        sign(-4.5,9.65,'КОФЕ У ОЗЕРА','#29483f')
+        solid(-4.5,10.74,4,2.16,2.86)
         shade(-4.04,10.27,3.66,2.2)
     } else {
     """+anchor+"""
@@ -1322,7 +1325,7 @@ sub(anchor,"""    if (Harbour61.place(put,'CoffeeCart_01',-4.04,.057,10.27,2.48,
             Harbour61.place(put,'rock_09',x,-.92,-2.71-1.57*Math.cos(i*2.9),2.11*k,1.12*k,4.7*k,i*2.64)
     }""")
 sub("row('store', 'Купить продукты', 'ShoppingCart'), p.id === 'market' &&",
-    "row('store', 'Купить продукты', 'ShoppingCart'), p.id==='stand' && row('coffee','Кофе с собой · 65 ₽','Coffee'), p.id === 'market' &&")
+    "row('store', 'Купить продукты', 'ShoppingCart'), p.id==='stand' && (0, base_1.button)('coffee','Кофе с собой · 65 ₽','Coffee'), p.id === 'market' &&")
 a='        box(-70 + i * 1.65, 0.46, 109.89, 1.55, 0.95, 0.96, 0x926637);'
 sub(a,"""        if (Harbour61.has('wooden_crate_01')) {
             for (let j=0;j<2;j++)
@@ -1347,7 +1350,8 @@ sub(anchor,"""    // Append the showroom demonstrator so existing saved vehicle 
     }
 """+anchor)
 sub("""    const curb = parked.map(([x, z], i) => {
-        let m = models[1 + ((i * 3) % 7)].clone();""","""    const curb = parked.map(([x, z, kind=1+((i*3)%7)], i) => {
+        let m = models[1 + ((i * 3) % 7)].clone();""","""    const curb = parked.map(([x, z, special], i) => {
+        const kind=special??(1+((i*3)%7));
         let m = models[kind].clone();""")
 sub('            kind: 1 + ((i * 3) % 7),','            kind,')
 sub('        a.position.set(0.405, seatHeight(v.kind, i === 8 ? 2 : variants[i]), -0.07);',"""        a.position.set(v.kind===12?0:.405, seatHeight(v.kind, i === 8 ? 2 : variants[i]), v.kind===12?.15:-.07);""")
@@ -1356,7 +1360,7 @@ sub('            at(player.root, local(v, 0.402, -0.058), seatHeight(base_1.g.ca
             at(player.root, modelId===12 && Harbour61.has('gt')?local(v,0,.15):local(v, .402,-.058),seatHeight(modelId,0));""")
 sub('    const x = g.x + (driving ? (-.405 * rightX + .11 * fx) : 0),',"""    const sport=driving && (g.car?.kind ?? g.activeModel)===12 && globalThis.Harbour61?.has('gt')
     const x = g.x + (driving ? (sport?.29*fx:-.405 * rightX + .11 * fx) : 0),""")
-sub('(-.405 * rightZ + .11 * fz) : 0), y = driving ?', '(sport?.29*fz:-.405 * rightZ + .11 * fz) : 0), y = sport?1.148:driving ?')
+sub('(-.405 * rightZ + .11 * fz) : 0), y = driving ?', '(sport?.29*fz:-.405 * rightZ + .11 * fz) : 0), y = sport?1.095:driving ?')
 anchor='            const k = v.kind === 1 || v.kind === 6 ? 0.82 : 1;'
 sub(anchor,"""            if (v.kind===12) {
                 for (const sign of [-1,1]) light(sign*.38,-1.918,1.14,.38,v.brake?.065:.022,v.brake?on:off)
@@ -1364,4 +1368,11 @@ sub(anchor,"""            if (v.kind===12) {
                 continue
             }
 """+anchor)
+p.write_text(s)
+
+sub('        box(x, 0.927, z - 1.14, 3.986, 0.1, 0.1, bronze);',
+    "        if (x!==-4.5 || !Harbour61.has('CoffeeCart_01')) box(x, 0.927, z - 1.14, 3.986, 0.1, 0.1, bronze);")
+a='function seatHeight(kind, person) {'
+sub(a,a+"""
+ if (kind===12 && globalThis.Harbour61?.has('gt')) return -.356+[0,.076,-.023,-.079][person]""")
 p.write_text(s)

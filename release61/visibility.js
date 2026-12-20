@@ -47,11 +47,13 @@ function cityVisibility(T,scene,camera) {
     }
     return {m,n,bounds,sources,groups,matrices:m.instanceMatrix.array.slice(),colors:m.instanceColor.array.slice()}
   }
+  // Dense street furniture has short instance lists but thousands of triangles per object.
+  const harbour=m=>m.material.name?.startsWith('harbour/')
   function add(m){
-    if(batches.has(m)||!m.instanceColor||m.material.transparent)return
+    if(batches.has(m)||!m.instanceColor||(m.material.transparent&&!harbour(m)))return
     let entry=cache.get(m)
     if(!entry){
-      if(m.count<8)return
+      if(m.count<(harbour(m)?2:8))return
       entry=prepare(m);cache.set(m,entry)
     }
     batches.set(m,entry);stats.batches=batches.size;stats.total+=entry.n
@@ -64,7 +66,7 @@ function cityVisibility(T,scene,camera) {
       dirty=true
     }
   }
-  for(const m of scene.children)if(m.userData.static61&&m.count>=32)add(m)
+  for(const m of scene.children)if(m.userData.static61&&(m.count>=32||harbour(m)))add(m)
   // Membership changes even when the player camera is stationary while
   // neighbouring sectors are being streamed. Cached batches can be partial.
   Object.defineProperties(stats,{attach:{value:add},detach:{value:remove}})
