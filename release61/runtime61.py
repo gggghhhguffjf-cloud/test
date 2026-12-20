@@ -1234,3 +1234,16 @@ sub("""                a.vx += (0, base_1.clamp)((targetX - a.vx) * blend, -13 *
                 a.vx+=ax*gain
                 a.vz+=az*gain""")
 p.write_text(s)
+
+harbour=Path('release61/harbour')
+for file in ('harbour.js','harbour.bin','concept.bin'):
+    (p.parent/'assets'/file).write_bytes((harbour/file).read_bytes())
+f=p.parent/'index.html'
+tag='<script src="assets/grid61.js'
+assert f.read_text().count(tag)==1
+f.write_text(f.read_text().replace(tag,'<script src="assets/harbour.js"></script>'+tag))
+f=p.parent/'licenses.txt'
+f.write_text(f.read_text()+'\n'+(harbour/'assets.txt').read_text())
+sky='    const sky = (0, city_1.atmosphere)(scene, tex, hidden, fx.reflect);'
+sub(sky,"    await Harbour61.load(await import('three'),tex,base_2.opt);\n"+sky)
+p.write_text(s)
