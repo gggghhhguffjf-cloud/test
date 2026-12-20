@@ -1,5 +1,26 @@
 # Журнал обновлений «Тихого берега»
 
+## Цикл 04 · 20 декабря 2026 года
+
+[Играть](https://tihiy-bereg-aysu.onrender.com/?v=5379a2e) · [Код](https://github.com/gggghhhguffjf-cloud/test/tree/5379a2e) · [Проверки](https://github.com/gggghhhguffjf-cloud/test/actions/runs/50683668729)
+
+| № | Этап | Коммит |
+|---|---|---|
+| 1 | Исходные модели, лицензии и проверка контрольных сумм | [0b938c8](https://github.com/gggghhhguffjf-cloud/test/commit/0b938c8) |
+| 2 | Оптимизация 15 уличных моделей и карт материалов | [3f22ab6](https://github.com/gggghhhguffjf-cloud/test/commit/3f22ab6) |
+| 3 | Буран GT с отдельными колёсами и салоном | [219227c](https://github.com/gggghhhguffjf-cloud/test/commit/219227c) |
+| 4 | Загрузка геометрии и PBR-текстур до отрисовки города | [b862577](https://github.com/gggghhhguffjf-cloud/test/commit/b862577) |
+| 5 | Мебель набережной, цветники и литые фонари | [1aa767b](https://github.com/gggghhhguffjf-cloud/test/commit/1aa767b) |
+| 6 | Четыре скульптуры в парке, на пляже и у пирса | [3a7d873](https://github.com/gggghhhguffjf-cloud/test/commit/3a7d873) |
+| 7 | Тележка с кофе, рынок, прокат и детали улиц | [02e6850](https://github.com/gggghhhguffjf-cloud/test/commit/02e6850) |
+| 8 | Интеграция спорткара с гаражом, покраской, подвеской и повреждениями | [e6d99b5](https://github.com/gggghhhguffjf-cloud/test/commit/e6d99b5) |
+| 9 | Буран в потоке, у дилера и за рулём с центральной посадкой | [6c0bcce](https://github.com/gggghhhguffjf-cloud/test/commit/6c0bcce) |
+| 10 | Проверка посадки, повреждений, покупки, загрузки и видимости | [5379a2e](https://github.com/gggghhhguffjf-cloud/test/commit/5379a2e) |
+
+В начале игры у воды видна бронзовая «Волна». У киоска можно купить кофе за 65 ₽. Ищите красный «Буран GT» на стоянке у автосалона и в потоке. Цена в каталоге сохранилась, 4 980 ₽. Стартовый Tracker остаётся на месте.
+
+[Набережная](release61/evidence/5379a2e/street.png) · [Кофе](release61/evidence/5379a2e/coffee.png) · [Буран GT](release61/evidence/5379a2e/drive.png) · [Салон](release61/evidence/5379a2e/cabin.png) · [После удара](release61/evidence/5379a2e/collision.png) · [Источники](release61/harbour/assets.txt)
+
 ## Цикл 03 · 20 декабря 2026 года
 
 [Играть](https://tihiy-bereg-aysu.onrender.com/?v=e3760dd) · [Код](https://github.com/gggghhhguffjf-cloud/test/tree/e3760dd) · [Проверки](https://github.com/gggghhhguffjf-cloud/test/actions/runs/50645018128)

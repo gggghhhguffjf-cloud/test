@@ -1,0 +1,114 @@
+{
+  "revision": "5379a2e019c8929edbf6f105ccb0be71983240e3",
+  "run": 50683668729,
+  "checks": [
+    {
+      "name": "build",
+      "id": 156394754495,
+      "conclusion": "success"
+    },
+    {
+      "name": "unit",
+      "id": 156395036161,
+      "conclusion": "success"
+    },
+    {
+      "name": "performance",
+      "id": 156395036192,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (weather-browser)",
+      "id": 156395036220,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (studio-test)",
+      "id": 156395036246,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (kit-browser)",
+      "id": 156395036259,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (bulletin-browser)",
+      "id": 156395036264,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (deliveries)",
+      "id": 156395036292,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (coach-browser)",
+      "id": 156395036301,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (campaign)",
+      "id": 156395036305,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (garden-browser)",
+      "id": 156395036309,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (exploration)",
+      "id": 156395036324,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (pub-browser)",
+      "id": 156395036330,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (playtest)",
+      "id": 156395036356,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (apartment-test)",
+      "id": 156395036361,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (shift)",
+      "id": 156395036374,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (legacy-browser)",
+      "id": 156395036379,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (harbour-browser)",
+      "id": 156395036401,
+      "conclusion": "success"
+    },
+    {
+      "name": "story (avenue-browser)",
+      "id": 156395036412,
+      "conclusion": "success"
+    },
+    {
+      "name": "factions",
+      "id": 156395037962,
+      "conclusion": "skipped"
+    },
+    {
+      "name": "soak",
+      "id": 156395924490,
+      "conclusion": "skipped"
+    }
+  ],
+  "staging": 50683889678,
+  "public": 50684510000,
+  "packagedRevision": "b807af341ff4940ec8df3a3a54fd80cc8985ee0c"
+}

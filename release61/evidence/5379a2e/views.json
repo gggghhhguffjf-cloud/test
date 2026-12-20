@@ -1,0 +1,37 @@
+{
+  "errors": [],
+  "revision": "5379a2e019c8929edbf6f105ccb0be71983240e3",
+  "placed": {
+    "street_lamp_01": 16,
+    "painted_wooden_bench": 33,
+    "outdoor_table_chair_set_01": 4,
+    "CoffeeCart_01": 1,
+    "fire_hydrant": 8,
+    "metal_trash_can": 5,
+    "barrel_03": 4,
+    "rock_09": 18,
+    "wooden_crate_01": 10,
+    "planter_box_01": 6,
+    "flower_gazania": 30,
+    "bronze_whale_statue": 1,
+    "bronze_ray_statue": 1,
+    "horse_statue_01": 1,
+    "concrete_cat_statue": 1
+  },
+  "moving": true,
+  "driver": 0,
+  "wheels": 4,
+  "name": "Buran GT",
+  "glass": 0.22,
+  "dent": 0.3970682621002197,
+  "repair": 0,
+  "cracked": true,
+  "purchase": [
+    855,
+    1
+  ],
+  "portrait": [
+    390,
+    844
+  ]
+}
