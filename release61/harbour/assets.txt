@@ -1,0 +1,26 @@
+Harbour assets · Тихий берег / Айсу
+
+Street and waterfront models from Poly Haven. CC0 1.0 Universal.
+https://polyhaven.com/license  https://creativecommons.org/publicdomain/zero/1.0/
+Adapted in Blender for the game: selected variants, geometry reduction, axis conversion, texture compression and new placements.
+
+painted_wooden_bench — Kirill Sannikov  https://polyhaven.com/a/painted_wooden_bench
+street_lamp_01 — Josh Dean  https://polyhaven.com/a/street_lamp_01
+fire_hydrant — Gonçalo Felício  https://polyhaven.com/a/fire_hydrant
+horse_statue_01 — Rico Cilliers  https://polyhaven.com/a/horse_statue_01
+bronze_whale_statue — Tina  https://polyhaven.com/a/bronze_whale_statue
+bronze_ray_statue — Tina  https://polyhaven.com/a/bronze_ray_statue
+concrete_cat_statue — Rico Cilliers, Riley Queen  https://polyhaven.com/a/concrete_cat_statue
+CoffeeCart_01 — Joe Seabuhr  https://polyhaven.com/a/CoffeeCart_01
+planter_box_01 — James Ray Cock  https://polyhaven.com/a/planter_box_01
+wooden_crate_01 — James Ray Cock  https://polyhaven.com/a/wooden_crate_01
+barrel_03 — Serhii Khromov  https://polyhaven.com/a/barrel_03
+flower_gazania — James Ray Cock, Jenelle van Heerden  https://polyhaven.com/a/flower_gazania
+outdoor_table_chair_set_01 — James Ray Cock  https://polyhaven.com/a/outdoor_table_chair_set_01
+metal_trash_can — GurJas Studios  https://polyhaven.com/a/metal_trash_can
+rock_09 — Jenelle van Heerden  https://polyhaven.com/a/rock_09
+
+Car Concept · Model and textures by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH.
+CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+Adaptation for Buran GT: reduced geometry, removed logo surfaces and original textures, changed proportions, materials, wheels, controls and lighting. No endorsement implied.
