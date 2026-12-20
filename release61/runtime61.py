@@ -1297,3 +1297,37 @@ sub(anchor,"""    function monument61(key,x,z,y,w,h,d,rotation,diameter,title) {
     monument61('concrete_cat_statue',-66.7,6.66,.57,.32,.62,.55,2.71,.78,'СТОРОЖ')
 """+anchor)
 p.write_text(s)
+
+anchor="    kiosk(-4.5, 10.74, 'У ОЗЕРА', 0xba5538);"
+sub(anchor,"""    if (Harbour61.place(put,'CoffeeCart_01',-4.04,.057,10.27,2.48,1.97,1.23,Math.PI)) {
+        solid(-4.04,10.27,2.47,1.21,1.98)
+        shade(-4.04,10.27,3.66,2.2)
+    } else {
+    """+anchor+"""
+    }
+    function streetProp61(key,x,z,w,h,d,yaw=0) {
+        if (!Harbour61.place(put,key,x,.054,z,w,h,d,yaw)) return
+        solid(x,z,w,d,h)
+        shade(x,z,w*1.88,d*1.92)
+    }
+    for (let x of [-88,-54,-30,-10,22,41,71,90])
+        streetProp61('fire_hydrant',x,12.28,.375,1.02,.411,.13*x)
+    for (let x of [-61,-24,26,59,84])
+        streetProp61('metal_trash_can',x,9.94,.72,.934,.57,x*.26)
+    for (let i=0;i<4;i++)
+        streetProp61('barrel_03',-61.96+(i%2)*.78,6.59+Math.floor(i/2)*.76,.71,1.01,.71,i*1.73)
+    for (let i=0;i<19;i++) {
+        const x=-96+i*10.58,k=.74+.38*Math.sin(i*4.1)
+        if (Math.abs(x-9)>5)
+            Harbour61.place(put,'rock_09',x,-.92,-2.71-1.57*Math.cos(i*2.9),2.11*k,1.12*k,4.7*k,i*2.64)
+    }""")
+sub("row('store', 'Купить продукты', 'ShoppingCart'), p.id === 'market' &&",
+    "row('store', 'Купить продукты', 'ShoppingCart'), p.id==='stand' && row('coffee','Кофе с собой · 65 ₽','Coffee'), p.id === 'market' &&")
+a='        box(-70 + i * 1.65, 0.46, 109.89, 1.55, 0.95, 0.96, 0x926637);'
+sub(a,"""        if (Harbour61.has('wooden_crate_01')) {
+            for (let j=0;j<2;j++)
+                Harbour61.place(put,'wooden_crate_01',-70+i*1.65,.05+j*.5,109.89,1.56,.51,.966)
+        } else {
+    """+a+"""
+        }""")
+p.write_text(s)
