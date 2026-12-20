@@ -36,7 +36,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
    window.track={air:0,min:99,blows:0,spawn}
    function probe(){
       if(state.world.walker.state.air)track.air++
-      track.min=Math.min(track.min,Math.hypot(g.x-n.x,g.z-n.z))
+      track.current=Math.hypot(g.x-n.x,g.z-n.z)
+      track.min=Math.min(track.min,track.current)
       if(n.duel61?.wind>0)track.blows++
       requestAnimationFrame(probe)
    }
@@ -50,6 +51,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
   report['run']=p.evaluate('track')
   print('Approach',report['run'],errors,flush=True)
   assert .52<report['run']['min']<1.34 and report['run']['air']==0
+  assert report["run"]["current"]<1.48
   p.keyboard.press('KeyE')
   p.wait_for_function('()=>!!__qa.state.panel',timeout=12000)
   if p.evaluate("__qa.state.panel==='choices'"):

@@ -21,3 +21,8 @@ for(const hz of [30,60,120]){
  assert(!A.slide({x:0,z:.56},point,0,-5,1/hz,()=>true))
  assert(!A.slide(hero,point,0,-5,1/hz,()=>false))
 }
+for(let i=0;i<24;i++){
+ const dx=Math.sin(i*Math.PI/12),dz=-Math.cos(i*Math.PI/12)
+ const hero={x:-dx*.546,z:-dz*.546},person={x:0,z:0}
+ assert(!A.slide(hero,person,dx*5,dz*5,1/90,()=>true))
+}
