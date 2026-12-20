@@ -1189,13 +1189,9 @@ p.write_text(s)
 
 sub("    function blocked(x, z, r, drive = false, checkCamera = false, feet = 0) {","""    function blocked(x, z, r, drive = false, checkCamera = false, feet = 0,contact61=null) {""")
 sub("Avenue61.body(base_2.g,x,z,r,base_2.state,world61,places60)","Avenue61.body(base_2.g,x,z,r,base_2.state,world61,places60,contact61)")
-sub("function locomotion(solids, blocked,near61) {","""function locomotion(solids, blocked,near61) {
+sub("function locomotion(solids, blocked,near61) {","""function locomotion(solids, blocked,near61,person61) {
     const obstacle61={hit:false}
     const clear61=(x,z)=>!blocked(x,z,.25,false,false,a.height)&&support(x,z,.25)<=a.height+.005""")
-sub("                if (!blocked(xx, zz, 0.25, false, false, canStep ? step : Math.max(old, a.height))) {","""                obstacle61.hit=false
-                if (!blocked(xx, zz, 0.25, false, false, canStep ? step : Math.max(old, a.height),obstacle61)) {""")
-sub("                else if (!a.vault && !a.prep) {","""                else if (obstacle61.hit&&!a.air&&!a.prep&&Avenue61.slide(base_1.g,obstacle61,axis==='x'?a[v]:0,axis==='z'?a[v]:0,h,clear61))return
-                else if (!a.vault && !a.prep) {""")
 sub("                p.x=lastX61;p.z=lastZ61;walk=0","""                const vx=p.x-lastX61,vz=p.z-lastZ61,dist=Math.hypot(vx,vz)
                 p.x=lastX61;p.z=lastZ61
                 let pass=false
@@ -1214,4 +1210,18 @@ p.write_text(s)
 sub("        base_1.state.signalClock += dt;","""        base_1.state.signalClock += dt;
         Avenue61.clearCrossings(signals_1.junctions,base_1.state.citizens,base_1.state.signalClock,dt)""")
 sub("v.free = !gate || v.line > 18 || space(v, gate);","v.free = !gate || v.line > 18 || (!gate.j.occupied61 && space(v, gate));")
+p.write_text(s)
+
+sub("locomotion)(solids, blocked,localSolids60)","locomotion)(solids, blocked,localSolids60,(x,z,contact)=>Avenue61.body(base_2.g,x,z,.25,base_2.state,world61,places60,contact))")
+sub("""            moveAxis('x', 'vx');
+            moveAxis('z', 'vz');""","""            if(!a.air&&!a.prep&&(a.vx||a.vz)&&person61(base_1.g.x+a.vx*h,base_1.g.z+a.vz*h,obstacle61)){
+                // Handle a diagonal approach as a single vector, even if X
+                // alone would not yet be blocked. Keep only tangent speed.
+                const x=base_1.g.x,z=base_1.g.z
+                Avenue61.slide(base_1.g,obstacle61,a.vx,a.vz,h,clear61)
+                a.vx=(base_1.g.x-x)/h;a.vz=(base_1.g.z-z)/h
+            }else{
+                moveAxis('x','vx')
+                moveAxis('z','vz')
+            }""")
 p.write_text(s)
