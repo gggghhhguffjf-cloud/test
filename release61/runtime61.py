@@ -1247,3 +1247,23 @@ f.write_text(f.read_text()+'\n'+(harbour/'assets.txt').read_text())
 sky='    const sky = (0, city_1.atmosphere)(scene, tex, hidden, fx.reflect);'
 sub(sky,"    await Harbour61.load(await import('three'),tex,base_2.opt);\n"+sky)
 p.write_text(s)
+
+def harbour_fallback(begin,end,condition):
+    start=s.index(begin)
+    old=s[start:s.index(end,start)]
+    sub(old,'        if (!('+condition+')) {\n'+''.join('    '+row+'\n' for row in old.splitlines())+'        }\n')
+
+harbour_fallback('        const b = (u, y, v, w, h, d, c) => box(x + u,','        if (parent === scene) {',
+    "Harbour61.place(put,'painted_wooden_bench',x,.058,z,2,.918,.55,r,parent)")
+harbour_fallback('        pole(x, 2.13, z, 0.094,','    }\n    for (let x = -103;',
+    "z===1.25 && Harbour61.place(put,'street_lamp_01',x,.054,z,.86,4.65,.46)")
+harbour_fallback('        pole(x, 0.49, z, 0.11, 0.96,','        if (!parent) {',
+    "Harbour61.place(put,'outdoor_table_chair_set_01',x,.06,z,.94,1.04,2.46,Math.PI/2,parent)")
+harbour_fallback('        box(x, 0.3, 5.1, 2.8,','        solid(x, 5.1, 2.94,',
+    "Harbour61.place(put,'planter_box_01',x,.053,5.1,2.8,.63,.96)")
+anchor='        solid(x, 5.1, 2.94, 1.07, 0.91);'
+sub(anchor,"""        if (Harbour61.has('planter_box_01'))
+            for (let j=-2;j<=2;j++)
+                Harbour61.place(put,'flower_gazania',x+.484*j,.58,5.1+.11*Math.sin(j*5),.65,.46+.07*Math.cos(x+j),.63,j*2)
+"""+anchor)
+p.write_text(s)
