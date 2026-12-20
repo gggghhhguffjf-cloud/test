@@ -114,6 +114,66 @@ function playNote(g,site){
  return {melody,xp:0,line:site.name+' · '+a.step+'/3 · '+tip[a.step]}
 }
 
+// Parametric street elevations. Doors, piers, spandrels and sills all share
+// the existing district instance buffers. The street setback stays clear.
+function elevation({x,z,w,d,h,color,kind},emit){
+ const seed=Math.abs(x*7+z*11)|0
+ const villa=['forest','village','hills','suburb','villas','lake'].includes(kind)
+ const factory=kind==='industry',tower=kind==='business'
+ const iron=0x374349,stone=0xd1c5ad,edge=[0x684337,0x344742,0x364457,0x6d5446][seed%4]
+ const stucco=(factory||kind==='village'||seed%7===0)?3:2
+ emit(stucco,color,x,h/2,z,w,h,d)
+ emit(0,stone,x,h+.11,z,w+.48,.22,d+.48)
+ emit(0,0x817667,x,.31,z,w+.22,.62,d+.22)
+ if(villa){
+   emit(4,edge,x,h+1.76,z,w*.75,3.24,d*.75,Math.PI/4)
+   emit(3,0xaa8770,x+w*.22,h+1.55,z-d*.18,1.04,3.22,1.04)
+   emit(0,iron,x+w*.22,h+3.2,z-d*.18,1.19,.16,1.19)
+ }else{
+   emit(0,edge,x-w*.15,h+1.23,z,w*.39,2.11,d*.45)
+   for(let j=0;j<3;j++)emit(0,0x939c99,x+w*.24,h+.87,z+2.5*j,2.7,1.32,1.88)
+ }
+ for(let dir=0;dir<4;dir++){
+   const axial=dir%2,sign=dir<2?-1:1,L=axial?d:w,F=sign*(axial?w:d)*.5
+   const face=(m,c,u,y,offset,width,height,depth)=>{
+     const v=F+sign*offset
+     emit(m,c,x+(axial?v:u),y,z+(axial?u:v),axial?depth:width,height,axial?width:depth)
+   }
+   const count=2*Math.floor(L/(factory?13:8))+1, pitch=L/count,mid=count>>1
+   const n=factory?1:Math.floor(h/3.1),step=h/n
+   for(let i=0;i<count;i++){
+     const u=(i-mid)*pitch
+     if(tower||factory||i===0||i===count-1)face(0,tower?iron:stone,u-pitch*.43,h*.5,.09,.24,h,.23)
+     if(!dir&&factory&&i%2===0){
+       face(0,iron,u,1.89,.067,4,3.78,.17)
+       for(let k=0;k<8;k++)face(0,0x808584,u,.28+k*.42,.15,3.72,.38,.06)
+       face(0,edge,u,3.91,.92,4.8,.19,2.04)
+       continue
+     }
+     for(let j=0;j<n;j++){
+       if(!dir&&i===mid&&j===0){
+         face(0,iron,0,1.32,.075,2.65,2.64,.19)
+         for(const a of [-1,1])face(1,0xcbdfed,a*.59,1.44,.18,1.12,2.12,.06)
+         face(0,edge,0,2.8,.98,4.22,.2,2.2)
+         continue
+       }
+       const y=factory?h-.99:(j+.54)*step,W=pitch*(tower?.82:factory?.74:.59),H=tower?step*.81:factory?1.15:1.83
+       face(1,(seed+i*9+j*7)%5?0xdbe0e1:0x89939c,u,y,.045,W,H,.12)
+       if(j<2&&!tower&&!factory){
+         face(0,stone,u,y-H*.5,.14,W+.25,.11,.35)
+         face(0,iron,u,y,.12,.072,H,.075)
+         if(villa&&dir===0)for(const side of [-1,1])face(0,edge,u+side*(W*.5+.24),y,.08,.39,H,.17)
+       }
+     }
+   }
+   if(tower)for(let j=1;j<n;j+=4)face(0,edge,0,j*step,.18,L,.44,.51)
+   else if(!factory&&n>1)for(let j=1;j<n;j+=2){
+     face(0,stone,0,j*step,.38,L-.21,.16,1.02)
+     face(1,0x9dbeaf,0,j*step+.58,.83,L-.24,.91,.085)
+     face(0,iron,0,j*step+1.06,.83,L-.2,.06,.11)
+   }
+ }
+}
 function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
  const root=new T.Group();root.name='world61';scene.add(root);
  const box=new T.BoxGeometry(1,1,1),cyl=new T.CylinderGeometry(1,1,1,8),crown=new T.IcosahedronGeometry(1,1),roof=new T.CylinderGeometry(0,1,1,4);
@@ -254,11 +314,9 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
     group.add(face);owned.push(map,face.geometry,face.material)
    }
   }
-  for(const b of s.buildings){const {x,z,w,d,h}=b;const masonry=finish[+(b.kind==='industry'||b.kind==='village'||(x+z)%7===0)];put(box,masonry,b.color,x,h/2,z,w,h,d);block(x,z,w,d,h);
-   put(box,neutral,0xd0c9bb,x,h+.13,z,w+.4,.26,d+.4);
-   if(['villas','suburb','village','annex'].includes(b.kind))put(roof,neutral,0x745b4c,x,h+1.3,z,w*.79,2.6,d*.79,Math.PI/4);
-   else{for(let y=1.8;y<h-1;y+=3.2){for(let xx=x-w/2+2;xx<x+w/2-1;xx+=3.8)for(const side of [-1,1])put(box,glass,0xffffff,xx,y,z+side*(d/2+.045),2.45,1.65,.09);for(let zz=z-d/2+2;zz<z+d/2-1;zz+=4)for(const side of [-1,1])put(box,glass,0xffffff,x+side*(w/2+.045),y,zz,.09,1.65,2.4)}}
-   put(box,neutral,0x3b4546,x,1.15,z-d/2-.05,2.3,2.3,.12);
+  for(const b of s.buildings){
+    block(b.x,b.z,b.w,b.d,b.h)
+    elevation(b,(style,c,...args)=>put(style===4?roof:box,[neutral,glass,...finish,neutral][style],c,...args))
   }
   for(const v of s.venues){
    const {x,z,w,d}=v,wall=0xe3d9c4,trim=0x435456,wood=0x98734b,front=z-d/2;
@@ -463,6 +521,6 @@ if(old)for(const p of stops){
  p.sym='Trees';p.description=p.local?'Музыкальная прогулка по Северному парку.':'Городской сад с музыкальной скульптурой.'
  old.points.push(p);old.publicRows.push([p.id,p.name,p.sym,p.x,p.z])
 }
-const api={stopAt,playNote,garden,stops,START,END,WIDTH,STEP,COUNT,layouts,districts,inside,position,population,create,route:grid.route,road:grid.road};
+const api={elevation,stopAt,playNote,garden,stops,START,END,WIDTH,STEP,COUNT,layouts,districts,inside,position,population,create,route:grid.route,road:grid.road};
 globalThis.__aysuWorld61=api;if(typeof module!=='undefined')module.exports=api;
 })();
