@@ -1094,6 +1094,7 @@ span('        let ratio = (Math.min(2, devicePixelRatio)', '        let w = Math
 span("                const next = Math.max(.5, Math.min(1, renderScale", "                if (next !== renderScale)", """                const next=Avenue61.adjustScale(renderScale,slowFrames,measuredFrames)
 """)
 sub("            smoothAA: { value: 0 },","            smoothAA: { value: 0 }, edgeStrength61:{value:.58},")
+legacy61,s=s.split("            smoothAA: { value: 0 }, edgeStrength61:{value:.58},")
 sub(" uniform float intensity,level,aspect,time,rain,tanHalf,daylight,smoothAA;"," uniform float intensity,level,aspect,time,rain,tanHalf,daylight,smoothAA,edgeStrength61;")
 sub("        u.smoothAA.value = base_1.opt.aa ? 1 : 0;", """        u.smoothAA.value = base_1.opt.aa ? 1 : 0;
         u.edgeStrength61.value=Math.max(0,Math.min(1,(base_1.opt.sharpness61??58)*.01));""")
@@ -1107,6 +1108,7 @@ span("    if(level>1.5){\n      vec3 detail=c-.25*(l+r+b+t);", " }\n if(level>.5
     vec3 margin=min((hi-lo)*.19,vec3(.018));
     c=max(vec3(0.),clamp(centre+gain*detail,lo-margin,hi+margin));
 """)
+s=legacy61+"            smoothAA: { value: 0 }, edgeStrength61:{value:.58},"+s
 p.write_text(s)
 
 sub("        return new T.MeshStandardMaterial({ map: m, normalMap: n, roughness: 0.84 });","""        m.wrapS=m.wrapT=n.wrapS=n.wrapT=T.RepeatWrapping
