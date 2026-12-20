@@ -1294,7 +1294,7 @@ sub(anchor,"""    function monument61(key,x,z,y,w,h,d,rotation,diameter,title) {
     monument61('bronze_whale_statue',-2.89,3.89,.71,1.72,1.99,2.54,-1.18,1.86,'ВОЛНА')
     monument61('bronze_ray_statue',29.7,3.38,.84,2.56,2.13,1.94,.3,1.94,'ТЕЧЕНИЕ')
     monument61('horse_statue_01',-32,183,.99,2.86,3.93,1.96,-.38,2.98,'ВЕТЕР С ГОР')
-    monument61('concrete_cat_statue',-66.7,6.66,.57,.32,.62,.55,2.71,.78,'СТОРОЖ')
+    monument61('concrete_cat_statue',-68.25,6.66,.57,.32,.62,.55,2.71,.78,'СТОРОЖ')
 """+anchor)
 p.write_text(s)
 
