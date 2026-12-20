@@ -15,3 +15,16 @@ for(let i=0;i<120;i++)A.extend(j,11.7,1/30,cars)
 assert.equal(j.extra,3)
 assert.equal(A.phase(j,45),0)
 console.log('42 s signal cycle, amber, pedestrian clearance and queue limit passed')
+for(const mid of [true,false]){
+ const cross={offset:0,mid},person={x:0,z:0,crossing:{j:cross,x:0,z:0,alongX:true}}
+ let t=40.56
+ for(let i=0;i<210;i++){
+   t+=1/30;A.clearCrossings([cross],[person],t,1/30)
+   const v=A.phase(cross,t)
+   assert(cross.occupied61&&!A.startWalk(v)&&!A.light(cross,true,v)&&!A.light(cross,false,v))
+ }
+ person.x=5.1
+ A.clearCrossings([cross],[person],t+.02,.02)
+ assert(!cross.occupied61)
+ assert.equal(A.light(cross,true,A.phase(cross,t+2)),2)
+}

@@ -452,3 +452,22 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
    return true
  }
 })(globalThis.Avenue61)
+
+;(function(A){
+ // End of the protected pedestrian phase. Hold both directions red while
+ // walkers clear the carriageway. Never reopen the walk signal mid-crossing.
+ A.clearCrossings=(junctions,people,clock,dt)=>{
+   for(const j of junctions)j.occupied61=false
+   for(const p of people||[]){
+     const c=p.crossing
+     if(!c?.j||p.sleeping||p.emergency)continue
+     const dx=Math.abs(c.x-p.x),dz=Math.abs(c.z-p.z)
+     if(dx<(c.alongX?4.97:1.42)&&dz<(c.alongX?1.42:4.97))c.j.occupied61=true
+   }
+   for(const j of junctions){
+     const v=A.phase(j,clock)
+     if(!j.occupied61||v<40.5||v>=41.8)continue
+     j.offset-=Math.min(v-40.5,dt)
+   }
+ }
+})(globalThis.Avenue61)

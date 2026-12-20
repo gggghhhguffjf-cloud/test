@@ -1210,3 +1210,8 @@ sub("                p.x=lastX61;p.z=lastZ61;walk=0","""                const vx
                 }
                 if(!pass)walk=0""")
 p.write_text(s)
+
+sub("        base_1.state.signalClock += dt;","""        base_1.state.signalClock += dt;
+        Avenue61.clearCrossings(signals_1.junctions,base_1.state.citizens,base_1.state.signalClock,dt)""")
+sub("v.free = !gate || v.line > 18 || space(v, gate);","v.free = !gate || v.line > 18 || (!gate.j.occupied61 && space(v, gate));")
+p.write_text(s)
