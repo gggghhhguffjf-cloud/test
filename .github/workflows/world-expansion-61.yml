@@ -71,7 +71,7 @@ jobs:
           node release61/buckets.test.js
           node release61/cup.test.js
           node release61/darts.test.js
-          for test in feet lights form figure request response dent garden melody; do node "release61/$test.test.js"; done
+          for test in feet approach lights form figure request response dent garden melody; do node "release61/$test.test.js"; done
           node release61/coach.test.mjs
           node release61/lens.test.js
           node release61/elevation.test.js
