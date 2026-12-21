@@ -75,3 +75,19 @@ Lights05.primary=function(g,options){
   return options.find(p=>!p.resident||g.follow===p.index||p.who!==undefined)
 }
 Lights05.calls=g=>g.lights05?.calls===true
+Lights05.panels=function(g){
+ const s=this.get(g)
+ if(!Array.isArray(s.turns)||s.turns.length!==3||s.turns.some(k=>!Number.isInteger(k)||k<0||k>3))
+    s.turns=s.picture?[0,0,0]:[1,3,2]
+ return s.turns
+}
+Lights05.rotate=function(g,i){
+ const a=this.panels(g)
+ if(i===-1){
+   if(!a.some(Boolean))a.splice(0,3,3,2,1)
+   return false
+ }
+ if(!Number.isInteger(i)||i<0||i>2||!a.some(Boolean))return false
+ a[i]=(a[i]+1)%4
+ return !a.some(Boolean)
+}

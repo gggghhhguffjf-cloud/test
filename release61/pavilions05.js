@@ -73,3 +73,54 @@ Lights05.build=function(ctx){
  halls.forEach(v=>v.flush())
  return (dt,t)=>{if(gallery.group.visible||studio.group.visible)for(const fn of update)fn(dt,t)}
 }
+
+Lights05.exhibit=function({T,g,gallery:v,tex,state,cyl,mesh,prop,location,solid,toast,save,award,update}){
+ const add=v.put, frames=[]
+ // Local UV ranges keep the three panels on a single existing high-resolution lake map.
+ const pigment=new T.MeshBasicMaterial({map:tex.lake})
+ for(let i=0;i<3;i++){
+   const x=(i-1)*2.7
+   add('copper',x,1.59,6.29,2.53,2.53,.12)
+   add('dark',x,1.59,6.20,2.49,2.49,.08)
+   const geo=new T.PlaneGeometry(2.4,2.4),uv=geo.attributes.uv
+   for(let k=0;k<uv.count;k++)uv.setX(k,(uv.getX(k)+i)/3)
+   const art=mesh(v.group,pigment,x,1.59,6.13,1,1,1,geo)
+   art.rotation.order='YXZ';art.rotation.y=Math.PI;art.rotation.z=this.panels(g)[i]*Math.PI/2
+   frames.push(art)
+   add('trim',x,.45,4.01,.62,.84,.48)
+   add('copper',x,.912,4.01,.64,.09,.5)
+   add('light',x,1.004,4.01,.19,.11,.19,cyl)
+   solid(v,x,4.01,.63,.5,1)
+   prop(v,'art05-'+i,'Повернуть фрагмент '+(i+1),x,3.27,()=>{
+      const finished=this.rotate(g,i)
+      if(finished){
+         if(!award('picture',160,'Панорама восстановлена'))toast('Картина снова собрана')
+         state().visits=(state().visits||0)+1
+      }else{
+         const n=this.panels(g).filter(t=>t===0).length
+         toast(n===3?'Для повтора подойди к смотрительнице':'Горизонт выровнен · '+n+' / 3')
+      }
+      save()
+   },1.34)
+ }
+ for(const side of [-1,1]){
+    add('wood',side*5,.52,.48,1.14,1.04,1.14)
+    add('trim',side*5,1.066,.48,1.21,.061,1.21)
+    solid(v,side*5,.48,1.18,1.18,2)
+    const name=side<0?'bronze_ray_statue':'bronze_whale_statue'
+    Harbour61.place((geo,mat,x,y,z,w,h,d,color,yaw)=>{
+       const piece=mesh(v.group,mat,x,y,z,w,h,d,geo)
+       piece.rotation.y=yaw
+    },name,side*5,1.1,.48,1.16,side<0?1:1.24,1.28,side*1.04)
+ }
+ const margin=location(v,'ВЫРОВНЯЙТЕ ГОРИЗОНТ',0,2.7,6.09,2.1,.28)
+ update.push(dt=>{
+    if(!v.group.visible)return
+    const a=this.panels(g)
+    for(let i=0;i<3;i++){
+      const r=frames[i].rotation,d=a[i]*Math.PI/2-r.z
+      r.z+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*11))
+    }
+    margin.visible=a.some(Boolean)
+ })
+}
