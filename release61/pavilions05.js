@@ -124,3 +124,71 @@ Lights05.exhibit=function({T,g,gallery:v,tex,state,cyl,mesh,prop,location,solid,
     margin.visible=a.some(Boolean)
  })
 }
+
+Lights05.music=function({T,g,studio:v,state,mesh,prop,character,location,solid,toast,save,award,update,cyl}){
+ const add=v.put,keys=[60,64,67,72],tones=['До','Ми','Соль','До ↑'],notes=[]
+ const band=[0xff9553,0x90cead,0x7ab4ef,0xe89ebf]
+ const label=()=>this.tune(g).map((i,k)=>(k<(state().note||0)?'✓':'')+(i+1)).join('    ')
+ const instruction=()=>toast('Звон над водой · '+label(),5200)
+ let last='',signboard=null,clock=0,preview=[]
+ const cue=i=>{
+    this.cue([keys[i]])
+    notes[i].strike=1
+ }
+ for(let i=0;i<4;i++){
+    const x=(1.5-i)*2.85
+    const brass=new T.MeshStandardMaterial({color:band[i],metalness:.55,roughness:.33,emissive:band[i],emissiveIntensity:.1})
+    const frame=new T.Group();v.group.add(frame);frame.position.set(x,2.84,4.49)
+    for(let j=-1;j<=1;j+=2)add('wood',x+1.08*j,1.48,4.49,.155,2.96,.22)
+    add('copper',x,2.92,4.49,2.46,.16,.29)
+    const h=1.62-i*.196
+    mesh(frame,'steel',0,-.24,0,.08,.48,.08,cyl)
+    mesh(frame,brass,0,-.45-h/2,0,1,h,1,new T.CylinderGeometry(.27,.515,1,24,1,true))
+    mesh(frame,'copper',0,-.45-h,0,1.13,.114,1.13,cyl)
+    mesh(frame,'dark',0,-.616-h,0,.11,.33,.11,cyl)
+    add('trim',x,.12,4.49,2.5,.24,1.65)
+    solid(v,x,4.49,2.49,1.65,2.95)
+    location(v,(i+1)+'   /   '+tones[i],x,.67,3.61,1.45,.37)
+    add('dark',x,.398,3.706,1.6,.795,.07)
+    mesh(v.group,brass,x,.072,2.37,1.85,.037,1.65,cyl)
+    notes.push({brass,frame,strike:0})
+    prop(v,'bell05-'+i,'Ударить · '+(i+1)+'  '+tones[i],x,2.37,()=>{
+       preview=[];cue(i)
+       if(this.ring(g,i)){
+          if(!award('song',180,'Звон над водой · зал аплодирует'))toast('Мелодия сыграна. На пульте новая партия.')
+       }else instruction()
+       save()
+    },1.4)
+ }
+ add('wood',0,.535,-1.72,2.51,1.06,.69)
+ add('trim',0,1.125,-1.72,2.61,.13,.76)
+ solid(v,0,-1.72,2.56,.7,1.22)
+ for(let i=0;i<17;i++)add(i%3?'white':'dark',i*.128-1.025,1.2,-1.81,.112,.086,.4)
+ location(v,'ПРОСЛУШАТЬ',0,.697,-2.096,1.8,.39)
+ character(v,'Лола',1.94,-1.76,1,7,Math.PI,'chat')
+ prop(v,'score05','Включить образец мелодии',0,-2.69,()=>{
+    state().note=0;clock=0;preview=this.tune(g).slice()
+    instruction();save()
+ },1.54)
+ update.push((dt,t)=>{
+    if(!v.group.visible)return
+    if(preview.length){
+       if(Math.abs(g.x-v.x)>9||Math.abs(g.z-v.z)>7)preview=[]
+       else if((clock-=dt)<=0){cue(preview.shift());clock=.655}
+    }
+    const text=label()
+    if(last!==text){
+       if(signboard){
+          v.group.remove(signboard);signboard.geometry.dispose()
+          signboard.material.map.dispose();signboard.material.dispose()
+       }
+       signboard=location(v,text,0,2.32,6.16,3.88,.64)
+       last=text
+    }
+    for(const n of notes){
+       n.strike=Math.max(0,n.strike-dt*1.1)
+       n.frame.rotation.x=Math.sin((1-n.strike)*10)*n.strike*.33
+       n.brass.emissiveIntensity=.12+1.33*n.strike
+    }
+ })
+}

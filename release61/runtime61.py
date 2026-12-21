@@ -1469,3 +1469,6 @@ sub("    if(p?.id?.startsWith('region-'))", """    if(p?.id==='gallery05'||p?.id
     }
     if(p?.id?.startsWith('region-'))""")
 p.write_text(s)
+
+sub("    const places60=globalThis.__aysuPlaces60.create","    Lights05.cue=notes=>base_2.cue('musicGarden61',notes)\n    const places60=globalThis.__aysuPlaces60.create")
+p.write_text(s)

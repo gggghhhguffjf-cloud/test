@@ -46,3 +46,12 @@ assert(!L.rotate(restored,2))
 assert.deepEqual(L.panels(restored),[0,0,0])
 L.rotate(restored,-1)
 assert.deepEqual(L.panels(restored),[3,2,1])
+const song=fresh()
+for(let i=0;i<3;i++){
+ assert(!L.ring(song,1))
+ L.get(song).note=0
+ const notes=L.tune(song)
+ assert.equal(notes.length,i+4)
+ for(let n=0;n<notes.length;n++)assert.equal(L.ring(song,notes[n]),n===notes.length-1)
+}
+assert.equal(L.get(song).encores,3)

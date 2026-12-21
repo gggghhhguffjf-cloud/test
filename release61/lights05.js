@@ -91,3 +91,18 @@ Lights05.rotate=function(g,i){
  a[i]=(a[i]+1)%4
  return !a.some(Boolean)
 }
+Lights05.scores=[[0,2,1,3],[3,2,0,1,2],[1,0,2,1,3,0]]
+Lights05.tune=function(g){
+ const s=this.get(g)
+ return this.scores[(s.encores||0)%this.scores.length]
+}
+Lights05.ring=function(g,i){
+ const s=this.get(g),notes=this.tune(g)
+ if(!Number.isInteger(i)||i<0||i>3)return false
+ const n=s.note||0
+ s.note=notes[n]===i?n+1:i===notes[0]?1:0
+ if(s.note===notes.length){
+    s.note=0;s.encores=(s.encores||0)+1;return true
+ }
+ return false
+}
