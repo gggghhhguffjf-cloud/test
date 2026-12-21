@@ -1376,3 +1376,51 @@ a='function seatHeight(kind, person) {'
 sub(a,a+"""
  if (kind===12 && globalThis.Harbour61?.has('gt')) return -.356+[0,.076,-.023,-.079][person]""")
 p.write_text(s)
+
+# Cycle 05 · Keep the original save and UI command dispatch.
+cycle=Path('release61')
+assets=p.parent/'assets'
+(assets/'lights05.js').write_bytes((cycle/'lights05.js').read_bytes())
+f=p.parent/'index.html'
+tag='<script src="assets/places60.js'
+assert f.read_text().count(tag)==1
+f.write_text(f.read_text().replace(tag,'<script src="assets/lights05.js"></script>'+tag))
+with (p.parent/'style.css').open('a') as style:
+    style.write("""
+.lightBook{background:linear-gradient(110deg,#174341,#183236);border:1px solid #47726a;border-radius:14px;margin:8px 0;padding:15px 17px;color:#faf4e6}
+.lightBook b{float:right;color:#ffce7f;font-variant-numeric:tabular-nums}
+.lightBook small{display:block;color:#c2d4d1;font-weight:500}
+.lightTrack{height:6px;border-radius:8px;margin:12px 0 9px;background:#0a2026;overflow:hidden}
+.lightTrack i{display:block;height:100%;background:linear-gradient(90deg,#77cbb5,#ffd38a)}
+""")
+sub('    if (!base_2.g.festival)\n        s +=',"""    s+=Lights05.book(base_2.g,base_2.button,false)
+    if (!base_2.g.festival)
+        s +=""")
+sub("        case 'journal':\n            journal();","""        case 'book05':
+            (0,base_2.panel)('book05','Истории города',Lights05.book(base_2.g,base_2.button,true))
+            break
+        case 'journal':
+            journal();""")
+sub("base_2.g.target = base_2.poi[base_2.g.quest.findIndex((q) => q !== 2)]?.id || 'lena';",
+    """const next05=base_2.g.quest.findIndex(q=>q!==2)
+            base_2.g.target=next05<0?'lena':Lights05.next(base_2.g,next05);""")
+sub('    let left = Math.ceil((0.25 - (base_2.g.km - base_2.g.startKm)) * 1000);',
+    '    let left = Math.ceil((.25 - (base_2.g.km - base_2.g.startKm))*1000 - 1e-8);')
+sub("        case 'complete':\n            base_2.g.quest[i] = 2;","""        case 'complete':
+            if(base_2.g.quest[i]!==1||!Lights05.ready(base_2.g,i))return
+            base_2.g.quest[i] = 2;""")
+sub("        case 'accept':\n            base_2.g.quest[i] = 1;","""        case 'accept':
+            if(base_2.g.quest[i]!==0)return
+            base_2.g.quest[i] = 1;""")
+sub("        case 'festival':\n            base_2.g.festival = true;","""        case 'festival':
+            if(base_2.g.festival||!base_2.g.quest.every(q=>q===2))return
+            base_2.g.festival = true;""")
+sub("            base_2.g.target = 'park';\n            change(60,", """            base_2.g.target = 'gallery05';
+            change(60,""")
+sub("main('close', 'Остаться в городе', 'Sun')","""stack('<p>Лейла протягивает конверт с негативами. «У Северного парка открывают галерею. Давай соберём там истории всех, кто нам помог?»</p>',btn('book05','Огни Айсу · журнал заданий','BookOpen'),main('close','Остаться в городе','Sun'))""")
+life05=assets/'life50.js'
+d=life05.read_text()
+assert d.count('d.work.index++;if(correct)')==1
+d=d.replace('d.work.index++;if(correct)','d.work.index++;Lights05.get(g).work=Math.max(Lights05.get(g).work||0,d.work.index);if(correct)')
+life05.write_text(d)
+p.write_text(s)

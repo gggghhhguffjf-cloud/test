@@ -53,3 +53,20 @@ globalThis.Lights05=(()=>{
  return {get,halls,labels,sections,checks,progress,clue,ready,next}
 })()
 if(typeof module!=='undefined')module.exports=Lights05
+Lights05.book=function(g,button,full){
+  const {count,total,done,percent,next}=this.progress(g)
+  const intro='<div class="lightBook"><strong>Огни Айсу</strong><b>'+percent+'%</b><div class="lightTrack"><i style="width:'+percent+'%"></i></div><small>'+count+' из '+total+' · '+(next<0?'Выставка открыта':'Дальше — '+this.labels[next])+'</small></div>'
+  if(!full)return intro+button('book05','Открыть журнал заданий','BookOpen')
+  let s=intro+'<p>У причала собирают выставку о первом лете Отабека в Айсу. Любая развязка засчитывается. Случайные встречи и повторные заказы — по желанию.</p>'
+  for(let i=0;i<this.labels.length;i++){
+    if(this.sections[i])s+='<h3>'+this.sections[i]+'</h3>'
+    const name=this.labels[i]
+    if(done[i])s+='<div class="line" style="color:#97d5ad">✓ '+name+'</div>'
+    else {
+      const [key,hint]=this.clue(g,i)
+      const action=key==='jobs'?'rp:jobs':key==='clues'?'local:clues':'target:'+key
+      s+=button(action,name+'<small>'+hint+'</small>',key==='jobs'?'ClipboardList':'MapPin')
+    }
+  }
+  return s+button('journal','Вернуться в дневник','BookOpen')
+}
