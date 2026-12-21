@@ -70,3 +70,8 @@ Lights05.book=function(g,button,full){
   }
   return s+button('journal','Вернуться в дневник','BookOpen')
 }
+// Only an explicitly tracked resident can take precedence over a door or a vehicle.
+Lights05.primary=function(g,options){
+  return options.find(p=>!p.resident||g.follow===p.index||p.who!==undefined)
+}
+Lights05.calls=g=>g.lights05?.calls===true

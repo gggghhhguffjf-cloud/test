@@ -29,3 +29,11 @@ L.get(g).song=true;verify(g,24)
 L.get(g).ending='friends';verify(g,25)
 for(let i=0;i<25;i++)assert(L.clue(g,i)[0])
 console.log('25 objectives, legacy state, alternative outcomes and repeat jobs')
+const person={resident:true,index:4},door={id:'home'}
+assert.equal(L.primary(g,[person,door]),door)
+assert.equal(L.primary(g,[person]),undefined)
+g.follow=4
+assert.equal(L.primary(g,[person,door]),person)
+assert(!L.calls(g))
+L.get(g).calls=true
+assert(L.calls(JSON.parse(JSON.stringify(g))))

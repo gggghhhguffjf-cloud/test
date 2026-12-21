@@ -1424,3 +1424,25 @@ assert d.count('d.work.index++;if(correct)')==1
 d=d.replace('d.work.index++;if(correct)','d.work.index++;Lights05.get(g).work=Math.max(Lights05.get(g).work||0,d.work.index);if(correct)')
 life05.write_text(d)
 p.write_text(s)
+
+sub('    base_2.state.near = options[0];','    base_2.state.near = Lights05.primary(base_2.g,options);')
+sub("""    set('action', !base_2.state.swapping && action && !base_2.state.fish""","""    if(!action && options.length && !base_2.g.drive) {
+        set('action',(0,base_2.button)('more','Рядом · Q','Ellipsis','circle'))
+        return
+    }
+    set('action', !base_2.state.swapping && action && !base_2.state.fish""")
+sub('    let p = selected || (0, rp_1.nearest)();','    let p = selected || Lights05.primary(base_2.g,(0,rp_1.nearby)());')
+sub('            const focus = visible &&\n                proximity < 1.48 &&',
+    '            const focus = visible && base_1.g.follow===i &&\n                proximity < 1.48 &&')
+sub('Avenue61.approaching(p.x,p.z,{x:lastX61,z:lastZ61},base_1.g.x,base_1.g.z,.56)',
+    'Avenue61.approaching(p.x,p.z,{x:lastX61,z:lastZ61},base_1.g.x,base_1.g.z,p.duel61?.56:.94)')
+sub('Avenue61.approaching(x,z,p,base_1.g.x,base_1.g.z,.56)','Avenue61.approaching(x,z,p,base_1.g.x,base_1.g.z,.94)')
+d=life05.read_text()
+assert 't>nextCall&&d.phone' in d and "['Телефон: '+" in d
+d=d.replace('t>nextCall&&d.phone','t>nextCall&&Lights05.calls(g)&&d.phone')
+d=d.replace("['Телефон: '+","""['Мила · позвонить',()=>call(),!d.phone],
+ ['Входящие Милы · '+(Lights05.calls(api.g())?'включены':'выключены'),()=>{
+    const s=Lights05.get(api.g());s.calls=!s.calls;nextCall=performance.now()+90000;persist();activities()
+ }],['Телефон: '+""")
+life05.write_text(d)
+p.write_text(s)
