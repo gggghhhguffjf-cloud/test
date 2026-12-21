@@ -1472,3 +1472,27 @@ p.write_text(s)
 
 sub("    const places60=globalThis.__aysuPlaces60.create","    Lights05.cue=notes=>base_2.cue('musicGarden61',notes)\n    const places60=globalThis.__aysuPlaces60.create")
 p.write_text(s)
+
+a='function portrait(head, face, body) {'
+sub(a,(cycle/'otabek05.js').read_text()+'\n'+a)
+sub('z[Math.round(v * ny)][Math.round(u * nx)] * 0.1,','z[Math.round(v * ny)][Math.round(u * nx)]*.1+relief05(x,y),')
+sub('    let front = grid(head, nx, ny, skin,',"""    skin.roughness=.58
+    skin.emissive.set(0x302525)
+    skin.bumpScale=.011
+    face.anisotropy=4
+    portraitFinish05(skin)
+    let front = grid(head, nx, ny, skin,""")
+sub('        sclera.roughness = 0.22;',"""        sclera.roughness=.29
+        sclera.emissive.set(0x414143)
+        portraitFinish05(sclera,true)""")
+sub('depth(x, y) + 0.28 + 1.24 *','depth(x,y)+relief05(x,y)+.38+1.35*')
+sub('let half = 18.9 *','let half = 19.8 *')
+sub('const gazeY=Math.sin(t * 1.52) * 0.0019','const gazeY=Math.sin(t*1.52)*.00098')
+sub('look * 0.006 * (1 - offs * offs)','look*.0036*(1-offs*offs)')
+sub('let q = depth(x, y) - 4.45;', 'let q = depth(x, y)+relief05(x,y)-4.45;')
+sub('if(face)head.scale.set(1.094,1.046,1.063)','if(face)head.scale.set(1.121,1.042,1.065)')
+sub('let x = 634 + s * (312 + 31 * h * Math.cos(a) - 22 * v + 20 * h);',
+    'let x = 634 + s * (304 + 29*h*Math.cos(a)-23*v+19*h);')
+sub('        color: 0x564137,\n        map: body,','        color: 0x342b27,\n        map: body,')
+
+p.write_text(s)
