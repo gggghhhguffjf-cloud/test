@@ -55,3 +55,20 @@ for(let i=0;i<3;i++){
  for(let n=0;n<notes.length;n++)assert.equal(L.ring(song,notes[n]),n===notes.length-1)
 }
 assert.equal(L.get(song).encores,3)
+for(const choice of ['friends','city']){
+ const save=structuredClone(g)
+ delete save.lights05.ending
+ Object.assign(save,{day:11,rel:[36,90,4],reputation:49,social:40,mood:41,log:[]})
+ for(let k=0;k<6;k++){
+    const locked=structuredClone(save)
+    delete locked.done[k]
+    assert(!L.opening(locked,choice))
+ }
+ assert(!L.opening(save,'other'))
+ assert(L.opening(save,choice))
+ assert(!L.opening(save,choice))
+ verify(save,25)
+ assert.equal(save.log.length,1)
+ assert.equal(save.rel[0],choice==='friends'?48:41)
+ assert(L.epilogue(save).includes('Айсу'))
+}

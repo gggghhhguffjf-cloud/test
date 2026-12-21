@@ -192,3 +192,61 @@ Lights05.music=function({T,g,studio:v,state,mesh,prop,character,location,solid,t
     }
  })
 }
+
+Lights05.finale=function({T,g,gallery:v,character,mesh,location,state,update,prop,toast,solid,save,canUse,cyl}){
+ const add=v.put,menu=(...a)=>__aysuLife50.homeMenu(...a)
+ const curator=character(v,'Сая',4.9,-3.34,1,5,Math.PI,'chat')
+ const guests=['Лейла','Тимур','Руслан','Эмиль','Дина'].map((name,i)=>{
+    const entry=character(v,name,-3.2+i*1.35,i%2?-.4:-1.1,i%3,0,0,'chat')
+    entry.a.root.visible=false
+    return entry
+ })
+ add('wood',4.87,.483,-4.29,3.14,.95,.83)
+ add('trim',4.87,1.032,-4.29,3.26,.106,.92)
+ solid(v,4.87,-4.29,3.14,.83,1.06)
+ location(v,'САЯ   /   КУРАТОР',4.87,.727,-4.72,1.99,.35)
+ const talk=()=>{
+    if(!canUse('curator05'))return
+    const replay=()=>{if(canUse('curator05')){this.rotate(g,-1);save();toast('Панорама перемешана. Её можно собрать ещё раз.')}}
+    const text=state().ending?this.epilogue(g):state().picture?'Спасибо за панораму. Подойди к проектору слева от входа, когда соберёшь остальные истории.':'Это снимок со старого парома. Подойди к каждой из трёх стоек у дальней стены. Поворачивай части так, чтобы горы оказались над водой, а линия горизонта сошлась.'
+    menu('Сая · галерея «Причал»',text,[...(state().picture&&!this.panels(g).some(Boolean)?[['Собрать картину ещё раз',replay]]:[]),['До встречи',()=>{}]])
+ }
+ prop(v,'curator05','Поговорить с Саей',4.87,-5.15,talk,1.53)
+ add('wood',-4.5,.48,-4.36,1.81,.96,1.14)
+ add('dark',-4.5,1.19,-4.36,1.15,.48,.83)
+ add('steel',-4.5,1.445,-4.36,1.21,.063,.87)
+ for(let i=0;i<10;i++)add('steel',-4.94+i*.085,1.22,-4.79,.034,.18,.032)
+ solid(v,-4.5,-4.36,1.8,1.14,1.46)
+ const lens=mesh(v.group,'light',-4.5,1.22,-3.88,.186,.28,.186,cyl)
+ lens.rotation.x=Math.PI/2
+ location(v,'ПРОЕКТОР',-4.5,.62,-4.96,1.44,.32)
+ const plaque=location(v,'ОГНИ АЙСУ   /   ОТАБЕК',0,2.81,-6.73,3.1,.56)
+ plaque.rotation.y=0
+ const bulbs=[]
+ for(let i=-6;i<=6;i++)bulbs.push(mesh(v.group,'light',i*1.06,2.79+.014*i*i,-2.16,.117,.178,.117,cyl))
+ let finished=false
+ function open(choice){
+    if(!canUse('project05')||!Lights05.opening(g,choice))return
+    __aysuLife50.xp(120);save()
+    Lights05.cue([60,64,67,72,76])
+    menu('Огни Айсу · 100%',Lights05.epilogue(g)+'\n\n+120 опыта · Город остаётся открытым.',[['Остаться в Айсу',()=>{}]])
+ }
+ prop(v,'project05','Включить проектор',-4.5,-5.39,()=>{
+    const {next,count}=this.progress(g)
+    if(next<0)return menu('Огни Айсу · 100%',this.epilogue(g),[['Продолжить прогулку',()=>{}]])
+    if(next<24)return menu('Выставка · '+count+' из 24','Ещё одна история для выставки — «'+this.labels[next]+'».\n'+this.clue(g,next)[1]+'\n\nМаршруты есть в дневнике.',[['Вернуться в зал',()=>{}]])
+    menu('Вечер открытия','Сая кладёт рядом с проектором две стопки приглашений. Кого позовём на первый показ?',[['Только друзей · доверие +12',()=>open('friends')],['Весь город · репутация +12',()=>open('city')],['Подумать ещё',()=>{}]])
+ },1.6)
+ update.push((dt,t)=>{
+    const active=!!state().ending
+    plaque.visible=active
+    for(const b of bulbs)b.visible=active
+    for(let i=0;i<guests.length;i++){
+       const root=guests[i].a.root
+       root.visible=active&&curator.a.root.visible&&(i<3||state().ending==='city')
+       if(root.visible)root.rotation.y=Math.sin(t*.73+i*1.24)*.32+(i%2?1:-1)*.62
+    }
+    if(active!==finished){finished=active;lens.visible=active}
+ })
+ lens.visible=false
+}

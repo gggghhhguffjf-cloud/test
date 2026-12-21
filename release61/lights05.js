@@ -106,3 +106,22 @@ Lights05.ring=function(g,i){
  }
  return false
 }
+Lights05.opening=function(g,choice){
+ const s=this.get(g)
+ if(!['friends','city'].includes(choice)||s.ending||!this.checks(g).slice(0,-1).every(Boolean))return false
+ s.ending=choice;s.openedDay=g.day
+ g.rel=g.rel.map(n=>Math.min(100,n+(choice==='friends'?12:5)))
+ g.reputation=Math.min(100,g.reputation+(choice==='city'?12:5))
+ g.social=Math.min(100,g.social+40);g.mood=Math.min(100,g.mood+30)
+ g.log.unshift('День '+g.day+' · Открытие «Огней Айсу» · '+(choice==='city'?'весь город':'вечер с друзьями'))
+ g.log.length=Math.min(g.log.length,15)
+ return true
+}
+Lights05.epilogue=function(g){
+ return [
+    this.get(g).ending==='city'?'Двери открыты для всего города. В книге гостей уже тесно от новых имён.':'За столом смеются Лейла, Тимур и Руслан. Ты первым произносишь тост.',
+    g.archiveEnd==='public'?'В центре выставки — история последнего парома. На фото капитана узнал бывший матрос.':'Семья капитана прислала открытку. Альбом остался дома, как ты и обещал.',
+    g.pub61?.lastCup==='donate'?'На восстановленной сцене Эмиль играет твою мелодию.':'Дина привезла кубок из паба. Теперь он стоит у входа.',
+    'Когда ты приехал в Айсу, трудно было даже поздороваться. Сегодня люди пришли по твоему приглашению.'
+ ].join('\n\n')
+}
