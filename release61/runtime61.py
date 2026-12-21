@@ -1446,3 +1446,26 @@ d=d.replace("['Телефон: '+","""['Мила · позвонить',()=>call
  }],['Телефон: '+""")
 life05.write_text(d)
 p.write_text(s)
+
+# venues05 · use the same actor system, scene, collisions and E/touch handling as the office
+with (assets/'lights05.js').open('a') as file:
+    file.write('\n'+(cycle/'pavilions05.js').read_text())
+venue05=assets/'places60.js'
+d=venue05.read_text()
+def venueSub05(a,b):
+    global d
+    assert d.count(a)==1,(a[:70],d.count(a))
+    d=d.replace(a,b)
+venueSub05(" const owners61=new Map", """ const halls05=Lights05.build({T,g,tex,save,toast,construct,prop,solid,mesh,character,sign,cyl,materials,canUse})
+ const owners61=new Map""")
+venueSub05('a.a.animate(a.clock,t,0,false,a.role)','a.a.animate(a.clock,t,a.gait05||0,false,a.role)')
+venueSub05('  billiards(dt);','  halls05(dt,t);billiards(dt);')
+venueSub05('for(const p of globalThis.__aysuPlaces60.markers)',"""globalThis.__aysuPlaces60.markers.push(...Lights05.halls)
+for(const p of globalThis.__aysuPlaces60.markers)""")
+venue05.write_text(d)
+sub("    if(p?.id?.startsWith('region-'))", """    if(p?.id==='gallery05'||p?.id==='studio05'){
+        (0,base_2.toast)(p.id==='gallery05'?'У дальней стены находятся три фрагмента панорамы. Проектор слева от входа.':'Подойди к пульту у сцены. Колокола звучат от низкого к высокому.')
+        return
+    }
+    if(p?.id?.startsWith('region-'))""")
+p.write_text(s)
