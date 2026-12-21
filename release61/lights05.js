@@ -1,0 +1,55 @@
+// The permanent record is derived from gameplay. Repeatable jobs count once.
+globalThis.Lights05=(()=>{
+ const halls=[
+   {id:'gallery05',name:'Галерея «Причал»',sym:'Camera',x:23,z:215,door:206},
+   {id:'studio05',name:'Музыкальный зал «Эхо»',sym:'Music2',x:55,z:215,door:206}
+ ]
+ const get=g=>g.lights05??={}
+ const labels=['Первый шаг','Лепёшки для Руслана','Уха на пирсе','Тест-драйв','Праздник у озера',
+ 'Почтальон','Обед на берегу','Фрукты для кафе','Пикник в сквере','Открытка из Айсу','Свежая рыба',
+ 'Ночные метки','Огни на воде','Чистый круг','Долг за старт','Последний паром','Северный парк','Кубок «Севера»',
+ 'Заказ клиента','Накладная','Совещание','Чужая накладная','Разобранный закат','Звон над водой','Открытие выставки']
+ const sections={0:'Свой берег',5:'Шесть доставок',11:'Две команды',15:'Истории горожан',18:'Мой Склад',22:'Огни Айсу'}
+ const people=['lena','tim','rus']
+ function checks(g){
+   const s=get(g),d=g.life60||{},work=d.shifts>0?3:Math.max(s.work||0,d.work?.index||0)
+   return [g.met?.[0],...[0,1,2].map(i=>g.quest?.[i]===2),g.festival,
+     ...Array.from({length:6},(_,i)=>Number(g.done?.[i])>0),
+     ...[0,1].flatMap(i=>[g.crews?.[i]>=1,g.crews?.[i]>=2]),
+     ['public','family'].includes(g.archiveEnd),g.northWalks>0,g.pub61?.cupWins>0,
+     work>=1,work>=2,work>=3,d.career61?.stage===4,
+     s.picture,s.song,s.ending].map(Boolean)
+ }
+ function progress(g){
+   const done=checks(g),count=done.filter(Boolean).length
+   return {done,count,total:labels.length,percent:Math.floor(count*100/labels.length),next:done.indexOf(false)}
+ }
+ function ready(g,i){
+   return [g.delivered,g.fish>0,g.km-g.startKm>=.25][i]===true
+ }
+ function next(g,i){
+   if(g.quest?.[i]!==1||ready(g,i))return people[i]
+   return i===0?__aysuHome61.breadTarget(g):i===1?'fish':'car'
+ }
+ function clue(g,n){
+   const d=g.life60||{},s=get(g)
+   if(n===0)return ['lena','Зайди к Лейле в кафе и представься.']
+   if(n<4){
+     const i=n-1
+     return [next(g,i),g.quest[i]===1?(ready(g,i)?'Вернись за наградой.':['Доставь лепёшки. Потерянный заказ можно восстановить у Лейлы.','На пирсе дождись поклёвки и подсеки в зелёной зоне.','За рулём осталось '+Math.ceil(250-1000*(g.km-g.startKm))+' м.'][i]):'Поговори лично и прими просьбу.']
+   }
+   if(n===4)return ['lena','После трёх просьб встреться с Лейлой и проведи вечер вместе.']
+   if(n<11)return ['jobs',g.task?'Заверши активную доставку или верни её на доску.':'Возьми заказ на доске поручений. Сначала заработай камеру у почтальона.']
+   if(n<15)return [n<13?'tide':'arc','Обе развязки засчитываются. Доведи текущую встречу до выдачи награды.']
+   if(n===15)return ['clues','Найди три свидетельства, затем реши судьбу альбома.']
+   if(n===16)return ['northPark','Начни прогулку в парке. Пройди пешком через пять отметок.']
+   if(n===17)return ['region-pub60',g.pub61?.chit?.won?'Забери приз у Эмиля или отдай его на ремонт сцены.':'В пабе познакомься с Диной и Эмилем. Запишись у Дины и выиграй партию в дартс.']
+   if(n<21)return ['region-office60','В офисе пройди смену за один день. По порядку нужны компьютер, стеллаж и переговорный стол.']
+   if(n===21)return ['region-office60',['Обсуди возврат с Махмудом.','Расспроси Зарину.','Сверь документы у принтера.','Доложи Махмуду о расхождениях.'][d.career61?.stage||0]]
+   if(n===22)return ['gallery05','В галерее восстанови панораму, поворачивая три фрагмента у стены.']
+   if(n===23)return ['studio05','В зале «Эхо» сыграй мелодию на напольных колоколах.']
+   return ['gallery05',s.ending?'Выставка открыта. В залах можно играть снова.':'Собери все истории и включи проектор у входа в галерею.']
+ }
+ return {get,halls,labels,sections,checks,progress,clue,ready,next}
+})()
+if(typeof module!=='undefined')module.exports=Lights05

@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict')
+const L=require('./lights05')
+const fresh=()=>({quest:[0,0,0],met:[],done:{},crews:[0,0],km:0,startKm:0})
+const g=fresh()
+function verify(g,n){
+ const p=L.progress(g)
+ assert.equal(p.total,25)
+ assert.equal(p.count,n)
+ assert.equal(p.percent,n*4)
+ assert.deepEqual(p,L.progress(JSON.parse(JSON.stringify(g))))
+ if(n<25)assert(L.clue(g,p.next)[1].length>10)
+}
+verify(g,0)
+g.met[0]=true;verify(g,1)
+g.quest[0]=1;g.delivered=true;assert.equal(L.next(g,0),'lena')
+for(let i=0;i<3;i++){g.quest[i]=2;verify(g,i+2)}
+g.festival=true;verify(g,5)
+for(let i=0;i<6;i++){g.done[i]=i+1;verify(g,6+i);g.done[i]++;verify(g,6+i)}
+for(let i=0;i<4;i++){g.crews[i>>1]++;verify(g,12+i)}
+for(const choice of ['public','family']){g.archiveEnd=choice;verify(g,16)}
+g.northWalks=2;verify(g,17)
+g.pub61={cupWins:1};verify(g,18)
+g.life60={work:{index:1}};verify(g,19)
+g.life60.work.index++;verify(g,20)
+g.life60={shifts:1};verify(g,21)
+g.life60.career61={stage:4};verify(g,22)
+L.get(g).picture=true;verify(g,23)
+L.get(g).song=true;verify(g,24)
+L.get(g).ending='friends';verify(g,25)
+for(let i=0;i<25;i++)assert(L.clue(g,i)[0])
+console.log('25 objectives, legacy state, alternative outcomes and repeat jobs')
