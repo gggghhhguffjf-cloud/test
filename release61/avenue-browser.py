@@ -52,7 +52,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
   print('Approach',report['run'],errors,flush=True)
   assert .52<report['run']['min']<1.34 and report['run']['air']==0
   assert report["run"]["current"]<1.48
+  # E must not open a conversation with an untracked passer-by.
   p.keyboard.press('KeyE')
+  p.wait_for_timeout(300)
+  assert not p.evaluate('!!__qa.state.panel')
+  report['unprompted']=False
+  p.keyboard.press('KeyQ')
   p.wait_for_function('()=>!!__qa.state.panel',timeout=12000)
   if p.evaluate("__qa.state.panel==='choices'"):
    p.locator('#panel button').filter(has_text='Сафар').first.click(timeout=13000)
