@@ -1504,3 +1504,54 @@ hf.write_text(hf.read_text().replace('  // ROOM_BATCHES_06',(craft/'batches.js')
 lic=p.parent/'licenses.txt'
 lic.write_text(lic.read_text()+(craft/'assets.txt').read_text())
 p.write_text(s)
+
+# Keep the stock geometry available if the optional model download fails.
+def replaceDetail(start,end,model):
+    a=s.index(start)
+    old=s[a:s.index(end,a)]
+    sub(old,"            if (!("+model+")) {\n"+old+"            }\n")
+replaceDetail('            soft(17.25, 0.48, 36.36,','            box(17.06, 0.058,',
+              "Harbour61.place(put,'sofa_02',17.25,.055,36.36,3.49,1.04,1.03,Math.PI)")
+sub("            cup(17.52, 0.549, 34.51);","""            cup(17.52, 0.549, 34.51);
+            Harbour61.place(put,'binder_notebook',17.22,.551,34.2,.43,.018,.206,.42)
+            Harbour61.place(put,'wooden_bowl_01',18.6,1.165,39,.365,.1,.36)
+            Harbour61.place(put,'bananas',18.58,1.206,39,.174,.152,.246,-.48)
+            Harbour61.place(put,'Avocado',18.95,1.164,38.83,.084,.126,.055,1.26)
+            Harbour61.place(put,'croissant',19.17,1.166,39,.21,.067,.088,.62)""")
+def vsub(a,b):
+    global venue6
+    assert venue6.count(a)==1,(a[:120],venue6.count(a))
+    venue6=venue6.replace(a,b)
+def vwrap(a,b,cond):
+    left=venue6.index(a)
+    old=venue6[left:venue6.index(b,left)]
+    vsub(old,"if(!("+cond+")){"+old+"}\n")
+venue6=venue05.read_text()
+vsub('  const batches=new Map();','  v.craft=Harbour61.furnishings(group);const batches=new Map();')
+vsub('  v.flush=()=>{for','  v.flush=()=>{v.craft.flush();for')
+vwrap("add('dark',x,1.08,z+.15","solid(v,x,z,w,.78,.85)","v.craft('classic_laptop',x,.815,z,.518,.392,.39,z>2?0:Math.PI)")
+vsub("function chair(v,x,z){const add=v.put;", """function chair(v,x,z,turn=Math.PI){
+ if(v===office&&z!==1.7)x+=x>2?-.64:.64
+ const key=v===office?(z>3?'ArmChair_01':'GreenChair_01'):'painted_wooden_chair_01'
+ if(v.craft(key,x,.051,z,z>3?.76:.54,z>3?1.09:.948,z>3?.68:.54,turn))return
+ const add=v.put;""")
+vsub('chair(office,xx,1.7);','chair(office,xx,1.7,0);')
+vsub(' office.flush();',""" for(const [x,z] of [[-4,-1],[0,-1],[4,-1],[4,3.7]]){
+   office.craft('desk_lamp_arm_01',x+.656,.813,z+.08,.14,.52,.36,1.18)
+   office.craft('binder_notebook',x-.56,.815,z-.14,.415,.018,.192,.13)
+ }
+ office.craft('wall_clock',.4,2.13,5.69,.47,.47,.065,Math.PI)
+ office.craft('potted_plant_02',6.96,.051,4.58,.91,1.16,.91)
+ solid(office,6.96,4.58,.49,.49,.55)
+ office.craft('binder_notebook',-3.94,.818,2.56,.54,.02,.244,.2)
+ office.craft('classic_laptop',-2.78,.814,2.51,.45,.35,.36,Math.PI)
+ office.craft('cardboard_box_01',-4.56,2.08,4.6,.53,.38,.415)
+ office.craft('book_encyclopedia_set_01',-3.59,2.081,4.58,.78,.31,.22,Math.PI)
+ office.flush();""")
+vsub(" mesh(home.group,'dark',3.1,"," const homeProps=Harbour61.furnishings(home.group);\n mesh(home.group,'dark',3.1,")
+vwrap("mesh(home.group,'dark',3.8,1.06"," mesh(home.group,'white',-.65","homeProps('classic_laptop',3.83,.814,-4.14,.474,.36,.373,0)")
+vsub(" const lamp=suite('lamp')",""" homeProps('book_encyclopedia_set_01',4.31,.813,-4.29,.394,.209,.169)
+ homeProps.flush()
+ const lamp=suite('lamp')""")
+venue05.write_text(venue6)
+p.write_text(s)

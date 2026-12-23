@@ -87,6 +87,7 @@ globalThis.Harbour61 = (() => {
           part.mat.name='harbour/'+part.material
           part.geo.name=name
         }
+        model.craft=file==='craft'
         prepared.push([name,model])
       }
       for (const [key,value] of prepared) library.set(key,value)
@@ -105,7 +106,8 @@ globalThis.Harbour61 = (() => {
     const [sx,sy,sz]=model.size
     for (const {geo,mat} of model.parts)
       put(geo,mat,x,y,z,w/sx,h/sy,d/sz,0xffffff,yaw,0,!mat.transparent,parent)
-    placed[name]=(placed[name]||0)+1
+    const counts=model.craft?inventory:placed
+    counts[name]=(counts[name]||0)+1
     return true
   }
   // The original three-seat design has its driving position on the centre line.
