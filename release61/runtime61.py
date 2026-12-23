@@ -1596,3 +1596,24 @@ vsub(' store.flush()',""" store.craft('CashRegister_01',-5.45,1.42,1.29,.46,.425
  store.flush()""")
 venue05.write_text(venue6)
 p.write_text(s)
+
+# Street fittings. Existing spatial buckets batch these by model and surface.
+sub("z===1.25 && Harbour61.place(put,'street_lamp_01'", "Harbour61.place(put,'street_lamp_01'")
+replaceDetail("                        box(ax, y - .51, edge + side * .25,", "                    }\n                }\n            }",
+ "Harbour61.place(put,'exterior_aircon_unit',ax,y-.81,edge+side*.295,.71,.677,.361,side<0?Math.PI:0)")
+sub("            box(x + u, 4, z + 5.67, .65, .45, .35, 0xb3b6b2);","""            if(!Harbour61.place(put,'exterior_aircon_unit',x+u,3.64,z+5.738,.75,.66,.36))
+                box(x + u,4,z+5.67,.65,.45,.35,0xb3b6b2);""")
+sub("        pole(x, 1.45, 196, .08, 2.9, 0x3d4844);\n        box(x, 2.94, 196, .42, .12, .42, 0xf3e3b6);","""        if(!Harbour61.place(put,'Lantern',x,.048,196,1.88,3.33,.559,x<-49?0:Math.PI)){
+            pole(x,1.45,196,.08,2.9,0x3d4844)
+            box(x,2.94,196,.42,.12,.42,0xf3e3b6)
+        }""")
+sub("    for (let x of [-61,-24,26,59,84])","""    for(const x of [-61,59,84]) streetProp61('trashbag',x+.704,10.06,.545,.58,.474,x)
+    for(const x of [-84,-64,-35,38,83]){
+        streetProp61('utility_box_01',x,11.56,.56,1.17,.49,Math.PI)
+    }
+    for (let x of [-61,-24,26,59,84])""")
+vsub(" office.flush();",""" office.craft('WetFloorSign_01',-6.72,.055,-4.2,.33,.68,.383,-.62)
+ solid(office,-6.72,-4.2,.346,.394,.65)
+ office.flush();""")
+venue05.write_text(venue6)
+p.write_text(s)
