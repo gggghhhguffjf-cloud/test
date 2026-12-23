@@ -1,6 +1,7 @@
 """Replay the archive and north park through the real UI. The harness only sets each scene's starting position."""
 import os, json, http.server, functools, threading
 from pathlib import Path
+from proof05 import earned
 from playwright.sync_api import sync_playwright
 
 root=Path(os.getenv('GAME_ROOT','release')).resolve()
@@ -161,6 +162,7 @@ def run(p,url):
         start('continue')
         c=snap('restore')
         for key in ['walks','point','record','xp','camera','album','end','rep','money']:assert c[key]==b[key],key
+        earned(p,out,15,17)
         report['restored']=True
     except Exception as exc:
         report['failure']=str(exc)[:420]

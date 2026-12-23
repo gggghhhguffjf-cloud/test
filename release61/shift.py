@@ -3,6 +3,7 @@ Set a starting state only before each independent trial. No mission API calls.
 """
 from pathlib import Path
 import os, json, threading, functools, http.server
+from proof05 import earned
 from playwright.sync_api import sync_playwright
 from time import monotonic
 
@@ -112,6 +113,7 @@ def play(page):
             assert snap()['boss']['irritation']==end['boss']['irritation']+2
             assert page.evaluate("()=>JSON.parse(localStorage.getItem('aysu61-test:save')).life60.shiftDay===__qa.g.day")
             assert not report['errors'],report['errors']
+            earned(page,out,18,21)
             report['branches'].append({'answers':answers,'before':start,'end':end,'comment':boss})
             print('SHIFT61',answers,'OK',flush=True)
             (out/'shift.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))

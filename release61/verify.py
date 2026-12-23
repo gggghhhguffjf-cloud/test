@@ -15,7 +15,7 @@ def read(name):
         return res.read()
 assert read('build-revision.txt').decode().strip()==revision,'Wrong revision'
 manifest=json.loads(read('checksums.json'))
-assert {'game.js','index.html','assets/grid61.js','assets/world61.js','assets/character61.js','assets/perf-diagnostics.js','assets/harbour.bin','assets/concept.bin','assets/harbour.js','licenses.txt'}<=manifest.keys()
+assert {'game.js','index.html','assets/grid61.js','assets/world61.js','assets/character61.js','assets/perf-diagnostics.js','assets/harbour.bin','assets/concept.bin','assets/harbour.js','assets/lights05.js','licenses.txt'}<=manifest.keys()
 def verify(name):
     assert not name.startswith('/') and '..' not in name
     assert hashlib.sha256(read(name)).hexdigest()==manifest[name],name
@@ -37,6 +37,8 @@ if remote:
         p.locator('[data-do=new]').click()
         p.wait_for_function("()=>!document.querySelector('#hud').hidden",timeout=300000)
         assert p.evaluate("()=>Harbour61.has('gt') && Object.keys(Harbour61.placed).length===15")
+        assert p.evaluate("()=>Lights05.progress(__qa.g).total===25 && Lights05.halls.every(v=>__aysuPlaces60Active.roomAt(v.x,v.z)===v.id)")
+        print('Loaded the 25 objectives and both walk-in halls')
         print('Loaded GT mesh and all 15 waterfront models')
         out=Path(os.getenv('LIVE_RESULTS','live61'));out.mkdir(exist_ok=True)
         p.keyboard.down('w');p.wait_for_timeout(3500);p.keyboard.up('w')

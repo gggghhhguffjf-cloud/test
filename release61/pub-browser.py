@@ -1,6 +1,7 @@
 """Visit the actual pub stations. Only the starting point for each scene is seeded."""
 import os, json, http.server, functools, threading
 from pathlib import Path
+from proof05 import earned
 from playwright.sync_api import sync_playwright
 
 root=Path(os.getenv('GAME_ROOT','release')).resolve()
@@ -102,6 +103,7 @@ def run(p,url):
         f=snap('reload')
         for key in ('money','pub','beers','trust','rep','xp'):
             assert e[key]==f[key],key
+        earned(p,out,17,18)
         report['restored']=True
     except Exception as exc:
         report['failure']=str(exc)[:410]

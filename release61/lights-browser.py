@@ -2,6 +2,7 @@
 The other seven browser scenarios validate those 22 flags independently."""
 import os,json,threading,http.server,functools
 from pathlib import Path
+from proof05 import earned
 from playwright.sync_api import sync_playwright
 root=Path(os.getenv('GAME_ROOT','release')).resolve()
 out=Path(os.getenv('RESULTS_DIR','world61-results'))
@@ -81,6 +82,7 @@ def run(p,url):
     shot('music')
     for i in [1,0,2,1,3]:station('bell05-'+str(i),55+(1.5-i)*2.85,217.37)
     assert snapshot('song')['percent']==8
+    earned(p,out,22,24)
     # Isolate the finale on a migrated save. Never use this fixture in a game build.
     p.evaluate("""()=>{
        const g=__qa.g
@@ -102,6 +104,7 @@ def run(p,url):
     start('continue')
     last=snapshot('continued')
     assert last['percent']==100 and last['ending']=='city'
+    earned(p,out,24,25)
     assert not report['errors'],report['errors']
  except Exception as e:
     report['error']=str(e)[:350]

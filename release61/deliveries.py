@@ -1,6 +1,7 @@
 """Replay delivery jobs through the real UI. The harness only sets each scene's starting position."""
 import os, json, http.server, functools, threading
 from pathlib import Path
+from proof05 import earned
 from playwright.sync_api import sync_playwright
 
 root=Path(os.getenv('GAME_ROOT','release')).resolve()
@@ -118,6 +119,7 @@ def run(p,url):
             assert b['rep']==a['rep']+2
             assert b['xp']-a['xp']==32+20*(b['discovered']-a['discovered'])
         restore()
+        earned(p,out,5,11)
         report['restored']=True
     except Exception as exc:
         report['failure']=str(exc)[:420]

@@ -1,6 +1,7 @@
 """Actual RAF and keyboard road crossing, no teleport after one-time scenario setup."""
 import functools,http.server,threading,json,time
 from pathlib import Path
+from proof05 import earned
 from playwright.sync_api import sync_playwright
 import os
 def rig_fixture():
@@ -168,6 +169,7 @@ with sync_playwright() as pw:
   career=p.evaluate("""()=>({money:__qa.g.money,record:__qa.g.life60.career61,client:__qa.g.life60.relations.Зарина})""")
   assert career['record']['stage']==4 and career['record']['next']==1 and career['money']==pay0+110 and career['client']['trust']==7,career
   (out/'career.json').write_text(json.dumps(career,ensure_ascii=False,indent=2))
+  earned(p,out,21,22)
   print('CAREER61 calendar and invoice passed',flush=True)
   # Actual GLTFLoader, WebGL compilation, attached skinned mesh and advancing mixer.
   rig=p.evaluate("""async encoded=>{const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));return await __aysuCharacter61Active.load(bytes.buffer)}""",rig_fixture())

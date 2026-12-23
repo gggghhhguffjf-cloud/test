@@ -3,6 +3,7 @@ to isolate objectives. One failure case removes a parcel. No progress, rewards, 
 """
 import os, json, http.server, functools, threading
 from pathlib import Path
+from proof05 import earned
 from playwright.sync_api import sync_playwright
 
 root=Path(os.getenv('GAME_ROOT','release')).resolve()
@@ -138,6 +139,7 @@ def run(p,url):
         restored=log('reload')
         for key in ('quest','festival','met','rel','xp','money','bag','delivered'):
             assert restored[key]==end[key],key
+        earned(p,out,0,5)
         report['restored']=True
     except Exception as exc:
         report['failure']=str(exc)[:420]

@@ -62,6 +62,7 @@ jobs:
           python3 release61/verify.py
           node release61/timing.test.js
           node release61/vehicle.test.js
+          node release61/lights05.test.js
           node release61/visibility.test.js
           node release61/transit.test.js
           node release61/household.test.js
@@ -123,7 +124,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [apartment-test, campaign, shift, deliveries, pub-browser, exploration, legacy-browser, avenue-browser, coach-browser, garden-browser, harbour-browser]
+        scenario: [apartment-test, campaign, shift, deliveries, pub-browser, exploration, legacy-browser, avenue-browser, coach-browser, garden-browser, harbour-browser, lights-browser, factions]
     runs-on: ubuntu-latest
     timeout-minutes: 32
     steps:
