@@ -1555,3 +1555,44 @@ vsub(" const lamp=suite('lamp')",""" homeProps('book_encyclopedia_set_01',4.31,.
  const lamp=suite('lamp')""")
 venue05.write_text(venue6)
 p.write_text(s)
+
+# Detail placed on existing counters and shelves preserves interactions.
+replaceDetail('            for (let a of [-1, 1])\n                for (let b of [-1, 1])\n                    pole(u + a * 0.192,','            cup(x + s * 0.46,',
+  "Harbour61.place(put,'GreenChair_01',u,.053,z,.59,1.06,.63,-s*Math.PI/2)")
+sub('        pendant(x, z, 1.44);',"""        Harbour61.place(put,'croissant',x-.26,.884,z+.25,.206,.063,.083,.17*x)
+        pendant(x, z, 1.44);""")
+sub('            counter(-20.5, 78.01, 4.32, teal);',"""            counter(-20.5, 78.01, 4.32, teal);
+            Harbour61.place(put,'CashRegister_01',-21.68,1.092,78.01,.458,.443,.48,Math.PI)
+            for(const x of [-20.8,-20.47,-20.152])
+                Harbour61.place(put,'bananas',x,1.092,77.81,.158,.18,.24,x*4)
+            """.rstrip())
+sub('                            if (i % 2 && j % 2)',"""                            if(j===2&&n%3===0&&i%2===0&&Harbour61.place(put,'russian_food_cans_01',q,y+.041,zz,.45,.228,.159,side*Math.PI/2))continue
+                            if (i % 2 && j % 2)""")
+sub('                            roll(q + i * 0.281, 0.807 + j * 0.46,','                            if(j!==1||!Harbour61.place(put,"croissant",q+i*.281,1.152,79.857,.25,.086,.115,i*.1))roll(q + i * 0.281, 0.807 + j * 0.46,')
+replaceDetail('                        box(q, 0.49 + j * 0.733, 81.21,','                    }\n                }\n            }\n            block(34.5,',
+    "Harbour61.place(put,'cardboard_box_01',q,.226+j*.733,81.21,.505,.471,.765,0)")
+vwrap("for(let i=0;i<20;i++){const xx=-4.1+i*.43;"," for(const xx of [-4,-2,0,2,4])","Harbour61.has('wine_bottles_01')")
+vsub(" for(const xx of [-4,-2,0,2,4]){add('steel'", """ for(const xx of [-4,-2,0,2,4]){
+   if(pub.craft('bar_chair_round_01',xx,.052,2.46,.49,.754,.49))continue
+   add('steel'""")
+vsub("add('wood',xx,.76,zz,1.45,.12,.95);add('steel',xx,.35,zz,.17,.7,.17,cyl);","""if(!pub.craft('WoodenTable_01',xx,.05,zz,1.45,.77,.95)){
+ add('wood',xx,.76,zz,1.45,.12,.95);add('steel',xx,.35,zz,.17,.7,.17,cyl)}
+ pub.craft('wooden_bowl_01',xx,.824,zz,.254,.078,.254)
+ pub.craft('wine_bottles_01',xx+.44,.823,zz+.115,.08,.319,.081,xx);""")
+vsub('chair(pub,xx,zz-1);','chair(pub,xx,zz-1,0);')
+vsub(' pub.flush();',""" for(const shelf of [1.479,2.18]){
+   for(let i=0;i<18;i++){
+     const x=(i-8.5)*.46
+     if(i%6===0)pub.craft('wooden_bowl_01',x,shelf,5.37,.27,.09,.27)
+     else pub.craft('wine_bottles_01',x,shelf,5.37,.084,.31+i%4*.024,.084,i*.41)
+   }
+ }
+ pub.craft('CashRegister_01',3.4,1.2,3.55,.464,.433,.44,Math.PI)
+ pub.craft('Ukulele_01',-5.33,1.26,5.69,.31,.85,.086,Math.PI)
+ for(const x of [-3.25,-1.93,1.82])pub.craft('wine_bottles_01',x,1.205,3.49,.09,.346,.09,.9)
+ pub.flush();""")
+vsub(' store.flush()',""" store.craft('CashRegister_01',-5.45,1.42,1.29,.46,.425,.47,Math.PI)
+ store.craft('cardboard_box_01',-1.53,1.42,1.29,.46,.41,.54,.09)
+ store.flush()""")
+venue05.write_text(venue6)
+p.write_text(s)
