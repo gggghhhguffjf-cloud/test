@@ -1376,3 +1376,123 @@ a='function seatHeight(kind, person) {'
 sub(a,a+"""
  if (kind===12 && globalThis.Harbour61?.has('gt')) return -.356+[0,.076,-.023,-.079][person]""")
 p.write_text(s)
+
+# Cycle 05 · Keep the original save and UI command dispatch.
+cycle=Path('release61')
+assets=p.parent/'assets'
+(assets/'lights05.js').write_bytes((cycle/'lights05.js').read_bytes())
+f=p.parent/'index.html'
+tag='<script src="assets/places60.js'
+assert f.read_text().count(tag)==1
+f.write_text(f.read_text().replace(tag,'<script src="assets/lights05.js"></script>'+tag))
+with (p.parent/'style.css').open('a') as style:
+    style.write("""
+.lightBook{background:linear-gradient(110deg,#174341,#183236);border:1px solid #47726a;border-radius:14px;margin:8px 0;padding:15px 17px;color:#faf4e6}
+.lightBook b{float:right;color:#ffce7f;font-variant-numeric:tabular-nums}
+.lightBook small{display:block;color:#c2d4d1;font-weight:500}
+.lightTrack{height:6px;border-radius:8px;margin:12px 0 9px;background:#0a2026;overflow:hidden}
+.lightTrack i{display:block;height:100%;background:linear-gradient(90deg,#77cbb5,#ffd38a)}
+""")
+sub('    if (!base_2.g.festival)\n        s +=',"""    s+=Lights05.book(base_2.g,base_2.button,false)
+    if (!base_2.g.festival)
+        s +=""")
+sub("        case 'journal':\n            journal();","""        case 'book05':
+            (0,base_2.panel)('book05','Истории города',Lights05.book(base_2.g,base_2.button,true))
+            break
+        case 'journal':
+            journal();""")
+sub("base_2.g.target = base_2.poi[base_2.g.quest.findIndex((q) => q !== 2)]?.id || 'lena';",
+    """const next05=base_2.g.quest.findIndex(q=>q!==2)
+            base_2.g.target=next05<0?'lena':Lights05.next(base_2.g,next05);""")
+sub('    let left = Math.ceil((0.25 - (base_2.g.km - base_2.g.startKm)) * 1000);',
+    '    let left = Math.ceil((.25 - (base_2.g.km - base_2.g.startKm))*1000 - 1e-8);')
+sub("        case 'complete':\n            base_2.g.quest[i] = 2;","""        case 'complete':
+            if(base_2.g.quest[i]!==1||!Lights05.ready(base_2.g,i))return
+            base_2.g.quest[i] = 2;""")
+sub("        case 'accept':\n            base_2.g.quest[i] = 1;","""        case 'accept':
+            if(base_2.g.quest[i]!==0)return
+            base_2.g.quest[i] = 1;""")
+sub("        case 'festival':\n            base_2.g.festival = true;","""        case 'festival':
+            if(base_2.g.festival||!base_2.g.quest.every(q=>q===2))return
+            base_2.g.festival = true;""")
+sub("            base_2.g.target = 'park';\n            change(60,", """            base_2.g.target = 'gallery05';
+            change(60,""")
+sub("main('close', 'Остаться в городе', 'Sun')","""stack('<p>Лейла протягивает конверт с негативами. «У Северного парка открывают галерею. Давай соберём там истории всех, кто нам помог?»</p>',btn('book05','Огни Айсу · журнал заданий','BookOpen'),main('close','Остаться в городе','Sun'))""")
+life05=assets/'life50.js'
+d=life05.read_text()
+assert d.count('d.work.index++;if(correct)')==1
+d=d.replace('d.work.index++;if(correct)','d.work.index++;Lights05.get(g).work=Math.max(Lights05.get(g).work||0,d.work.index);if(correct)')
+life05.write_text(d)
+p.write_text(s)
+
+sub('    base_2.state.near = options[0];','    base_2.state.near = Lights05.primary(base_2.g,options);')
+sub("""    set('action', !base_2.state.swapping && action && !base_2.state.fish""","""    if(!action && options.length && !base_2.g.drive) {
+        set('action',(0,base_2.button)('more','Рядом · Q','Ellipsis','circle'))
+        return
+    }
+    set('action', !base_2.state.swapping && action && !base_2.state.fish""")
+sub('    let p = selected || (0, rp_1.nearest)();','    let p = selected || Lights05.primary(base_2.g,(0,rp_1.nearby)());')
+sub('            const focus = visible &&\n                proximity < 1.48 &&',
+    '            const focus = visible && base_1.g.follow===i &&\n                proximity < 1.48 &&')
+sub('Avenue61.approaching(p.x,p.z,{x:lastX61,z:lastZ61},base_1.g.x,base_1.g.z,.56)',
+    'Avenue61.approaching(p.x,p.z,{x:lastX61,z:lastZ61},base_1.g.x,base_1.g.z,p.duel61?.56:.94)')
+sub('Avenue61.approaching(x,z,p,base_1.g.x,base_1.g.z,.56)','Avenue61.approaching(x,z,p,base_1.g.x,base_1.g.z,.94)')
+d=life05.read_text()
+assert 't>nextCall&&d.phone' in d and "['Телефон: '+" in d
+d=d.replace('t>nextCall&&d.phone','t>nextCall&&Lights05.calls(g)&&d.phone')
+d=d.replace("['Телефон: '+","""['Мила · позвонить',()=>call(),!d.phone],
+ ['Входящие Милы · '+(Lights05.calls(api.g())?'включены':'выключены'),()=>{
+    const s=Lights05.get(api.g());s.calls=!s.calls;nextCall=performance.now()+90000;persist();activities()
+ }],['Телефон: '+""")
+life05.write_text(d)
+p.write_text(s)
+
+# venues05 · use the same actor system, scene, collisions and E/touch handling as the office
+with (assets/'lights05.js').open('a') as file:
+    file.write('\n'+(cycle/'pavilions05.js').read_text())
+venue05=assets/'places60.js'
+d=venue05.read_text()
+def venueSub05(a,b):
+    global d
+    assert d.count(a)==1,(a[:70],d.count(a))
+    d=d.replace(a,b)
+venueSub05(" const owners61=new Map", """ const halls05=Lights05.build({T,g,tex,save,toast,construct,prop,solid,mesh,character,sign,cyl,materials,canUse})
+ const owners61=new Map""")
+venueSub05('a.a.animate(a.clock,t,0,false,a.role)','a.a.animate(a.clock,t,a.gait05||0,false,a.role)')
+venueSub05('  for(const a of actors)if(a.a.root.visible)', '  halls05(dt,t);for(const a of actors)if(a.a.root.visible)')
+venueSub05('for(const p of globalThis.__aysuPlaces60.markers)',"""globalThis.__aysuPlaces60.markers.push(...Lights05.halls)
+for(const p of globalThis.__aysuPlaces60.markers)""")
+venue05.write_text(d)
+sub("    if(p?.id?.startsWith('region-'))", """    if(p?.id==='gallery05'||p?.id==='studio05'){
+        (0,base_2.toast)(p.id==='gallery05'?'У дальней стены находятся три фрагмента панорамы. Проектор слева от входа.':'Подойди к пульту у сцены. Колокола звучат от низкого к высокому.')
+        return
+    }
+    if(p?.id?.startsWith('region-'))""")
+p.write_text(s)
+
+sub("    const places60=globalThis.__aysuPlaces60.create","    Lights05.cue=notes=>base_2.cue('musicGarden61',notes)\n    const places60=globalThis.__aysuPlaces60.create")
+p.write_text(s)
+
+a='function portrait(head, face, body) {'
+sub(a,(cycle/'otabek05.js').read_text()+'\n'+a)
+sub('z[Math.round(v * ny)][Math.round(u * nx)] * 0.1,','z[Math.round(v * ny)][Math.round(u * nx)]*.1+relief05(x,y),')
+sub('    let front = grid(head, nx, ny, skin,',"""    skin.roughness=.58
+    skin.emissive.set(0x302525)
+    skin.bumpScale=.011
+    face.anisotropy=4
+    portraitFinish05(skin)
+    let front = grid(head, nx, ny, skin,""")
+sub('        sclera.roughness = 0.22;',"""        sclera.roughness=.29
+        sclera.emissive.set(0x414143)
+        portraitFinish05(sclera,true)""")
+sub('depth(x, y) + 0.28 + 1.24 *','depth(x,y)+relief05(x,y)+.38+1.35*')
+sub('let half = 18.9 *','let half = 19.8 *')
+sub('const gazeY=Math.sin(t * 1.52) * 0.0019','const gazeY=Math.sin(t*1.52)*.00098')
+sub('look * 0.006 * (1 - offs * offs)','look*.0036*(1-offs*offs)')
+sub('let q = depth(x, y) - 4.45;', 'let q = depth(x, y)+relief05(x,y)-4.45;')
+sub('if(face)head.scale.set(1.094,1.046,1.063)','if(face)head.scale.set(1.121,1.042,1.065)')
+sub('let x = 634 + s * (312 + 31 * h * Math.cos(a) - 22 * v + 20 * h);',
+    'let x = 634 + s * (304 + 29*h*Math.cos(a)-23*v+19*h);')
+sub('        color: 0x564137,\n        map: body,','        color: 0x342b27,\n        map: body,')
+
+p.write_text(s)
