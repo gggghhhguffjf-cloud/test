@@ -1,0 +1,111 @@
+{
+  "url": "https://tihiy-bereg-aysu.onrender.com/",
+  "revision": "6b3726dba59d5dc74debc1ab5b63341db2302891",
+  "checks": [
+    {
+      "file": "index.html",
+      "bytes": 4215,
+      "sha256": "a98d6335fc50d8bb37fb6af7ce9321b99487061823e05254d1accc41d72283d8"
+    },
+    {
+      "file": "game.js",
+      "bytes": 2029992,
+      "sha256": "61a5bccbf5d37ec5eb2e7fbfe6836b5253e51691b8dac4d09c555f64d322fd51"
+    },
+    {
+      "file": "checksums.json",
+      "bytes": 59509,
+      "sha256": "277f51b48cadfa84920e57852732e494d00d5d1a22fc125d73facab3975d453f"
+    },
+    {
+      "file": "build-revision.txt",
+      "bytes": 41,
+      "sha256": "f81d02631d9a376aae4ebe269ac61eeb384b93861b0cac6886046b3ef81f38f2"
+    },
+    {
+      "file": "assets/cover.webp",
+      "bytes": 368454,
+      "sha256": "57b1d1988dc77cc0c5393182ddaee788fac4595e4e411114a131b1b214d9ed7d"
+    },
+    {
+      "file": "assets/face.webp",
+      "bytes": 1088684,
+      "sha256": "3fb7b582000ed4e80e1cc54061cb1ddb79680afe92295ab425a3edbf27ce0b8e"
+    },
+    {
+      "file": "assets/damir.webp",
+      "bytes": 133182,
+      "sha256": "e868736977ae625cbb20fa73c80ce446cb001e07cb3680bfd1a3a6b174313c0b"
+    },
+    {
+      "file": "assets/models/car-concept.glb",
+      "bytes": 11778688,
+      "sha256": "c272098089d78c5cd9fd9f24ff50ee8acf8d932c55f2d55fc10adb6c8998966b"
+    },
+    {
+      "file": "assets/scans/4k/leafy_grass_nor_gl.webp",
+      "bytes": 11188806,
+      "sha256": "7fd382193e8bfc84565c8d7907772e789cfa707df2db1bf33d8135a28194a36f"
+    },
+    {
+      "file": "assets/scans/2k/leafy_grass_nor_gl.webp",
+      "bytes": 2922048,
+      "sha256": "1ac7bd1276bc156ce5b22d87a66b4cbbe605d5d21db6c48bc57f1bad1b152282"
+    },
+    {
+      "file": "assets/places60.js",
+      "bytes": 36771,
+      "sha256": "d9fe9a8918e16d074c7cdfc103c6bda009c7d49cce43728fa5baa8949b548550"
+    },
+    {
+      "file": "assets/grid61.js",
+      "bytes": 42368,
+      "sha256": "47a855a3b1a48abcdfa60d2808af29c0778e02c5caace31cea0831d47cb8b131"
+    },
+    {
+      "file": "assets/life50.js",
+      "bytes": 52498,
+      "sha256": "a68c875f818e80abbf5f41f2447288451d5c74cdfa4cbf8a6966bb50983c6f91"
+    },
+    {
+      "file": "assets/world61.js",
+      "bytes": 33654,
+      "sha256": "85e443ca3aab5da693b0f1997be51045944ee29b4edc0b00071c9ceea387596c"
+    },
+    {
+      "file": "assets/character61.js",
+      "bytes": 7138,
+      "sha256": "07dadea4ddffbd50de4a956c4cc74797968869abcfe72957e9e54aa91deab46e"
+    },
+    {
+      "file": "assets/perf-diagnostics.js",
+      "bytes": 8733,
+      "sha256": "3dd15c0fbee1b83b1fb999792da523f2fb5f77a6615e74e24134bb422cc9cc58"
+    },
+    {
+      "file": "assets/lights05.js",
+      "bytes": 22618,
+      "sha256": "29925b189e9dccfefb2b11e3485de586899306f1b658f069ffe5ed9d49c5f7de"
+    },
+    {
+      "file": "assets/harbour.js",
+      "bytes": 8519,
+      "sha256": "a5b1368324ec22e756bba8edb0f4b2b9032371f703c1126d0d5b891df9a1bb6c"
+    },
+    {
+      "file": "assets/harbour.bin",
+      "bytes": 3399462,
+      "sha256": "4934e93f102bdfeb915c0bcb290402db3717998e26f66557a1074703d1fa9570"
+    },
+    {
+      "file": "assets/concept.bin",
+      "bytes": 1424656,
+      "sha256": "53976b98545ec7ce2758edafd7ad4c795dfbaf4da4159552439f32570e6531e9"
+    },
+    {
+      "file": "licenses.txt",
+      "bytes": 19336,
+      "sha256": "3e051f40a64b1a235721b9e780e6f021722cc00cea1379dd5dfa278e36d3795c"
+    }
+  ]
+}

@@ -1,0 +1,300 @@
+{
+  "revision": "6b3726dba59d5dc74debc1ab5b63341db2302891",
+  "method": "One test game with resume at 11, separate branches at 24. Positions set at scene starts. Intermediate WebGL draws skipped in part of the test. No completion flags written. Hashes refer to local synthetic test saves, excluded here.",
+  "stages": [
+    {
+      "objectives": 5,
+      "percent": 20,
+      "day": 1,
+      "money": 1820,
+      "reputation": 0,
+      "relations": [
+        51,
+        65,
+        68
+      ],
+      "album": "",
+      "crews": [
+        0,
+        0
+      ],
+      "cup": null,
+      "shifts": 0,
+      "lights": {
+        "turns": [
+          1,
+          3,
+          2
+        ]
+      },
+      "testSaveHash": "578e02e553099e78697fe4c6020c5f209f8409310ebd4a72b6d3c23cebc4f60e"
+    },
+    {
+      "objectives": 11,
+      "percent": 44,
+      "day": 1,
+      "money": 4297,
+      "reputation": 12,
+      "relations": [
+        51,
+        65,
+        68
+      ],
+      "album": "",
+      "crews": [
+        0,
+        0
+      ],
+      "cup": null,
+      "shifts": 0,
+      "lights": {
+        "turns": [
+          1,
+          3,
+          2
+        ]
+      },
+      "testSaveHash": "9c817691a79515b089063e6cbe264505d2f9f14fade8c10d27a83e911df8e772"
+    },
+    {
+      "objectives": 15,
+      "percent": 60,
+      "day": 1,
+      "money": 6977,
+      "reputation": 38,
+      "relations": [
+        51,
+        65,
+        68
+      ],
+      "album": "",
+      "crews": [
+        2,
+        2
+      ],
+      "cup": null,
+      "shifts": 0,
+      "lights": {
+        "turns": [
+          1,
+          3,
+          2
+        ]
+      },
+      "testSaveHash": "73404979595cca778d7833fc623bf238a3f6c77019cc4e4fb956d5f3154cdb15"
+    },
+    {
+      "objectives": 17,
+      "percent": 68,
+      "day": 1,
+      "money": 6977,
+      "reputation": 48,
+      "relations": [
+        51,
+        65,
+        68
+      ],
+      "album": "public",
+      "crews": [
+        2,
+        2
+      ],
+      "cup": null,
+      "shifts": 0,
+      "lights": {
+        "turns": [
+          1,
+          3,
+          2
+        ]
+      },
+      "testSaveHash": "d0e98e071057081f759a787a54335ede0b8dad12780f3b9b46592f37d65a4d6d"
+    },
+    {
+      "objectives": 18,
+      "percent": 72,
+      "day": 1,
+      "money": 6905,
+      "reputation": 54,
+      "relations": [
+        51,
+        65,
+        68
+      ],
+      "album": "public",
+      "crews": [
+        2,
+        2
+      ],
+      "cup": "donate",
+      "shifts": 0,
+      "lights": {
+        "turns": [
+          1,
+          3,
+          2
+        ]
+      },
+      "testSaveHash": "8ce72fac5ba795e8b00933365d2dea725e8716df550e673c9f3b19a5f73c5b18"
+    },
+    {
+      "objectives": 21,
+      "percent": 84,
+      "day": 1,
+      "money": 7072,
+      "reputation": 54,
+      "relations": [
+        51,
+        65,
+        68
+      ],
+      "album": "public",
+      "crews": [
+        2,
+        2
+      ],
+      "cup": "donate",
+      "shifts": 1,
+      "lights": {
+        "turns": [
+          1,
+          3,
+          2
+        ],
+        "work": 3
+      },
+      "testSaveHash": "382892804ede18b9b2b1a888247c851e6232d4aec0bba5103d1e2de38684b564"
+    },
+    {
+      "objectives": 22,
+      "percent": 88,
+      "day": 1,
+      "money": 7182,
+      "reputation": 54,
+      "relations": [
+        51,
+        65,
+        68
+      ],
+      "album": "public",
+      "crews": [
+        2,
+        2
+      ],
+      "cup": "donate",
+      "shifts": 1,
+      "lights": {
+        "turns": [
+          1,
+          3,
+          2
+        ],
+        "work": 3
+      },
+      "testSaveHash": "37b78a6bd1233cd1b30e929d81aadf8df1df10d9dae28409bf78868ac28b2d29"
+    },
+    {
+      "objectives": 24,
+      "percent": 96,
+      "day": 2,
+      "money": 7432,
+      "reputation": 58,
+      "relations": [
+        51,
+        65,
+        68
+      ],
+      "album": "public",
+      "crews": [
+        2,
+        2
+      ],
+      "cup": "donate",
+      "shifts": 1,
+      "lights": {
+        "turns": [
+          0,
+          0,
+          0
+        ],
+        "work": 3,
+        "picture": true,
+        "visits": 1,
+        "note": 0,
+        "encores": 1,
+        "song": true
+      },
+      "testSaveHash": "97028a26d95bd67826a623ddf7043774e748c77443cd8aedd49d56e80f316bd9"
+    },
+    {
+      "objectives": 25,
+      "percent": 100,
+      "day": 2,
+      "money": 7432,
+      "reputation": 70,
+      "relations": [
+        56,
+        70,
+        73
+      ],
+      "album": "public",
+      "crews": [
+        2,
+        2
+      ],
+      "cup": "donate",
+      "shifts": 1,
+      "lights": {
+        "turns": [
+          0,
+          0,
+          0
+        ],
+        "work": 3,
+        "picture": true,
+        "visits": 1,
+        "note": 0,
+        "encores": 1,
+        "song": true,
+        "ending": "city",
+        "openedDay": 2
+      },
+      "testSaveHash": "b52af604669589d8b09e55ba362703584af71d7d1f760e15a9df5facfe50543c"
+    },
+    {
+      "objectives": 25,
+      "percent": 100,
+      "day": 2,
+      "money": 7432,
+      "reputation": 63,
+      "relations": [
+        63,
+        77,
+        80
+      ],
+      "album": "public",
+      "crews": [
+        2,
+        2
+      ],
+      "cup": "donate",
+      "shifts": 1,
+      "lights": {
+        "turns": [
+          0,
+          0,
+          0
+        ],
+        "work": 3,
+        "picture": true,
+        "visits": 1,
+        "note": 0,
+        "encores": 1,
+        "song": true,
+        "ending": "friends",
+        "openedDay": 2
+      },
+      "testSaveHash": "a0a1713fdd34952bd3ab1206b97c2f7208a5aebff0d43be4e194e40936071a56"
+    }
+  ]
+}

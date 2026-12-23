@@ -1,0 +1,79 @@
+{
+  "revision": "6b3726dba59d5dc74debc1ab5b63341db2302891",
+  "run": 51251423721,
+  "scope": "Separate Chromium scenarios. lights-browser seeds prior 22 only for testing the projector. Each of those checks has its own scenario below.",
+  "jobs": {
+    "test (playtest)": {
+      "job": 158311801277,
+      "checks": [
+        "Earned in browser 22 22"
+      ]
+    },
+    "story (pub-browser)": {
+      "job": 158311801298,
+      "checks": [
+        "Earned in browser 18 18"
+      ]
+    },
+    "story (lights-browser)": {
+      "job": 158311801302,
+      "checks": [
+        "Earned in browser 23 24",
+        "continued 100 gallery05 1260",
+        "Earned in browser 25 25"
+      ]
+    },
+    "story (deliveries)": {
+      "job": 158311801322,
+      "checks": [
+        "Earned in browser 6 11"
+      ]
+    },
+    "story (exploration)": {
+      "job": 158311801332,
+      "checks": [
+        "Earned in browser 16 17"
+      ]
+    },
+    "story (shift)": {
+      "job": 158311801333,
+      "checks": [
+        "Earned in browser 19 21",
+        "SHIFT61 7 OK",
+        "Earned in browser 19 21",
+        "SHIFT61 0 OK",
+        "Earned in browser 19 21",
+        "SHIFT61 1 OK",
+        "Earned in browser 19 21",
+        "SHIFT61 2 OK",
+        "Earned in browser 19 21",
+        "SHIFT61 3 OK",
+        "Earned in browser 19 21",
+        "SHIFT61 4 OK",
+        "Earned in browser 19 21",
+        "SHIFT61 5 OK",
+        "Earned in browser 19 21",
+        "SHIFT61 6 OK"
+      ]
+    },
+    "story (campaign)": {
+      "job": 158311801359,
+      "checks": [
+        "Earned in browser 1 5"
+      ]
+    },
+    "story (factions)": {
+      "job": 158311801362,
+      "checks": [
+        "Earned in browser 12 15"
+      ]
+    },
+    "story (avenue-browser)": {
+      "job": 158311801370,
+      "checks": [
+        "Approach {'air': 0, 'min': 0.5408806639890981, 'blows': 0, 'spawn': {'x': -12.899999999999999, 'z': 10.05166604983954, 'yaw': 0.5235987755982988, 'angle': 0.5235987755982988}, 'current': 0.5408806639890981} []",
+        "{'errors': [], 'revision': '6b3726dba59d5dc74debc1ab5b63341db2302891', 'run': {'air': 0, 'min': 0.5408806639890981, 'blows': 0, 'spawn': {'x': -12.899999999999999, 'z': 10.05166604983954, 'yaw': 0.5235987755982988, 'angle': 0.5235987755982988}, 'current': 0.5408806639890981}, 'unprompted': False, 'response': {'air': 0, 'min': 0.5408806639890981, 'blows': 2, 'spawn': {'x': -12.899999999999999, 'z': 10.05166604983954, 'yaw': 0.5235987755982988, 'angle': 0.5235987755982988}, 'current': 0.7675204090235875}}"
+      ]
+    }
+  }
+}

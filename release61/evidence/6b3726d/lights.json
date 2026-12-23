@@ -1,0 +1,242 @@
+{
+  "revision": "6b3726dba59d5dc74debc1ab5b63341db2302891",
+  "errors": [],
+  "path": [
+    [
+      "new",
+      {
+        "percent": 0,
+        "money": 920,
+        "ending": null,
+        "status": {
+          "turns": [
+            1,
+            3,
+            2
+          ]
+        },
+        "room": "",
+        "z": 9
+      }
+    ],
+    [
+      "street",
+      {
+        "percent": 0,
+        "money": 920,
+        "ending": null,
+        "status": {
+          "turns": [
+            1,
+            3,
+            2
+          ]
+        },
+        "room": "",
+        "z": 205.8
+      }
+    ],
+    [
+      "walk",
+      {
+        "percent": 0,
+        "money": 920,
+        "ending": null,
+        "status": {
+          "turns": [
+            1,
+            3,
+            2
+          ]
+        },
+        "room": "gallery05",
+        "z": 210.26114621623412
+      }
+    ],
+    [
+      "locked",
+      {
+        "percent": 0,
+        "money": 920,
+        "ending": null,
+        "status": {
+          "turns": [
+            1,
+            3,
+            2
+          ]
+        },
+        "room": "gallery05",
+        "z": 209.61
+      }
+    ],
+    [
+      "picture",
+      {
+        "percent": 4,
+        "money": 1080,
+        "ending": null,
+        "status": {
+          "turns": [
+            0,
+            0,
+            0
+          ],
+          "picture": true,
+          "visits": 1
+        },
+        "room": "gallery05",
+        "z": 218.27
+      }
+    ],
+    [
+      "replay",
+      {
+        "percent": 4,
+        "money": 1080,
+        "ending": null,
+        "status": {
+          "turns": [
+            0,
+            0,
+            0
+          ],
+          "picture": true,
+          "visits": 1
+        },
+        "room": "gallery05",
+        "z": 218.27
+      }
+    ],
+    [
+      "street",
+      {
+        "percent": 4,
+        "money": 1080,
+        "ending": null,
+        "status": {
+          "turns": [
+            0,
+            0,
+            0
+          ],
+          "picture": true,
+          "visits": 1
+        },
+        "room": "",
+        "z": 205.8
+      }
+    ],
+    [
+      "walk",
+      {
+        "percent": 4,
+        "money": 1080,
+        "ending": null,
+        "status": {
+          "turns": [
+            0,
+            0,
+            0
+          ],
+          "picture": true,
+          "visits": 1
+        },
+        "room": "studio05",
+        "z": 209.56761241014814
+      }
+    ],
+    [
+      "song",
+      {
+        "percent": 8,
+        "money": 1260,
+        "ending": null,
+        "status": {
+          "turns": [
+            0,
+            0,
+            0
+          ],
+          "picture": true,
+          "visits": 1,
+          "note": 0,
+          "encores": 1,
+          "song": true
+        },
+        "room": "studio05",
+        "z": 217.37
+      }
+    ],
+    [
+      "prior-22-fixture",
+      {
+        "percent": 96,
+        "money": 1260,
+        "ending": null,
+        "status": {
+          "turns": [
+            0,
+            0,
+            0
+          ],
+          "picture": true,
+          "visits": 1,
+          "note": 0,
+          "encores": 1,
+          "song": true
+        },
+        "room": "studio05",
+        "z": 217.37
+      }
+    ],
+    [
+      "opening",
+      {
+        "percent": 100,
+        "money": 1260,
+        "ending": "city",
+        "status": {
+          "turns": [
+            0,
+            0,
+            0
+          ],
+          "picture": true,
+          "visits": 1,
+          "note": 0,
+          "encores": 1,
+          "song": true,
+          "ending": "city",
+          "openedDay": 1
+        },
+        "room": "gallery05",
+        "z": 209.61
+      }
+    ],
+    [
+      "continued",
+      {
+        "percent": 100,
+        "money": 1260,
+        "ending": "city",
+        "status": {
+          "turns": [
+            0,
+            0,
+            0
+          ],
+          "picture": true,
+          "visits": 1,
+          "note": 0,
+          "encores": 1,
+          "song": true,
+          "ending": "city",
+          "openedDay": 1
+        },
+        "room": "gallery05",
+        "z": 209.61
+      }
+    ]
+  ]
+}
