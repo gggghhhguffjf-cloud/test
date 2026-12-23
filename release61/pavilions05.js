@@ -50,10 +50,11 @@ Lights05.build=function(ctx){
     add(shade,0,.069,-6.5,2.25,.022,1.72)
     add('dark',0,1.61,6.61,16.8,3.16,.18)
     for(let n=-38;n<=38;n++)add(i?'wood':'trim',n*.214,1.62,6.48,.09,3.14,.14)
-    location(v,i?'02   /   Э Х О':'01   /   П Р И Ч А Л',0,2.86,6.27,3.05,.48)
+    location(v,i?'02   /   Э Х О':'01   /   П Р И Ч А Л',0,3.064,6.27,2.5,.32)
     // A visitor moves between the displays and the window, independent of the player.
     const visitor=character(v,i?'Лев':'Амина',-6.9,0,i?2:1,5+i,0,'chat')
     update.push((dt,t)=>{
+       if(Math.abs(g.x-v.x)<9 && Math.abs(g.z-v.z)<7 && g.tilt<.48)v.roof.visible=true
        const a=visitor.a,root=a.root
        if(!root.visible)return
        const phase=(t+6*i)%31,dir=phase<15?1:-1
@@ -149,7 +150,7 @@ Lights05.music=function({T,g,studio:v,state,mesh,prop,character,location,solid,t
     add('trim',x,.12,4.49,2.5,.24,1.65)
     solid(v,x,4.49,2.49,1.65,2.95)
     location(v,(i+1)+'   /   '+tones[i],x,.67,3.61,1.45,.37)
-    add('dark',x,.398,3.706,1.6,.795,.07)
+    add('dark',x,.471,3.706,1.6,.942,.07)
     mesh(v.group,brass,x,.072,2.37,1.85,.037,1.65,cyl)
     notes.push({brass,frame,strike:0})
     prop(v,'bell05-'+i,'Ударить · '+(i+1)+'  '+tones[i],x,2.37,()=>{
@@ -182,7 +183,7 @@ Lights05.music=function({T,g,studio:v,state,mesh,prop,character,location,solid,t
           v.group.remove(signboard);signboard.geometry.dispose()
           signboard.material.map.dispose();signboard.material.dispose()
        }
-       signboard=location(v,text,0,2.32,6.16,3.88,.64)
+       signboard=location(v,text,0,2.46,4.14,2.94,.59)
        last=text
     }
     for(const n of notes){
@@ -197,8 +198,8 @@ Lights05.finale=function({T,g,gallery:v,character,mesh,location,state,update,pro
  const add=v.put,menu=(...a)=>__aysuLife50.homeMenu(...a)
  const curator=character(v,'Сая',4.9,-3.34,1,5,Math.PI,'chat')
  const guests=['Лейла','Тимур','Руслан','Эмиль','Дина'].map((name,i)=>{
-    const entry=character(v,name,-3.2+i*1.35,i%2?-.4:-1.1,i%3,0,0,'chat')
-    entry.a.root.visible=false
+    const entry=character(v,name,-3.2+i*1.35,i%2?-.4:-1.1,i%3+1,i<3?0:7+i,0,'chat')
+    entry.guest05=i;entry.a.root.visible=false
     return entry
  })
  add('wood',4.87,.483,-4.29,3.14,.95,.83)
@@ -220,6 +221,10 @@ Lights05.finale=function({T,g,gallery:v,character,mesh,location,state,update,pro
  const lens=mesh(v.group,'light',-4.5,1.22,-3.88,.186,.28,.186,cyl)
  lens.rotation.x=Math.PI/2
  location(v,'ПРОЕКТОР',-4.5,.62,-4.96,1.44,.32)
+ const cup=new T.Group()
+ v.group.add(cup)
+ for(const [y,a,b,h] of [[1.14,.17,.18,.11],[1.29,.05,.076,.21],[1.52,.25,.078,.29],[1.676,.263,.25,.032]])
+    mesh(cup,'copper',5.91,y,-4.26,1,1,1,new T.CylinderGeometry(a,b,h,24))
  const plaque=location(v,'ОГНИ АЙСУ   /   ОТАБЕК',0,2.81,-6.73,3.1,.56)
  plaque.rotation.y=0
  const bulbs=[]
@@ -239,7 +244,7 @@ Lights05.finale=function({T,g,gallery:v,character,mesh,location,state,update,pro
  },1.6)
  update.push((dt,t)=>{
     const active=!!state().ending
-    plaque.visible=active
+    cup.visible=plaque.visible=active
     for(const b of bulbs)b.visible=active
     for(let i=0;i<guests.length;i++){
        const root=guests[i].a.root

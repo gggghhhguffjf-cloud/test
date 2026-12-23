@@ -57,7 +57,9 @@ Lights05.book=function(g,button,full){
   const {count,total,done,percent,next}=this.progress(g)
   const intro='<div class="lightBook"><strong>Огни Айсу</strong><b>'+percent+'%</b><div class="lightTrack"><i style="width:'+percent+'%"></i></div><small>'+count+' из '+total+' · '+(next<0?'Выставка открыта':'Дальше — '+this.labels[next])+'</small></div>'
   if(!full)return intro+button('book05','Открыть журнал заданий','BookOpen')
-  let s=intro+'<p>У причала собирают выставку о первом лете Отабека в Айсу. Любая развязка засчитывается. Случайные встречи и повторные заказы — по желанию.</p>'
+  const summary=next<0?'Первое лето Отабека осталось на стенах галереи «Причал». '+(this.get(g).ending==='city'?'На открытие пришёл весь город.':'Первый показ прошёл в кругу друзей.'):
+    'В галерее «Причал» у Северного парка собирают выставку о первом лете Отабека в Айсу. Любая развязка засчитывается. Случайные встречи и повторные заказы — по желанию.'
+  let s=intro+'<p>'+summary+'</p>'
   for(let i=0;i<this.labels.length;i++){
     if(this.sections[i])s+='<h3>'+this.sections[i]+'</h3>'
     const name=this.labels[i]

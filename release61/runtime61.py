@@ -1459,7 +1459,7 @@ def venueSub05(a,b):
 venueSub05(" const owners61=new Map", """ const halls05=Lights05.build({T,g,tex,save,toast,construct,prop,solid,mesh,character,sign,cyl,materials,canUse})
  const owners61=new Map""")
 venueSub05('a.a.animate(a.clock,t,0,false,a.role)','a.a.animate(a.clock,t,a.gait05||0,false,a.role)')
-venueSub05('  billiards(dt);','  halls05(dt,t);billiards(dt);')
+venueSub05('  for(const a of actors)if(a.a.root.visible)', '  halls05(dt,t);for(const a of actors)if(a.a.root.visible)')
 venueSub05('for(const p of globalThis.__aysuPlaces60.markers)',"""globalThis.__aysuPlaces60.markers.push(...Lights05.halls)
 for(const p of globalThis.__aysuPlaces60.markers)""")
 venue05.write_text(d)
