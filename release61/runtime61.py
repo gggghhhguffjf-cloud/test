@@ -1617,3 +1617,7 @@ vsub(" office.flush();",""" office.craft('WetFloorSign_01',-6.72,.055,-4.2,.33,.
  office.flush();""")
 venue05.write_text(venue6)
 p.write_text(s)
+
+span("function driveStep(v, input, dt, model, grip, damage) {","function newDrive()",(craft/'drive.js').read_text())
+sub("return { speed: 0, steer: 0, lateral: 0, accel: 0, yawRate: 0 };","return { speed: 0, steer: 0, lateral: 0, accel: 0, yawRate: 0, pedal:0, gear:1, shift:0 };")
+p.write_text(s)
