@@ -1621,3 +1621,40 @@ p.write_text(s)
 span("function driveStep(v, input, dt, model, grip, damage) {","function newDrive()",(craft/'drive.js').read_text())
 sub("return { speed: 0, steer: 0, lateral: 0, accel: 0, yawRate: 0 };","return { speed: 0, steer: 0, lateral: 0, accel: 0, yawRate: 0, pedal:0, gear:1, shift:0 };")
 p.write_text(s)
+
+# Integrate stride distance and landing compression on the simulation clock.
+sub("        queued: false,\n        hold: 0,", """        queued: false,
+        stride06:0,impact06:0,load06:0,turn06:0,
+        hold: 0,""")
+sub("            const blend = (a.air ? 1.14 : (pace ? 6.4 : 8.4) * grip) * h;", """            const braking06=a.vx*Math.sin(wanted)-a.vz*Math.cos(wanted)<-.18
+            const turnScale06=Math.min(1,Math.hypot(a.vx,a.vz)/4)
+            const bend06=1-.26*Math.min(1,Math.abs(delta)/1.57)*turnScale06
+            if(!a.air)pace*=bend06*(1-(a.land?.15*a.impact06:0))
+            const blend=-Math.expm1(-(a.air?.86:(pace?(braking06?7.35:6.55):8.65)*grip)*h)
+            const speed06=Math.hypot(a.vx,a.vz)
+            a.turn06+=(turn*turnScale06-a.turn06)*-Math.expm1(-h*13)""")
+sub("                const gain=Math.min(1,13*grip*h/Math.max(.000001,Math.hypot(ax,az)))","""                const bound06=a.air?2.35:grip*(braking06?10.6:pace?12.4:14)
+                const gain=Math.min(1,bound06*h/Math.max(.000001,Math.hypot(ax,az)))""")
+sub("            let speed = Math.hypot(a.vx, a.vz);","""            let speed = Math.hypot(a.vx, a.vz);
+            const drive06=(0,base_1.clamp)((speed-speed06)/(11*h),-1,1)
+            a.load06+=(drive06-a.load06)*-Math.expm1(-h*13)""")
+sub("                const bad = a.wall || a.vy < -5.5;","""                a.impact06=Math.min(1,Math.max(.18,-a.vy/4.35))
+                const bad = a.wall || a.vy < -5.5;""")
+sub("        if (a.speed > 3)","""        if(!a.air)a.stride06+=Math.PI*a.speed*dt/(.655+.192*Math.max(0,Math.min(4,a.speed-1.44)))
+        if (a.speed > 3)""")
+sub("    let bend = prep * 0.45 + fall * 0.53 + stumble * 0.18;", """    let bend = prep*.45 + fall*.58*(a.impact06??1) + stumble*.18
+    torso.rotation.x+=a.load06*.098
+    head.rotation.y-=a.turn06*.024
+    head.rotation.x-=a.load06*.052""")
+sub("        phase+=dt*m*(6+Math.min(speed,6)*1.6)","""        if(motion?.stride06!==undefined)phase=motion.stride06
+        else phase+=dt*Math.PI*speed/(.655+.192*Math.max(0,Math.min(4,speed-1.44)))""")
+sub("                l.foot.rotation.x+=Math.max(0,swing)*m*.096","""                const flight=Math.max(0,Math.cos(phase)*l.s)
+                l.calf.rotation.x+=flight**2*m*(.105+.17*running)
+                l.foot.rotation.x+=m*(swing*.105-flight*.118)
+                l.arm.rotation.x+=.068*m*l.s*Math.sin(phase-.59)
+                l.fore.rotation.x-=.086*m*l.s*Math.sin(phase-.91)
+                if(motion&&!motion.air){
+                   l.arm.rotation.z+=motion.turn06*.018
+                   l.fore.rotation.x-=Math.abs(motion.load06)*.115
+                }""")
+p.write_text(s)
