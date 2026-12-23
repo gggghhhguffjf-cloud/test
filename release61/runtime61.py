@@ -1496,3 +1496,11 @@ sub('let x = 634 + s * (312 + 31 * h * Math.cos(a) - 22 * v + 20 * h);',
 sub('        color: 0x564137,\n        map: body,','        color: 0x342b27,\n        map: body,')
 
 p.write_text(s)
+
+craft=Path('release61/craft')
+(assets/'craft.bin').write_bytes((craft/'craft.bin').read_bytes())
+hf=assets/'harbour.js'
+hf.write_text(hf.read_text().replace('  // ROOM_BATCHES_06',(craft/'batches.js').read_text()))
+lic=p.parent/'licenses.txt'
+lic.write_text(lic.read_text()+(craft/'assets.txt').read_text())
+p.write_text(s)
