@@ -38,6 +38,9 @@ def validate(file):
                 assert abs(min(y))<.003 and abs(max(y)-.788)<.004
                 assert abs((min(depth)+max(depth))/2-z)<.004
         assert tris<50000 and len(data)<1500000
+    elif 'classic_laptop' in meta['models']:
+        assert len(meta['models'])==26 and tris<50000 and len(data)<3300000
+        assert all(any(part['maps'] for part in model['parts']) for model in meta['models'].values())
     else:
         assert len(meta['models'])==15 and tris<50000 and len(data)<3500000
         assert all(part['maps'] or part['material']=='CoffeeCart_01_mugs'

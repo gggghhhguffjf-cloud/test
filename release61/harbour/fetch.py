@@ -3,7 +3,7 @@ from pathlib import Path
 import json,hashlib,sys,subprocess
 from concurrent.futures import ThreadPoolExecutor
 target=Path(sys.argv[1])
-manifest=json.loads(Path(__file__).with_name('sources.json').read_text())
+manifest=json.loads((Path(sys.argv[2]) if len(sys.argv)>2 else Path(__file__).with_name('sources.json')).read_text())
 def fetch(entry):
     path,(url,sha)=entry
     assert not Path(path).is_absolute() and '..' not in Path(path).parts
