@@ -15,11 +15,11 @@ def read(name):
         return res.read()
 assert read('build-revision.txt').decode().strip()==revision,'Wrong revision'
 manifest=json.loads(read('checksums.json'))
-assert {'game.js','index.html','assets/grid61.js','assets/world61.js','assets/character61.js','assets/perf-diagnostics.js','assets/harbour.bin','assets/concept.bin','assets/harbour.js','assets/lights05.js','licenses.txt'}<=manifest.keys()
+assert {'game.js','index.html','assets/grid61.js','assets/world61.js','assets/character61.js','assets/perf-diagnostics.js','assets/harbour.bin','assets/concept.bin','assets/craft.bin','assets/harbour.js','assets/lights05.js','licenses.txt'}<=manifest.keys()
 def verify(name):
     assert not name.startswith('/') and '..' not in name
     assert hashlib.sha256(read(name)).hexdigest()==manifest[name],name
-names=sorted(manifest) if not remote else [x for x in manifest if x.endswith(('.html','.js','.css')) and '/vendor/' not in x or x in {'licenses.txt','assets/harbour.bin','assets/concept.bin'}]
+names=sorted(manifest) if not remote else [x for x in manifest if x.endswith(('.html','.js','.css')) and '/vendor/' not in x or x in {'licenses.txt','assets/harbour.bin','assets/concept.bin','assets/craft.bin'}]
 with concurrent.futures.ThreadPoolExecutor(4) as ex:
     list(ex.map(verify,names))
 print('Verified',revision,len(names),'files',site if remote else 'local')
@@ -37,6 +37,8 @@ if remote:
         p.locator('[data-do=new]').click()
         p.wait_for_function("()=>!document.querySelector('#hud').hidden",timeout=300000)
         assert p.evaluate("()=>Harbour61.has('gt') && Object.keys(Harbour61.placed).length===15")
+        assert p.evaluate("()=>Object.keys(Harbour61.inventory).length===26 && Object.values(Harbour61.inventory).every(n=>n>0) && !!globalThis.Street06")
+        print('26 craft models present. Instances',p.evaluate('()=>Object.values(Harbour61.inventory).reduce((a,b)=>a+b,0)'))
         assert p.evaluate("()=>Lights05.progress(__qa.g).total===25 && Lights05.halls.every(v=>__aysuPlaces60Active.roomAt(v.x,v.z)===v.id)")
         print('Loaded the 25 objectives and both walk-in halls')
         print('Loaded GT mesh and all 15 waterfront models')

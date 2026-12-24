@@ -66,8 +66,8 @@ def run(p,url):
         # Sole race setup. The original Tracker drives between all three gates.
         # No position writes, steering state writes or task mutation after entry.
         p.evaluate("""()=>{const {g,state}=__qa
-            Object.assign(g.car,{x:-32,z:19.4,yaw:-Math.PI/2})
-            Object.assign(g,{x:-32,z:21.55,yaw:-Math.PI/2})
+            Object.assign(g.car,{x:-32,z:16.72,yaw:-Math.PI/2})
+            Object.assign(g,{x:-32,z:18.85,yaw:-Math.PI/2})
             state.world.resetFleet()
         }""")
         p.wait_for_timeout(950)
@@ -86,8 +86,8 @@ def run(p,url):
              if(on)keys.add(code);else keys.delete(code)
              document.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code,bubbles:true}))
           }
-          const path=[[-88,19.35],[-94.5,25],[-94.5,94],[-89,100.55],[-54,100.55],
-                     [-49.5,95],[-49.5,67],[-43,59.05],[-30,58.82],[-11,58.67],[1,61.43],[30,61.47]]
+          const path=[[-89,16.72],[-97.22,25],[-97.22,95],[-89,103.18],[-54,103.18],
+                     [-46.73,95],[-46.73,67],[-43,61.38],[-30,61.30],[-11,61.37],[1,61.43],[30,61.47]]
           let i=0,prev=0,stalled=0,reverseTo=0,bypassTo=0,side=1
           window.pilot61={trace:[]}
           const timer=setInterval(()=>{

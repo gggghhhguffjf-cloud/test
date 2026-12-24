@@ -1718,3 +1718,27 @@ vsub('  // Paved approach and threshold.',"""  // Single-sided interior ceiling.
   // Paved approach and threshold.""")
 venue05.write_text(venue6)
 p.write_text(s)
+
+vsub('new T.MeshBasicMaterial({map:t,side:T.DoubleSide}));o.position.set(x,y,z);parent.add(o);return o}',"""new T.MeshBasicMaterial({map:t}));
+ const reverse=new T.Mesh(o.geometry,o.material);reverse.rotation.y=Math.PI;reverse.position.z=-.004;o.add(reverse)
+ o.position.set(x,y,z);parent.add(o);return o}""")
+vsub(" if(v===office&&z!==1.7)x+=x>2?-.64:.64"," if(v===office&&x===4&&z===0)x-=.28")
+vsub("character(office,'Махмуд',4,4.6,2,5,Math.PI,'chat');","character(office,'Махмуд',4,4.64,2,5,Math.PI,'boss06');")
+vsub("character(office,'Сотрудница',-4,.1,1,3,Math.PI,'work');","character(office,'Сотрудница',-4,-.055,1,3,Math.PI,'desk06');")
+vsub("character(office,'Менеджер',0,.1,3,6,Math.PI,'work');","character(office,'Менеджер',0,-.055,3,6,Math.PI,'desk06');")
+venue05.write_text(venue6)
+sub("            else if (role === 'sit') {\n                hips.position.y = 453;", """            else if (role === 'sit'||role==='desk06'||role==='boss06') {
+                hips.position.y = role==='sit'?453:522;""")
+sub("                fore.rotation.z = -s * 0.26;\n            }\n            else if (role === 'exercise')", """                fore.rotation.z = -s * 0.26;
+                if(role==='desk06'){
+                    torso.rotation.x=.17+.016*Math.sin(t*2)
+                    arm.rotation.x=-.56
+                    fore.rotation.x=-1.01+.07*Math.sin(t*9+s*2)
+                    fore.rotation.z=-s*.16
+                }else if(role==='boss06'&&s===1){
+                    arm.rotation.x=-.38-.11*Math.sin(t*1.72)
+                    fore.rotation.x=-1.46-.35*Math.sin(t*2.15)
+                }
+            }
+            else if (role === 'exercise')""")
+p.write_text(s)
