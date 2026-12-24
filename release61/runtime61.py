@@ -1496,3 +1496,249 @@ sub('let x = 634 + s * (312 + 31 * h * Math.cos(a) - 22 * v + 20 * h);',
 sub('        color: 0x564137,\n        map: body,','        color: 0x342b27,\n        map: body,')
 
 p.write_text(s)
+
+craft=Path('release61/craft')
+(assets/'craft.bin').write_bytes((craft/'craft.bin').read_bytes())
+hf=assets/'harbour.js'
+hf.write_text(hf.read_text().replace('  // ROOM_BATCHES_06',(craft/'batches.js').read_text()))
+lic=p.parent/'licenses.txt'
+lic.write_text(lic.read_text()+(craft/'assets.txt').read_text())
+p.write_text(s)
+
+# Keep the stock geometry available if the optional model download fails.
+def replaceDetail(start,end,model):
+    a=s.index(start)
+    old=s[a:s.index(end,a)]
+    sub(old,"            if (!("+model+")) {\n"+old+"            }\n")
+replaceDetail('            soft(17.25, 0.48, 36.36,','            box(17.06, 0.058,',
+              "Harbour61.place(put,'sofa_02',17.25,.055,36.36,3.49,1.04,1.03,Math.PI)")
+sub("            cup(17.52, 0.549, 34.51);","""            cup(17.52, 0.549, 34.51);
+            Harbour61.place(put,'binder_notebook',17.22,.551,34.2,.43,.018,.206,.42)
+            Harbour61.place(put,'wooden_bowl_01',18.6,1.165,39,.365,.1,.36)
+            Harbour61.place(put,'bananas',18.58,1.206,39,.174,.152,.246,-.48)
+            Harbour61.place(put,'Avocado',18.95,1.164,38.83,.084,.126,.055,1.26)
+            Harbour61.place(put,'croissant',19.17,1.166,39,.21,.067,.088,.62)""")
+def vsub(a,b):
+    global venue6
+    assert venue6.count(a)==1,(a[:120],venue6.count(a))
+    venue6=venue6.replace(a,b)
+def vwrap(a,b,cond):
+    left=venue6.index(a)
+    old=venue6[left:venue6.index(b,left)]
+    vsub(old,"if(!("+cond+")){"+old+"}\n")
+venue6=venue05.read_text()
+vsub('  const batches=new Map();','  v.craft=Harbour61.furnishings(group);const batches=new Map();')
+vsub('  v.flush=()=>{for','  v.flush=()=>{v.craft.flush();for')
+vwrap("add('dark',x,1.08,z+.15","solid(v,x,z,w,.78,.85)","v.craft('classic_laptop',x,.815,z,.518,.392,.39,z>2?0:Math.PI)")
+vsub("function chair(v,x,z){const add=v.put;", """function chair(v,x,z,turn=Math.PI){
+ if(v===office&&z!==1.7)x+=x>2?-.64:.64
+ const key=v===office?(z>3?'ArmChair_01':'GreenChair_01'):'painted_wooden_chair_01'
+ if(v.craft(key,x,.051,z,z>3?.76:.54,z>3?1.09:.948,z>3?.68:.54,turn))return
+ const add=v.put;""")
+vsub('chair(office,xx,1.7);','chair(office,xx,1.7,0);')
+vsub(' office.flush();',""" for(const [x,z] of [[-4,-1],[0,-1],[4,-1],[4,3.7]]){
+   office.craft('desk_lamp_arm_01',x+.656,.813,z+.08,.14,.52,.36,1.18)
+   office.craft('binder_notebook',x-.56,.815,z-.14,.415,.018,.192,.13)
+ }
+ office.craft('wall_clock',.4,2.13,5.69,.47,.47,.065,Math.PI)
+ office.craft('potted_plant_02',6.96,.051,4.58,.91,1.16,.91)
+ solid(office,6.96,4.58,.49,.49,.55)
+ office.craft('binder_notebook',-3.94,.818,2.56,.54,.02,.244,.2)
+ office.craft('classic_laptop',-2.78,.814,2.51,.45,.35,.36,Math.PI)
+ office.craft('cardboard_box_01',-4.56,2.08,4.6,.53,.38,.415)
+ office.craft('book_encyclopedia_set_01',-3.59,2.081,4.58,.78,.31,.22,Math.PI)
+ office.flush();""")
+vsub(" mesh(home.group,'dark',3.1,"," const homeProps=Harbour61.furnishings(home.group);\n mesh(home.group,'dark',3.1,")
+vwrap("mesh(home.group,'dark',3.8,1.06"," mesh(home.group,'white',-.65","homeProps('classic_laptop',3.83,.814,-4.14,.474,.36,.373,0)")
+vsub(" const lamp=suite('lamp')",""" homeProps('book_encyclopedia_set_01',4.31,.813,-4.29,.394,.209,.169)
+ homeProps.flush()
+ const lamp=suite('lamp')""")
+venue05.write_text(venue6)
+p.write_text(s)
+
+# Detail placed on existing counters and shelves preserves interactions.
+replaceDetail('            for (let a of [-1, 1])\n                for (let b of [-1, 1])\n                    pole(u + a * 0.192,','            cup(x + s * 0.46,',
+  "Harbour61.place(put,'GreenChair_01',u,.053,z,.59,1.06,.63,-s*Math.PI/2)")
+sub('        pendant(x, z, 1.44);',"""        Harbour61.place(put,'croissant',x-.26,.884,z+.25,.206,.063,.083,.17*x)
+        pendant(x, z, 1.44);""")
+sub('            counter(-20.5, 78.01, 4.32, teal);',"""            counter(-20.5, 78.01, 4.32, teal);
+            Harbour61.place(put,'CashRegister_01',-21.68,1.092,78.01,.458,.443,.48,Math.PI)
+            for(const x of [-20.8,-20.47,-20.152])
+                Harbour61.place(put,'bananas',x,1.092,77.81,.158,.18,.24,x*4)
+            """.rstrip())
+sub('                            if (i % 2 && j % 2)',"""                            if(j===2&&n%3===0&&i%2===0&&Harbour61.place(put,'russian_food_cans_01',q,y+.041,zz,.45,.228,.159,side*Math.PI/2))continue
+                            if (i % 2 && j % 2)""")
+sub('                            roll(q + i * 0.281, 0.807 + j * 0.46,','                            if(j!==1||!Harbour61.place(put,"croissant",q+i*.281,1.152,79.857,.25,.086,.115,i*.1))roll(q + i * 0.281, 0.807 + j * 0.46,')
+replaceDetail('                        box(q, 0.49 + j * 0.733, 81.21,','                    }\n                }\n            }\n            block(34.5,',
+    "Harbour61.place(put,'cardboard_box_01',q,.226+j*.733,81.21,.505,.471,.765,0)")
+vwrap("for(let i=0;i<20;i++){const xx=-4.1+i*.43;"," for(const xx of [-4,-2,0,2,4])","Harbour61.has('wine_bottles_01')")
+vsub(" for(const xx of [-4,-2,0,2,4]){add('steel'", """ for(const xx of [-4,-2,0,2,4]){
+   if(pub.craft('bar_chair_round_01',xx,.052,2.46,.49,.754,.49))continue
+   add('steel'""")
+vsub("add('wood',xx,.76,zz,1.45,.12,.95);add('steel',xx,.35,zz,.17,.7,.17,cyl);","""if(!pub.craft('WoodenTable_01',xx,.05,zz,1.45,.77,.95)){
+ add('wood',xx,.76,zz,1.45,.12,.95);add('steel',xx,.35,zz,.17,.7,.17,cyl)}
+ pub.craft('wooden_bowl_01',xx,.824,zz,.254,.078,.254)
+ pub.craft('wine_bottles_01',xx+.44,.823,zz+.115,.08,.319,.081,xx);""")
+vsub('chair(pub,xx,zz-1);','chair(pub,xx,zz-1,0);')
+vsub(' pub.flush();',""" for(const shelf of [1.479,2.18]){
+   for(let i=0;i<18;i++){
+     const x=(i-8.5)*.46
+     if(i%6===0)pub.craft('wooden_bowl_01',x,shelf,5.37,.27,.09,.27)
+     else pub.craft('wine_bottles_01',x,shelf,5.37,.084,.31+i%4*.024,.084,i*.41)
+   }
+ }
+ pub.craft('CashRegister_01',3.4,1.2,3.55,.464,.433,.44,Math.PI)
+ pub.craft('Ukulele_01',-5.33,1.26,5.69,.31,.85,.086,Math.PI)
+ for(const x of [-3.25,-1.93,1.82])pub.craft('wine_bottles_01',x,1.205,3.49,.09,.346,.09,.9)
+ pub.flush();""")
+vsub(' store.flush()',""" store.craft('CashRegister_01',-5.45,1.42,1.29,.46,.425,.47,Math.PI)
+ store.craft('cardboard_box_01',-1.53,1.42,1.29,.46,.41,.54,.09)
+ store.flush()""")
+venue05.write_text(venue6)
+p.write_text(s)
+
+# Street fittings. Existing spatial buckets batch these by model and surface.
+sub("z===1.25 && Harbour61.place(put,'street_lamp_01'", "Harbour61.place(put,'street_lamp_01'")
+replaceDetail("                        box(ax, y - .51, edge + side * .25,", "                    }\n                }\n            }",
+ "Harbour61.place(put,'exterior_aircon_unit',ax,y-.81,edge+side*.295,.71,.677,.361,side<0?Math.PI:0)")
+sub("            box(x + u, 4, z + 5.67, .65, .45, .35, 0xb3b6b2);","""            if(!Harbour61.place(put,'exterior_aircon_unit',x+u,3.64,z+5.738,.75,.66,.36))
+                box(x + u,4,z+5.67,.65,.45,.35,0xb3b6b2);""")
+sub("        pole(x, 1.45, 196, .08, 2.9, 0x3d4844);\n        box(x, 2.94, 196, .42, .12, .42, 0xf3e3b6);","""        if(!Harbour61.place(put,'Lantern',x,.048,196,1.88,3.33,.559,x<-49?0:Math.PI)){
+            pole(x,1.45,196,.08,2.9,0x3d4844)
+            box(x,2.94,196,.42,.12,.42,0xf3e3b6)
+        }""")
+sub("    for (let x of [-61,-24,26,59,84])","""    for(const x of [-61,59,84]) streetProp61('trashbag',x+.704,10.06,.545,.58,.474,x)
+    for(const x of [-84,-64,-35,38,83]){
+        streetProp61('utility_box_01',x,11.56,.56,1.17,.49,Math.PI)
+    }
+    for (let x of [-61,-24,26,59,84])""")
+vsub(" office.flush();",""" office.craft('WetFloorSign_01',-6.72,.055,-4.2,.33,.68,.383,-.62)
+ solid(office,-6.72,-4.2,.346,.394,.65)
+ office.flush();""")
+venue05.write_text(venue6)
+p.write_text(s)
+
+span("function driveStep(v, input, dt, model, grip, damage) {","function newDrive()",(craft/'drive.js').read_text())
+sub("return { speed: 0, steer: 0, lateral: 0, accel: 0, yawRate: 0 };","return { speed: 0, steer: 0, lateral: 0, accel: 0, yawRate: 0, pedal:0, gear:1, shift:0 };")
+p.write_text(s)
+
+# Integrate stride distance and landing compression on the simulation clock.
+sub("        queued: false,\n        hold: 0,", """        queued: false,
+        stride06:0,impact06:0,load06:0,turn06:0,
+        hold: 0,""")
+sub("            const blend = (a.air ? 1.14 : (pace ? 6.4 : 8.4) * grip) * h;", """            const braking06=a.vx*Math.sin(wanted)-a.vz*Math.cos(wanted)<-.18
+            const turnScale06=Math.min(1,Math.hypot(a.vx,a.vz)/4)
+            const bend06=1-.26*Math.min(1,Math.abs(delta)/1.57)*turnScale06
+            if(!a.air)pace*=bend06*(1-(a.land?.15*a.impact06:0))
+            const blend=-Math.expm1(-(a.air?.86:(pace?(braking06?7.35:6.55):8.65)*grip)*h)
+            const speed06=Math.hypot(a.vx,a.vz)
+            a.turn06+=(turn*turnScale06-a.turn06)*-Math.expm1(-h*13)""")
+sub("                const gain=Math.min(1,13*grip*h/Math.max(.000001,Math.hypot(ax,az)))","""                const bound06=a.air?2.35:grip*(braking06?10.6:pace?12.4:14)
+                const gain=Math.min(1,bound06*h/Math.max(.000001,Math.hypot(ax,az)))""")
+sub("            let speed = Math.hypot(a.vx, a.vz);","""            let speed = Math.hypot(a.vx, a.vz);
+            const drive06=(0,base_1.clamp)((speed-speed06)/(11*h),-1,1)
+            a.load06+=(drive06-a.load06)*-Math.expm1(-h*13)""")
+sub("                const bad = a.wall || a.vy < -5.5;","""                a.impact06=Math.min(1,Math.max(.18,-a.vy/4.35))
+                const bad = a.wall || a.vy < -5.5;""")
+sub("        if (a.speed > 3)","""        if(!a.air)a.stride06+=Math.PI*a.speed*dt/(.655+.192*Math.max(0,Math.min(4,a.speed-1.44)))
+        if (a.speed > 3)""")
+sub("    let bend = prep * 0.45 + fall * 0.53 + stumble * 0.18;", """    let bend = prep*.45 + fall*.58*(a.impact06??1) + stumble*.18
+    torso.rotation.x+=a.load06*.098
+    head.rotation.y-=a.turn06*.024
+    head.rotation.x-=a.load06*.052""")
+sub("        phase+=dt*m*(6+Math.min(speed,6)*1.6)","""        if(motion?.stride06!==undefined)phase=motion.stride06
+        else phase+=dt*Math.PI*speed/(.655+.192*Math.max(0,Math.min(4,speed-1.44)))""")
+sub("                l.foot.rotation.x+=Math.max(0,swing)*m*.096","""                const flight=Math.max(0,Math.cos(phase)*l.s)
+                l.calf.rotation.x+=flight**2*m*(.105+.17*running)
+                l.foot.rotation.x+=m*(swing*.105-flight*.118)
+                l.arm.rotation.x+=.068*m*l.s*Math.sin(phase-.59)
+                l.fore.rotation.x-=.086*m*l.s*Math.sin(phase-.91)
+                if(motion&&!motion.air){
+                   l.arm.rotation.z+=motion.turn06*.018
+                   l.fore.rotation.x-=Math.abs(motion.load06)*.115
+                }""")
+p.write_text(s)
+
+span('function impulse(vx, vz, nx, nz, elastic = 0.23) {','function impacts(scene, solids)',"""function impulse(vx, vz, nx, nz, elastic=.23, ox=0, oz=0, mass=1500, obstacle=Infinity) {
+    const length=Math.hypot(nx,nz)||1
+    nx/=length; nz/=length
+    const dx=vx-ox,dz=vz-oz, approach=-(dx*nx+dz*nz)
+    if(approach<=0)return {x:vx,z:vz,shock:0,ox,oz}
+    // A single equal and opposite contact impulse. Sliding friction is limited by the normal impulse.
+    const share=1/(1+mass/obstacle)
+    const normal=approach*(1+elastic), limit=.28*normal
+    const drag=Math.max(-limit,Math.min(limit,dz*nx-dx*nz))
+    const jx=normal*nx+drag*nz,jz=normal*nz-drag*nx
+    return {x:vx+jx*share,z:vz+jz*share,shock:approach*share,otherShock:approach*(1-share),
+            ox:ox-jx*(1-share),oz:oz-jz*(1-share)}
+}
+""")
+sub('        const v = impulse(s * speed + co * side, -co * speed + s * side, nx, nz, other ? 0.29 : 0.21);',"""        let v
+        if(other){
+            const dx=c.x-other.x,dz=c.z-other.z,r=Math.hypot(dx,dz)
+            if(r>.001 && (dx*s-dz*co)*sign<-.1){nx=dx/r;nz=dz/r}
+            const profiles=require('./driving').driveStep.profiles
+            const mass=k=>profiles?.[k]?.[0]??(k===8?1810:1500)
+            v=impulse(s*speed+co*side,-co*speed+s*side,nx,nz,.18,
+                other.fx*other.s,other.fz*other.s,mass(c.kind??base_1.g.activeModel),mass(other.kind))
+            other.s=Math.max(0,v.ox*other.fx+v.oz*other.fz)
+        }else v=impulse(s*speed+co*side,-co*speed+s*side,nx,nz,.21);""")
+span("            const relative = Math.max(0, -((s * speed - other.fx", "            other.brake = true;", """            dentTraffic(other, -nx, -nz, v.otherShock);
+""")
+sub('return (v.x * s - v.z * co) * 0.89;', 'return v.x * s - v.z * co;')
+vsub('const count=Math.min(5,Math.max(1,Math.ceil(dt/.012))),step=dt/count;', 'dt=Math.min(dt,.25);const count=Math.max(1,Math.ceil(dt*180)),step=dt/count;')
+vsub('const f=Math.exp(-step*1.65);b.vx*=f;b.vz*=f;', '''const speed=Math.hypot(b.vx,b.vz),f=speed?Math.max(0,1-step*(.46+.22/speed)):0;
+     b.o.rotation.x+=step*b.vz/.047;b.o.rotation.z-=step*b.vx/.047;b.vx*=f;b.vz*=f;''')
+vsub('if(v>0){a.vx-=v*nx;a.vz-=v*nz;b.vx+=v*nx;b.vz+=v*nz;}', 'if(v>0){const j=.975*v;a.vx-=j*nx;a.vz-=j*nz;b.vx+=j*nx;b.vz+=j*nz;}')
+venue05.write_text(venue6)
+p.write_text(s)
+
+hf.write_text(hf.read_text()+chr(10)+(craft/'street.js').read_text())
+sub('            if(reaction61){', """            const ambient06=visible&&!reaction61&&!focus&&!p.enchanted&&!p.calling&&!p.street61&&
+                !p.emergency&&!p.duel61&&!p.impulse61&&key!=='invite'&&key!=='night'&&
+                role!=='sit'&&role!=='fish'&&role!=='work'&&base_1.g.follow!==i;
+            const avoid06=ambient06&&Street06.street(p,base_1.g,base_1.state,dt,t,people,findPath.free)
+            let chat06
+            if(avoid06){
+                yaw=avoid06.yaw;walk=avoid06.walk;activity=avoid06.activity
+            }else if(reaction61){""")
+sub('const alert = base_1.g.drive && visible && !p.calling && !p.enchanted ?', 'const alert = !avoid06 && !reaction61 && base_1.g.drive && visible && !p.calling && !p.enchanted ?')
+sub('            const friendly = base_1.g.reputation >= 6 && !m?.angry;',"""            if(ambient06&&!avoid06&&!alert&&!walk&&!dest&&key==='usual'){
+                chat06=Street06.exchange(p,people,t,findPath.free)
+                if(chat06){activity=chat06.activity;yaw=chat06.yaw}
+            }
+            const friendly = base_1.g.reputation >= 6 && !m?.angry;""")
+sub('            if(reaction61)p.label=reaction61.label;',"""            if(avoid06||chat06)p.label=(avoid06||chat06).label
+            if(reaction61)p.label=reaction61.label;""")
+vsub('  // Paved approach and threshold.',"""  // Single-sided interior ceiling. The outside chase camera sees through the back.
+  v.liner=mesh(group,'wall',0,3.278,0,w-.04,d-.04,1,new T.PlaneGeometry(1,1));
+  v.liner.rotation.x=Math.PI/2;
+  for(const zz of [-d/4,d/4])for(const xx of [-w/4,w/4])add('trim',xx,3.234,zz,.82,.085,.31);
+  for(const offset of [-.32,0,.32])add('wood',w*offset,3.214,0,.14,.13,d-.36)
+  // Paved approach and threshold.""")
+venue05.write_text(venue6)
+p.write_text(s)
+
+vsub('new T.MeshBasicMaterial({map:t,side:T.DoubleSide}));o.position.set(x,y,z);parent.add(o);return o}',"""new T.MeshBasicMaterial({map:t}));
+ const reverse=new T.Mesh(o.geometry,o.material);reverse.rotation.y=Math.PI;reverse.position.z=-.004;o.add(reverse)
+ o.position.set(x,y,z);parent.add(o);return o}""")
+vsub(" if(v===office&&z!==1.7)x+=x>2?-.64:.64"," if(v===office&&x===4&&z===0)x-=.28")
+vsub("character(office,'Махмуд',4,4.6,2,5,Math.PI,'chat');","character(office,'Махмуд',4,4.64,2,5,Math.PI,'boss06');")
+vsub("character(office,'Сотрудница',-4,.1,1,3,Math.PI,'work');","character(office,'Сотрудница',-4,-.055,1,3,Math.PI,'desk06');")
+vsub("character(office,'Менеджер',0,.1,3,6,Math.PI,'work');","character(office,'Менеджер',0,-.055,3,6,Math.PI,'desk06');")
+venue05.write_text(venue6)
+sub("            else if (role === 'sit') {\n                hips.position.y = 453;", """            else if (role === 'sit'||role==='desk06'||role==='boss06') {
+                hips.position.y = role==='sit'?453:522;""")
+sub("                fore.rotation.z = -s * 0.26;\n            }\n            else if (role === 'exercise')", """                fore.rotation.z = -s * 0.26;
+                if(role==='desk06'){
+                    torso.rotation.x=.17+.016*Math.sin(t*2)
+                    arm.rotation.x=-.56
+                    fore.rotation.x=-1.01+.07*Math.sin(t*9+s*2)
+                    fore.rotation.z=-s*.16
+                }else if(role==='boss06'&&s===1){
+                    arm.rotation.x=-.38-.11*Math.sin(t*1.72)
+                    fore.rotation.x=-1.46-.35*Math.sin(t*2.15)
+                }
+            }
+            else if (role === 'exercise')""")
+p.write_text(s)

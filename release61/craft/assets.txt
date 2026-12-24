@@ -1,0 +1,33 @@
+
+Cycle 06 | Interiors, small props and city infrastructure.
+Adaptations: mesh decimation, texture resampling, instancing.
+Poly Haven, CC0 1.0. https://polyhaven.com/license
+sofa_02 — Kirill Sannikov https://polyhaven.com/a/sofa_02
+ArmChair_01 — Kirill Sannikov https://polyhaven.com/a/ArmChair_01
+painted_wooden_chair_01 — Kuutti Siitonen https://polyhaven.com/a/painted_wooden_chair_01
+wall_clock — PierreB3D https://polyhaven.com/a/wall_clock
+bar_chair_round_01 — Dairon Sanchez https://polyhaven.com/a/bar_chair_round_01
+WoodenTable_01 — Ethan Place https://polyhaven.com/a/WoodenTable_01
+GreenChair_01 — Kirill Sannikov https://polyhaven.com/a/GreenChair_01
+classic_laptop — Arrangemonk https://polyhaven.com/a/classic_laptop
+binder_notebook — DaDrood https://polyhaven.com/a/binder_notebook
+cardboard_box_01 — Rahul Chaudhary https://polyhaven.com/a/cardboard_box_01
+book_encyclopedia_set_01 — John Malcolm https://polyhaven.com/a/book_encyclopedia_set_01
+wine_bottles_01 — Rico Cilliers, Jurita Burger https://polyhaven.com/a/wine_bottles_01
+potted_plant_02 — Rico Cilliers https://polyhaven.com/a/potted_plant_02
+desk_lamp_arm_01 — Yann Kervran, Kuutti Siitonen https://polyhaven.com/a/desk_lamp_arm_01
+CashRegister_01 — Joe Seabuhr https://polyhaven.com/a/CashRegister_01
+croissant — Greg Zaal, Dario Barresi https://polyhaven.com/a/croissant
+bananas — Alexander Shulha https://polyhaven.com/a/bananas
+wooden_bowl_01 — Oliver Harries https://polyhaven.com/a/wooden_bowl_01
+Ukulele_01 — Joseph Burgan https://polyhaven.com/a/Ukulele_01
+utility_box_01 — James Ray Cock https://polyhaven.com/a/utility_box_01
+exterior_aircon_unit — Monsta3D https://polyhaven.com/a/exterior_aircon_unit
+trashbag — Benny Weimer https://polyhaven.com/a/trashbag
+russian_food_cans_01 — Kosan Aziz https://polyhaven.com/a/russian_food_cans_01
+WetFloorSign_01 — Fran Calvente https://polyhaven.com/a/WetFloorSign_01
+
+Khronos glTF Sample Assets. Creative Commons Zero v1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+Lantern — Microsoft. https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Lantern
+Avocado — Microsoft. https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Avocado

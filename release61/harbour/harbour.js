@@ -69,9 +69,28 @@ globalThis.Harbour61 = (() => {
           if (part.material.endsWith('_glass')) Object.assign(part.mat,{transparent:true,depthWrite:false,opacity:.29})
           if (part.material.endsWith('_bulb')) part.mat.emissive.set(0xffdd98)
           if (name==='flower_gazania') part.mat.alphaTest=.38
+          if(file==='craft'){
+            const m=part.mat
+            if(part.color)m.color.fromArray(part.color)
+            if(orm){m.aoMap=orm;m.aoMapIntensity=.64}
+            if(part.alpha==='MASK'||part.material.includes('leaves')){
+              m.side=T.DoubleSide;m.alphaTest=.38
+            }
+            if(part.alpha==='BLEND'){
+              m.transparent=true;m.opacity=Math.min(.58,part.color?.[3]??.36)
+              m.depthWrite=false
+            }
+            if(part.material.endsWith('_glass_orange')){
+              m.color.setHex(0x526a35);m.roughness=.19;m.envMapIntensity=.83
+            }
+            if(part.material.endsWith('_screen')){
+              m.color.setHex(0x112533);m.emissive.setHex(0x173240)
+            }
+          }
           part.mat.name='harbour/'+part.material
           part.geo.name=name
         }
+        model.craft=file==='craft'
         prepared.push([name,model])
       }
       for (const [key,value] of prepared) library.set(key,value)
@@ -82,7 +101,7 @@ globalThis.Harbour61 = (() => {
   async function load(three,tex,opt) {
     T=three
     const compact = navigator.deviceMemory <= 2 || opt.res < 65
-    await Promise.all(['harbour','concept'].map(k=>loadPack(k,tex.env,compact)))
+    await Promise.all(['harbour','concept','craft'].map(k=>loadPack(k,tex.env,compact)))
   }
   function place(put,name,x,y,z,w,h,d,yaw=0,parent) {
     const model = library.get(name)
@@ -90,7 +109,8 @@ globalThis.Harbour61 = (() => {
     const [sx,sy,sz]=model.size
     for (const {geo,mat} of model.parts)
       put(geo,mat,x,y,z,w/sx,h/sy,d/sz,0xffffff,yaw,0,!mat.transparent,parent)
-    placed[name]=(placed[name]||0)+1
+    const counts=model.craft?inventory:placed
+    counts[name]=(counts[name]||0)+1
     return true
   }
   // The original three-seat design has its driving position on the centre line.
@@ -176,5 +196,6 @@ globalThis.Harbour61 = (() => {
     }
     return car
   }
-  return {load,place,placed,sport,has:key=>library.has(key)}
+  // ROOM_BATCHES_06
+  return {load,place,placed,sport,furnishings,inventory,has:key=>library.has(key)}
 })()
