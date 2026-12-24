@@ -1658,3 +1658,37 @@ sub("                l.foot.rotation.x+=Math.max(0,swing)*m*.096","""           
                    l.fore.rotation.x-=Math.abs(motion.load06)*.115
                 }""")
 p.write_text(s)
+
+span('function impulse(vx, vz, nx, nz, elastic = 0.23) {','function impacts(scene, solids)',"""function impulse(vx, vz, nx, nz, elastic=.23, ox=0, oz=0, mass=1500, obstacle=Infinity) {
+    const length=Math.hypot(nx,nz)||1
+    nx/=length; nz/=length
+    const dx=vx-ox,dz=vz-oz, approach=-(dx*nx+dz*nz)
+    if(approach<=0)return {x:vx,z:vz,shock:0,ox,oz}
+    // A single equal and opposite contact impulse. Sliding friction is limited by the normal impulse.
+    const share=1/(1+mass/obstacle)
+    const normal=approach*(1+elastic), limit=.28*normal
+    const drag=Math.max(-limit,Math.min(limit,dz*nx-dx*nz))
+    const jx=normal*nx+drag*nz,jz=normal*nz-drag*nx
+    return {x:vx+jx*share,z:vz+jz*share,shock:approach*share,otherShock:approach*(1-share),
+            ox:ox-jx*(1-share),oz:oz-jz*(1-share)}
+}
+""")
+sub('        const v = impulse(s * speed + co * side, -co * speed + s * side, nx, nz, other ? 0.29 : 0.21);',"""        let v
+        if(other){
+            const dx=c.x-other.x,dz=c.z-other.z,r=Math.hypot(dx,dz)
+            if(r>.001 && (dx*s-dz*co)*sign<-.1){nx=dx/r;nz=dz/r}
+            const profiles=require('./driving').driveStep.profiles
+            const mass=k=>profiles?.[k]?.[0]??(k===8?1810:1500)
+            v=impulse(s*speed+co*side,-co*speed+s*side,nx,nz,.18,
+                other.fx*other.s,other.fz*other.s,mass(c.kind??base_1.g.activeModel),mass(other.kind))
+            other.s=Math.max(0,v.ox*other.fx+v.oz*other.fz)
+        }else v=impulse(s*speed+co*side,-co*speed+s*side,nx,nz,.21);""")
+span("            const relative = Math.max(0, -((s * speed - other.fx", "            other.brake = true;", """            dentTraffic(other, -nx, -nz, v.otherShock);
+""")
+sub('return (v.x * s - v.z * co) * 0.89;', 'return v.x * s - v.z * co;')
+vsub('const count=Math.min(5,Math.max(1,Math.ceil(dt/.012))),step=dt/count;', 'dt=Math.min(dt,.25);const count=Math.max(1,Math.ceil(dt*180)),step=dt/count;')
+vsub('const f=Math.exp(-step*1.65);b.vx*=f;b.vz*=f;', '''const speed=Math.hypot(b.vx,b.vz),f=speed?Math.max(0,1-step*(.46+.22/speed)):0;
+     b.o.rotation.x+=step*b.vz/.047;b.o.rotation.z-=step*b.vx/.047;b.vx*=f;b.vz*=f;''')
+vsub('if(v>0){a.vx-=v*nx;a.vz-=v*nz;b.vx+=v*nx;b.vz+=v*nz;}', 'if(v>0){const j=.975*v;a.vx-=j*nx;a.vz-=j*nz;b.vx+=j*nx;b.vz+=j*nz;}')
+venue05.write_text(venue6)
+p.write_text(s)
