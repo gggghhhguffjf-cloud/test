@@ -1,0 +1,32 @@
+{
+  "errors": [],
+  "revision": "9c88ff570dfd6d8fd1295f3c51b5bcec38437034",
+  "inventory": {
+    "exterior_aircon_unit": 260,
+    "trashbag": 3,
+    "utility_box_01": 5,
+    "GreenChair_01": 11,
+    "croissant": 15,
+    "sofa_02": 1,
+    "binder_notebook": 6,
+    "wooden_bowl_01": 11,
+    "bananas": 4,
+    "Avocado": 1,
+    "CashRegister_01": 3,
+    "russian_food_cans_01": 20,
+    "cardboard_box_01": 38,
+    "Lantern": 4,
+    "classic_laptop": 6,
+    "ArmChair_01": 1,
+    "desk_lamp_arm_01": 4,
+    "wall_clock": 1,
+    "potted_plant_02": 1,
+    "book_encyclopedia_set_01": 2,
+    "WetFloorSign_01": 1,
+    "bar_chair_round_01": 5,
+    "WoodenTable_01": 4,
+    "wine_bottles_01": 37,
+    "painted_wooden_chair_01": 8,
+    "Ukulele_01": 1
+  }
+}

@@ -1,5 +1,28 @@
 # Журнал обновлений «Тихого берега»
 
+## Цикл 06 · Детали города и движение · 24 декабря 2026 года
+
+[Играть](https://tihiy-bereg-aysu.onrender.com/?v=9c88ff5) · [Код](https://github.com/gggghhhguffjf-cloud/test/tree/9c88ff5) · [Проверки](https://github.com/gggghhhguffjf-cloud/test/actions/runs/51474280502)
+
+Загляните в [офис «Мой Склад»](release61/evidence/9c88ff5/office.png) и [паб](release61/evidence/9c88ff5/pub.png), посмотрите на витрину [кафе](release61/evidence/9c88ff5/cafe.png) и обстановку [дома](release61/evidence/9c88ff5/home.png). Изменились также [фасады](release61/evidence/9c88ff5/street.png), магазин и [мастерская](release61/evidence/9c88ff5/garage.png). Пакет содержит 26 моделей CC0 из [открытых библиотек](release61/craft/assets.txt). В сценах 453 экземпляра, включая 260 наружных блоков кондиционеров. Это часть объектов мира. Большая часть нового декора статична.
+
+При резком торможении запас сцепления для поворота уменьшается. Поведение меняется с типом привода, износом и погодой. При ударе важны масса и относительная скорость машин. Параметры игровых автомобилей настроены для игры, без сертифицированных замеров реальных моделей. Бильярд в пабе учитывает замедление на сукне, отскок и вращение.
+
+У набережной около 17 часов Алия и Денис по очереди говорят и слушают, когда находятся рядом. Пешеходы замечают приближающуюся машину, могут отступить, посмотреть ей вслед и вернуться к своим делам. Занятые персонажи и люди на переходе следуют своим правилам. Окно разговора само не открывается.
+
+| № | Этап | Коммит |
+|---|---|---|
+| 1 | 26 моделей CC0, проверка источников и упаковка в WebP | [4a34088](https://github.com/gggghhhguffjf-cloud/test/commit/4a34088) |
+| 2 | Общие материалы, карты рельефа и пакетная отрисовка по помещениям | [e74c607](https://github.com/gggghhhguffjf-cloud/test/commit/e74c607) |
+| 3 | Мебель квартиры, техника и рабочие места «Моего Склада» | [0bb89ce](https://github.com/gggghhhguffjf-cloud/test/commit/0bb89ce) |
+| 4 | Посуда и мебель паба, витрины кафе и рынка, детали автосервиса | [4317de3](https://github.com/gggghhhguffjf-cloud/test/commit/4317de3) |
+| 5 | Фасады, уличные светильники, электрощиты и детали парка | [0dbc278](https://github.com/gggghhhguffjf-cloud/test/commit/0dbc278) |
+| 6 | Динамика 15 автомобилей, привод, перенос веса и общее сцепление шин | [41f1bf1](https://github.com/gggghhhguffjf-cloud/test/commit/41f1bf1) |
+| 7 | Походка по пройденному расстоянию, повороты и приземление | [cb01ad9](https://github.com/gggghhhguffjf-cloud/test/commit/cb01ad9) |
+| 8 | Обмен импульсом при ДТП, скользящие касания и качение бильярдных шаров | [c24f1d1](https://github.com/gggghhhguffjf-cloud/test/commit/c24f1d1) |
+| 9 | Реакции прохожих на транспорт, беседы, потолки и отделка заведений | [cc21c8d](https://github.com/gggghhhguffjf-cloud/test/commit/cc21c8d) |
+| 10 | Посадка сотрудников, двусторонние вывески и проверка шести сцен в браузере | [9c88ff5](https://github.com/gggghhhguffjf-cloud/test/commit/9c88ff5) |
+
 ## Цикл 05 · Огни Айсу · 23 декабря 2026 года
 
 [Играть](https://tihiy-bereg-aysu.onrender.com/?v=6b3726d) · [Код](https://github.com/gggghhhguffjf-cloud/test/tree/6b3726d) · [Проверки](https://github.com/gggghhhguffjf-cloud/test/actions/runs/51251423721)

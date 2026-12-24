@@ -1,0 +1,14 @@
+{
+  "file": "world61-results/stationary.json",
+  "revision": "9c88ff570dfd6d8fd1295f3c51b5bcec38437034",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "n": 120,
+  "fps": 4.495,
+  "low1": 1.558,
+  "low01": null,
+  "p95": 566.6,
+  "p99": 633.3,
+  "calls": 303.68,
+  "peak": 318,
+  "lost": 2.1922666666666615
+}
