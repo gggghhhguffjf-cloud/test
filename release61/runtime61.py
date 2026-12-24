@@ -1692,3 +1692,29 @@ vsub('const f=Math.exp(-step*1.65);b.vx*=f;b.vz*=f;', '''const speed=Math.hypot(
 vsub('if(v>0){a.vx-=v*nx;a.vz-=v*nz;b.vx+=v*nx;b.vz+=v*nz;}', 'if(v>0){const j=.975*v;a.vx-=j*nx;a.vz-=j*nz;b.vx+=j*nx;b.vz+=j*nz;}')
 venue05.write_text(venue6)
 p.write_text(s)
+
+hf.write_text(hf.read_text()+chr(10)+(craft/'street.js').read_text())
+sub('            if(reaction61){', """            const ambient06=visible&&!reaction61&&!focus&&!p.enchanted&&!p.calling&&!p.street61&&
+                !p.emergency&&!p.duel61&&!p.impulse61&&key!=='invite'&&key!=='night'&&
+                role!=='sit'&&role!=='fish'&&role!=='work'&&base_1.g.follow!==i;
+            const avoid06=ambient06&&Street06.street(p,base_1.g,base_1.state,dt,t,people,findPath.free)
+            let chat06
+            if(avoid06){
+                yaw=avoid06.yaw;walk=avoid06.walk;activity=avoid06.activity
+            }else if(reaction61){""")
+sub('const alert = base_1.g.drive && visible && !p.calling && !p.enchanted ?', 'const alert = !avoid06 && !reaction61 && base_1.g.drive && visible && !p.calling && !p.enchanted ?')
+sub('            const friendly = base_1.g.reputation >= 6 && !m?.angry;',"""            if(ambient06&&!avoid06&&!alert&&!walk&&!dest&&key==='usual'){
+                chat06=Street06.exchange(p,people,t,findPath.free)
+                if(chat06){activity=chat06.activity;yaw=chat06.yaw}
+            }
+            const friendly = base_1.g.reputation >= 6 && !m?.angry;""")
+sub('            if(reaction61)p.label=reaction61.label;',"""            if(avoid06||chat06)p.label=(avoid06||chat06).label
+            if(reaction61)p.label=reaction61.label;""")
+vsub('  // Paved approach and threshold.',"""  // Single-sided interior ceiling. The outside chase camera sees through the back.
+  v.liner=mesh(group,'wall',0,3.278,0,w-.04,d-.04,1,new T.PlaneGeometry(1,1));
+  v.liner.rotation.x=Math.PI/2;
+  for(const zz of [-d/4,d/4])for(const xx of [-w/4,w/4])add('trim',xx,3.234,zz,.82,.085,.31);
+  for(const offset of [-.32,0,.32])add('wood',w*offset,3.214,0,.14,.13,d-.36)
+  // Paved approach and threshold.""")
+venue05.write_text(venue6)
+p.write_text(s)

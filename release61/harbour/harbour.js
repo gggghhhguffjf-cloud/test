@@ -80,6 +80,9 @@ globalThis.Harbour61 = (() => {
               m.transparent=true;m.opacity=Math.min(.58,part.color?.[3]??.36)
               m.depthWrite=false
             }
+            if(part.material.endsWith('_glass_orange')){
+              m.color.setHex(0x526a35);m.roughness=.19;m.envMapIntensity=.83
+            }
             if(part.material.endsWith('_screen')){
               m.color.setHex(0x112533);m.emissive.setHex(0x173240)
             }
