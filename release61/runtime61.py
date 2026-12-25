@@ -1927,3 +1927,11 @@ sub('    const faceVisibility61=portraitVisibility61(skin61,player,cam)',(pace/'
     const faceVisibility61=portraitVisibility61(skin61,player,cam)
     gameplayDetail08(skin61,scene,cam,player)""")
 p.write_text(s)
+
+sub('    const cabins = [];',(pace/'wheel.js').read_text()+"""
+    const turn08=carriages08(harbour,cabin)
+    turn08(0)
+""")
+span('        const q = i === 0 ? cabin : cabin.clone();','    }\n    rim.build();','')
+span('        for (let i = 0; i < cabins.length; i++)','        boats.forEach((a, i) => {','        if(harbour.visible)turn08(spin)\n')
+p.write_text(s)
