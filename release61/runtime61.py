@@ -1901,3 +1901,16 @@ s=s.replace('[-8.61, 10.4, -36, 27.4, 58]', '[-8.61, 8.12, -36, 24.38, 58]')
 sub('if(solids.some(q=>Math.abs(q.x-px)<q.a+2.65','''if(z===18&&a>0&&Math.abs(px+34.5)<5.6||z===102&&a<0&&Math.abs(px+61)<3.7)continue
             if(solids.some(q=>Math.abs(q.x-px)<q.a+2.65''')
 p.write_text(s)
+
+# Northern approach from the old town. Match surface friction, minimap,
+# streamed sidewalks and line markings to the width used by the GPS graph.
+sub("x===0?8:5)) || Math.abs(((c.z-246)%144)-4)<5","x===0?8:6)) || Math.abs(((c.z-246)%144)-4)<6")
+approach=Path("release/assets/region49.js")
+corridor=approach.read_text()
+assert corridor.count("x===0?16:10")==3
+corridor=corridor.replace('x===0?16:10','x===0?16:12').replace('x===0?8:5','x===0?8:6')
+corridor=corridor.replace('s.z+4,WIDTH,10','s.z+4,WIDTH,12')
+corridor=corridor.replace("put(material.white,x,.035,zz,.12,.012,4);","for(const lane of [-1,0,1])put(material.white,x+lane*(x===0?3.5:2.86),.035,zz,.12,.012,4);")
+corridor=corridor.replace("put(material.white,xx,.039,s.z+4,4,.012,.13);","for(const lane of [-1,0,1])put(material.white,xx,.039,s.z+4+lane*2.86,4,.012,.13);")
+approach.write_text(corridor)
+p.write_text(s)

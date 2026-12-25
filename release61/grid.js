@@ -35,10 +35,11 @@ const valid=(ix,iz)=>ix>=0&&ix<NX&&iz>=0&&iz<NZ;
 const coreInterior=(x,z)=>x>core.minX&&x<core.maxX&&z>core.minZ&&z<core.maxZ;
 function laneCount(v,vertical){
  const n=Math.round((v-(vertical?MINX:MINZ))/STEP)
- if(vertical&&v===-600||!vertical&&v===1710)return 8
- if(n%5===0||!vertical&&(v===1410||v===2010))return 6
- if(n%2===0||vertical&&v===900||!vertical&&v===810)return 4
- return 2
+ // Keep the existing rails, platforms and dedicated transit lanes.
+ if(!vertical&&(v===1410||v===2010))return 6
+ if(vertical&&v===-600||!vertical&&v===1710||n%5===0)return 8
+ if(n%2===0||vertical&&v===900||!vertical&&v===810)return 6
+ return 4
 }
 const roadWidth=(v,vertical)=>laneCount(v,vertical)*3.5+2
 const streetsX='Заповедная|Мельничная|Почтовая|Дачная|Садовое шоссе|Солнечный проспект|Элеваторная|Фестивальная|Западная магистраль|Парковая|Озёрный проспект|Стекольная|Тополиная|Аллея мастеров|Облачная|Восточный проспект|Станционная|Бульвар Зари|Аэродромная|Лесная|Перевальная'.split('|')
@@ -59,8 +60,8 @@ for(const x of [-96,-48,0,48,96])for(let i=1;i<oldZ.length;i++)segment(x,oldZ[i-
 segment(0,144,0,198);segment(0,198,81,198,8);segment(81,144,81,198,8);
 segment(0,198,0,246);segment(0,246,0,250);
 const regionalZ=[250,394,538,682,826,970,1110];
-for(let i=0;i<regionalZ.length-1;i++){const z=regionalZ[i];segment(-120,z,0,z);segment(0,z,120,z);
- for(const x of [-120,0,120]){if(x!==0&&i===regionalZ.length-2)continue;segment(x,z,x,regionalZ[i+1],x===0?16:10);}
+for(let i=0;i<regionalZ.length-1;i++){const z=regionalZ[i];segment(-120,z,0,z,12);segment(0,z,120,z,12);
+ for(const x of [-120,0,120]){if(x!==0&&i===regionalZ.length-2)continue;segment(x,z,x,regionalZ[i+1],x===0?16:12);}
 }
 const districts=theme.map((t,i)=>({id:i,theme:t,name:t[1],point:{id:'region-61-'+i,name:t[1],sym:'MapPin',x:MINX+(i%4*5+2)*STEP+28,z:MINZ+(Math.floor(i/4)*5+2)*STEP+30,description:'Район расширения 6.1'}}));
 function rand(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
@@ -211,11 +212,15 @@ const stops61=transitLines.flatMap(l=>l.stops.map(([x,name],i)=>({x,z:l.z+12.7,n
 
 // Right-turn circulation around one city block. Reserve the curb lane on
 // transit corridors. Parametrize straight sections and quarter arcs in metres.
-const loops=new WeakMap()
-function localRoute(s){
+const loopCache07=Array.from({length:4},()=>new WeakMap())
+function localRoute(s,lane07=0){
+ const loops=loopCache07[lane07%4]
  let track=loops.get(s)
  if(track)return track
- const offset=(v,vertical)=>roadWidth(v,vertical)*.5-2.75-(!vertical&&transitLines.some(l=>l.z===v)?3.5:0)
+ const offset=(v,vertical)=>{
+  const n=laneCount(v,vertical)/2-(!vertical&&transitLines.some(l=>l.z===v)?1:0)
+  return 1.75+(n-1-lane07%n)*3.5
+ }
  const x0=s.x+offset(s.x,true),x1=s.x+STEP-offset(s.x+STEP,true)
  const z0=s.z+offset(s.z,false),z1=s.z+STEP-offset(s.z+STEP,false)
  const r=4.25,a=x1-x0-2*r,b=z1-z0-2*r,c=r*Math.PI*.5
@@ -223,8 +228,8 @@ function localRoute(s){
  loops.set(s,track)
  return track
 }
-function lanePose(s,d,p={}){
- const {x0,z0,x1,z1,a,b,c,r,length}=localRoute(s)
+function lanePose(s,d,p={},lane07=0){
+ const {x0,z0,x1,z1,a,b,c,r,length}=localRoute(s,lane07)
  let k=(d%length+length)%length
  let yaw,x,z,turn=0
  if(k<a){x=x0+r+k;z=z0;yaw=Math.PI/2;turn=a-k}
@@ -247,7 +252,7 @@ function laneAdvance(car,s,dt,g,other,weather){
  const sx=Math.sin(p.yaw),sz=Math.cos(p.yaw)
  function follow(x,z,r){
    const dx=x-p.x,dz=z-p.z,along=dx*sx+dz*sz
-   if(along>0&&along<40&&Math.abs(dx*sz-dz*sx)<1.15+r)gap=Math.min(gap,along-3-r-room)
+   if(along>0&&along<40&&Math.abs(dx*sz-dz*sx)<1.15+Math.min(r,1.12))gap=Math.min(gap,along-3-r-room)
  }
  if(g.passenger61==null||g.passenger61<0)follow(g.x,g.z,g.drive?2.36:.46)
  for(const o of other)if(o!==car&&o.id)follow(o.pose.x,o.pose.z,2.35)
@@ -258,7 +263,7 @@ function laneAdvance(car,s,dt,g,other,weather){
  car.indicator=p.turn<Math.max(8,1.8*car.speed)?-1:0
  const dx=Math.min(Math.max(0,gap),dt*car.speed)
  car.metres+=dx
- lanePose(s,car.metres,p)
+ lanePose(s,car.metres,p,car.lane07||0)
  return dx
 }
 // Direct mapped, bounded cache. A change in either map invalidates even

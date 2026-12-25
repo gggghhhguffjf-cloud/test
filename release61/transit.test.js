@@ -21,7 +21,7 @@ for (const line of grid.transitLines){
  assert.equal(parked.x,65)
  console.log('Service',line.id,'serves',stops.size,'stops, arrivals',peak)
 }
-for(const [coord,vertical,lanes] of [[-600,true,8],[1710,false,8],[1410,false,6],[0,true,6],[600,true,4],[300,true,2]]){
+for(const [coord,vertical,lanes] of [[-600,true,8],[1710,false,8],[1410,false,6],[0,true,8],[600,true,6],[300,true,4]]){
  assert.equal(grid.laneCount(coord,vertical),lanes)
  assert.equal(grid.roadWidth(coord,vertical),lanes*3.5+2)
 }
