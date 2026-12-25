@@ -458,42 +458,44 @@ function coach61(color, env, kind = 'sedan', live = false) {
 
   root.userData.paint = body
   // Front fascia and lighting signatures. Recessed grille with a double contour.
-  const gl = tracker ? 0.554 : luxury ? 0.575 : sport ? 0.346 : 0.503
-  const gw = tracker ? 1.207 : luxury ? 0.915 : sport ? 1.343 : 0.963
-  const gh = tracker ? 0.384 : luxury ? 0.411 : sport ? 0.178 : 0.247
-  box(chrome, 0, gl, 2.253, gw + 0.059, gh + 0.049, 0.067)
-  box(black, 0, gl, 2.29, gw, gh, 0.022)
-  for (let i = -2; i <= 2; i++)
-    box(
-      luxury ? metal : chrome,
-      0,
-      gl + gh * i * 0.19,
-      2.307,
-      gw - 0.015,
-      0.011,
-      0.018,
-    )
-  if (luxury)
-    for (let i = -6; i <= 6; i++)
-      box(metal, i * 0.067, gl, 2.317, 0.017, gh, 0.014)
-  if (tracker) {
-    box(metal, 0, 0.646, 2.316, 1.252, 0.043, 0.021)
-    for (const s of [-1, 1]) {
-      box(gold, 0, s === 1 ? 0.651 : 0.817, s * 2.336, 0.225, 0.047, 0.022)
-      box(gold, 0, s === 1 ? 0.651 : 0.817, s * 2.339, 0.092, 0.087, 0.024)
+  // Individually tapered intake surrounds, upper bridge and inset mesh.
+  const grilleW=flat?.838:kind==='touring'?1.452:sport?1.363:tracker?1.27:high?1.22:kind==='hatch'?.821:luxury?1.24:1.024
+  const upper=flat?.682:kind==='touring'?.816:high?.736:sport?.666:.693
+  const low=flat?.417:sport?.256:high?.291:.337
+  const taper=flat?.93:kind==='touring'?.92:sport?.94:luxury?.76:.708
+  function fascia(material,outline,depth){
+    const geo=new T.BufferGeometry(),positions=[0,0,0],tr=[]
+    for(const [x,y] of outline){positions.push(x,y,0);positions[0]+=x/outline.length;positions[1]+=y/outline.length}
+    for(let j=0;j<outline.length;j++)tr.push(0,j+1,(j+1)%outline.length+1)
+    geo.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+    geo.setIndex(tr);geo.computeVertexNormals()
+    return mesh(geo,material,0,0,depth)
+  }
+  function opening(mat,w,b,t,z){
+    const x=w*.5,r=x*taper
+    return fascia(mat,[[-r+.044,b],[r-.044,b],[r,b+.02],[x,(b+t)*.5+.031],[x-.03,t-.025],
+      [x*.79,t],[-x*.79,t],[-x+.03,t-.025],[-x,(b+t)*.5+.031],[-r,b+.02]],z)
+  }
+  opening(metal,grilleW+.034,low-.018,upper+.018,2.288)
+  opening(black,grilleW,low,upper,2.294)
+  const rows=flat?3:high?7:sport?4:5
+  for(let j=0;j<rows;j++){
+    const u=(j+.5)/rows
+    box(luxury?metal:chrome,0,low+(upper-low)*u,2.297,grilleW*(taper+(1-taper)*Math.sin(Math.PI*u))-.083,luxury?.012:.009,.012)
+  }
+  if(live&&!flat)for(let j=-7;j<=7;j++)box(chrome,grilleW*taper*j/16,(low+upper)/2,2.296,.008,upper-low-.022,.009)
+  const bridge=low+(upper-low)*(flat?.84:sport?.96:.734)
+  box(sport?body:metal,0,bridge,2.308,grilleW+.084,flat?.039:.049,.023)
+  // Two interlocking, slanted bars with a raised metallic rim on both ends.
+  function badge(sign,y,size){
+    for(const [mat,scale,d] of [[metal,size,2.342],[gold,size*.827,2.348]]){
+      const o=fascia(mat,[[-.047,-.05],[.047,-.05],[.047,-.023],[.112,-.023],[.133,.023],
+        [.047,.023],[.047,.05],[-.047,.05],[-.047,.023],[-.112,.023],[-.133,-.023],[-.047,-.023]],d*sign)
+      o.scale.setScalar(scale);o.position.y=y;if(sign<0)o.rotation.y=Math.PI
     }
   }
-  if (kind === 'rally')
-    for (const x of [-0.31, -0.115, 0.115, 0.31]) {
-      mesh(
-        new T.CylinderGeometry(0.097, 0.097, 0.065, 12),
-        black,
-        x,
-        0.742,
-        2.31,
-      ).rotation.x = Math.PI * 0.5
-      mesh(new T.CircleGeometry(0.077, 12), white, x, 0.742, 2.348)
-    }
+  badge(1,bridge,flat?.755:high?1.13:.957)
+  badge(-1,flatbed?.95:.749,.744)
   const spokes =
     {
       classic: 3,
@@ -506,8 +508,8 @@ function coach61(color, env, kind = 'sedan', live = false) {
       pickup: 3,
     }[kind] || 5
   for (const s of [-1, 1]) {
-    const a = tracker ? 0.727 : sport ? 0.66 : 0.702
-    const span = tracker ? 0.34 : sport ? 0.519 : 0.43
+    const a=flat?.696:kind==='touring'?.789:high?.757:sport?.681:.699
+    const span=flat?.364:high?.334:sport?.532:.402
     const lamp = (m, x, y, z, w, h, d, r = 0) => {
       const o = box(m, s * x, y, z, w, h, d)
       o.rotation.y = s * 0.314
@@ -522,7 +524,7 @@ function coach61(color, env, kind = 'sedan', live = false) {
         oval(glass,s*x,a-.008,2.284-j*.037,.047,.034,.029)
       }
       for(let i=0;i<4;i++)lamp(chrome,.729,.312+i*.036,2.273,.189,.012,.02)
-      if(tracker)for(let i=0;i<8;i++)box(chrome,s*(.04+i*.072),.54,2.304,.009,.33,.011)
+
     }
     lamp(chrome, 0.694, a, 2.191, span + 0.044, 0.142, 0.099, 0.113)
     lamp(white, 0.694, a + 0.016, 2.248, span, 0.032, 0.021, 0.113)
@@ -552,17 +554,19 @@ function coach61(color, env, kind = 'sedan', live = false) {
     }
     if (kind === 'gt' || kind === 'wagon')
       box(red, s * 0.377, 0.747, -2.31, 0.757, 0.019, 0.025)
-    if (kind === 'classic' || kind === 'roadster')
-      for (let x of [0.57, 0.76]) {
-        mesh(
-          new T.CylinderGeometry(0.098, 0.099, 0.106, 14),
-          chrome,
-          s * x,
-          0.682,
-          2.218,
-        ).rotation.x = Math.PI / 2
-        mesh(new T.CircleGeometry(0.076, 14), white, s * x, 0.682, 2.275)
-      }
+    if(flat||kind==='classic'||kind==='taxi'||kind==='patrol'){
+      lamp(metal,.714,a,2.224,span+.022,flat?.177:.128,.043)
+      lamp(white,.714,a,2.261,span-.034,flat?.123:.078,.012)
+      lamp(indicator[(s+1)/2],.863,a,2.22,.049,.113,.035)
+    }
+    if(high||kind==='hatch') {
+      trim(rear,[s*.802,.759,-2.286],[s*(width-.126),edge-.047,tail-.038],.085,.092)
+      trim(red,[s*.811,.72,-2.328],[s*(width-.11),edge-.053,tail-.072],.035,.048)
+    }
+    if(luxury||sport){
+      lamp(white,.737,a+.047,2.249,.369,.014,.026,.03)
+      lamp(white,.894,a+.019,2.184,.013,.083,.026)
+    }
     box(rear, s * 0.648, 0.716, -2.246, 0.459, 0.151, 0.101).rotation.y =
       -s * 0.17
     for (const y of [0.672, 0.747])
@@ -708,20 +712,15 @@ function coach61(color, env, kind = 'sedan', live = false) {
     ctx.fillStyle = ctx.strokeStyle = '#151819'
     ctx.lineWidth = 7
     ctx.strokeRect(5, 5, 438, 88)
-    ctx.font = 'bold 74px Arial'
-    ctx.fillText(
-      ['А 824 МР', 'Т 241 АС', 'В 395 ЕА', 'К 515 СК', 'Н 376 АО', 'С 256 АА'][
-        ['sedan', 'taxi', 'hatch', 'van', 'suv', 'patrol'].indexOf(kind)
-      ] || 'А 824 МР',
-      21,
-      76,
-      304,
-    )
-    ctx.fillRect(332, 6, 4, 84)
-    ctx.font = 'bold 45px Arial'
-    ctx.fillText('08', 363, 57)
-    ctx.font = 'bold 18px Arial'
-    ctx.fillText('АЙСУ', 364, 79)
+    ctx.fillStyle='#192229';ctx.font='bold 59px Arial'
+    ctx.fillText(['01','10','20','30','40','50','60','70','80','90','95'][id%11],10,72,73)
+    ctx.fillRect(92,8,4,82)
+    ctx.font='bold 63px Arial'
+    ctx.fillText('ABCEFKLMPSTUVXYZH'[id]+' '+(104+id*47)+' '+'AKBCDLMNORPSTVXZH'[id],109,73,265)
+    for(const [y,c] of [[13,'#2587bf'],[24,'#fafafa'],[35,'#319344']]){
+      ctx.fillStyle=c;ctx.fillRect(390,y,42,10)
+    }
+    ctx.fillStyle='#1466af';ctx.font='bold 26px Arial';ctx.fillText('UZ',390,75)
     const plateTex = new T.CanvasTexture(c)
     plateTex.colorSpace = T.SRGBColorSpace
     plateTex.anisotropy = 4
