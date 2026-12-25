@@ -1742,3 +1742,17 @@ sub("                fore.rotation.z = -s * 0.26;\n            }\n            el
             }
             else if (role === 'exercise')""")
 p.write_text(s)
+
+uz=Path('release61/uz')
+(assets/'face.webp').write_bytes((uz/'otabek.webp').read_bytes())
+sub('function portrait(head, face, body) {',(uz/'landmarks.js').read_text()+'\nfunction portrait(head, face, body) {')
+span('            (x -\n                (x - c) *','        ];\n    });\n    const points = front.', '            ...uv07(x,y),\n')
+sub('                x / 1254,\n                y / 1254,','                ...uv07(x,y),')
+sub('                (s < 0 ? 303 : 962) / 1254 + s * Math.cos(a) * 0.019 * h,\n                y / 1254,',"""                (s < 0 ? 255 : 1020) / 1254 + s * Math.cos(a) * 0.022 * h,
+                (548+v*256) / 1254,""")
+sub('0.034 + (xyz[3 * i + 1] - 413) * 0.00061','0.022 + (xyz[3 * i + 1] - 413) * 0.00011')
+sub('abs(st05.x-.514)-.112,st05.y-.447','abs(st05.x-.498)-.125,st05.y-.479')
+sub('abs(st05.x-.51)-.142,st05.y-.533','abs(st05.x-.496)-.151,st05.y-.579')
+vsub('w*.15,h*.025,w*.7,h*.9','w*.125,h*.005,w*.75,h*.965')
+venue05.write_text(venue6)
+p.write_text(s)
