@@ -1935,3 +1935,7 @@ sub('    const cabins = [];',(pace/'wheel.js').read_text()+"""
 span('        const q = i === 0 ? cabin : cabin.clone();','    }\n    rim.build();','')
 span('        for (let i = 0; i < cabins.length; i++)','        boats.forEach((a, i) => {','        if(harbour.visible)turn08(spin)\n')
 p.write_text(s)
+
+sub('        m.userData.static61 = !sectionId','''        m.userData.static61 = !sectionId
+        m.userData.pool08 = !sectionId && geo === cube && !mat.transparent''')
+p.write_text(s)
