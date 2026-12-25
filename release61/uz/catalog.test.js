@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict')
+const models=require('./fleet.json'), {catalog}=require('../catalog')
+assert.equal(catalog.length,15)
+const ids=new Map(Object.entries(models).map(([key,[i,title]])=>[i,[title,key]]))
+for(const m of catalog){
+ const [name,key]=ids.get(m.k)
+ assert.equal(name,m.name)
+ assert(name.startsWith('Chevrolet '))
+ assert(m.k===4?m.cost===0:m.cost>0)
+ assert.equal(models[key].length,11)
+ assert(models[key].slice(2).every(Number.isFinite))
+}
+assert.equal(ids.size,16)
+assert(!ids.has(11)&&ids.has(8)&&ids.has(12))
+assert.equal(ids.get(4)[0],'Chevrolet Tracker II')
+assert.equal(ids.get(8)[0],ids.get(0)[0])
+assert.equal(new Set(catalog.map(v=>v.name)).size,15)
+console.log('15 distinct Chevrolet entries + YPX, legacy slots, prices and Tracker matched')

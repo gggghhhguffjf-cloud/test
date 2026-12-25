@@ -1788,3 +1788,12 @@ sub('    skin.roughness=.58',"""    // The back atlas has a grey margin behind t
     skin.roughness=.64""")
 sub('    skin.bumpScale=.011','    skin.bumpScale=.006')
 p.write_text(s)
+
+import json
+fleet07=json.loads((uz/'fleet.json').read_text())
+roadNames07=['Мотоцикл']*17
+for i,name,*_ in fleet07.values():
+ roadNames07[i]=name+(' · такси' if i==0 else ' · YPX' if i==8 else '')
+span('exports.typesRu=[','exports.colors = [','exports.typesRu='+json.dumps(roadNames07,ensure_ascii=False)+';\n')
+s=s.replace('Красивый у тебя седан.', 'Красивая у тебя Chevrolet.')
+p.write_text(s)
