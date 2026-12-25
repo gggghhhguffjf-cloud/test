@@ -66,6 +66,11 @@ jobs:
           node release61/craft/dynamics.test.js
           node release61/craft/impacts.test.js
           node release61/craft/street.test.js
+          node release61/uz/portrait.test.js
+          node release61/uz/catalog.test.js
+          node release61/uz/central.test.js
+          node release61/uz/routes.test.mjs
+          node release61/uz/region.test.js
           node release61/visibility.test.js
           node release61/transit.test.js
           node release61/household.test.js
@@ -127,7 +132,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [apartment-test, campaign, shift, deliveries, pub-browser, exploration, legacy-browser, avenue-browser, coach-browser, garden-browser, harbour-browser, lights-browser, factions, craft-browser]
+        scenario: [apartment-test, campaign, shift, deliveries, pub-browser, exploration, legacy-browser, avenue-browser, coach-browser, garden-browser, harbour-browser, lights-browser, factions, craft-browser, uz-views]
     runs-on: ubuntu-latest
     timeout-minutes: 32
     steps:

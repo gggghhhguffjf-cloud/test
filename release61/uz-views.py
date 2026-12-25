@@ -41,7 +41,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
         drivers:traffic.filter(v=>!!v.rider).length,n:traffic.length}
   }''')
   print(report['traffic'],flush=True)
-  assert len(report['traffic']['lanes'])==4
+  assert set(report['traffic']['lanes'])=={1.4,-1.4,4.2,-4.2}
+  assert not any(report['traffic']['intersections']),report['traffic']['intersections']
   assert report['traffic']['drivers']==report['traffic']['n']
   assert all(m.startswith('Chevrolet ') for m in report['traffic']['models'])
   assert len(report['traffic']['models'])>=12
