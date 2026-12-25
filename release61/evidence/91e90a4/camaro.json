@@ -1,0 +1,37 @@
+{
+  "errors": [],
+  "revision": "91e90a4d19b777720f64c3e222fd148bf1d3792b",
+  "placed": {
+    "street_lamp_01": 41,
+    "painted_wooden_bench": 33,
+    "outdoor_table_chair_set_01": 4,
+    "CoffeeCart_01": 1,
+    "fire_hydrant": 8,
+    "metal_trash_can": 5,
+    "barrel_03": 4,
+    "rock_09": 18,
+    "wooden_crate_01": 10,
+    "planter_box_01": 6,
+    "flower_gazania": 30,
+    "bronze_whale_statue": 2,
+    "bronze_ray_statue": 2,
+    "horse_statue_01": 1,
+    "concrete_cat_statue": 1
+  },
+  "moving": true,
+  "driver": 0.405,
+  "wheels": 4,
+  "name": "Chevrolet Camaro",
+  "glass": 0.192,
+  "dent": 0.3843773603439331,
+  "repair": 0,
+  "cracked": true,
+  "purchase": [
+    855,
+    1
+  ],
+  "portrait": [
+    390,
+    844
+  ]
+}

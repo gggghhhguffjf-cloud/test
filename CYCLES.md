@@ -1,5 +1,30 @@
 # Журнал обновлений «Тихого берега»
 
+## Цикл 07 · Автомобили Chevrolet, дороги и Отабек · 25 декабря 2026 года
+
+[Играть](https://tihiy-bereg-aysu.onrender.com/?v=91e90a4) · [Код](https://github.com/gggghhhguffjf-cloud/test/tree/91e90a4) · [Проверки](https://github.com/gggghhhguffjf-cloud/test/actions/runs/51747290539)
+
+Стартовый автомобиль Отабека — [Chevrolet Tracker II](release61/evidence/91e90a4/driver.png). В [автопарке](release61/evidence/91e90a4/fleet.webp) 15 моделей, включая Spark, Damas, Labo, Gentra и Malibu 2. Для такси и патруля YPX есть два варианта Cobalt. У автомобилей разные размеры, окна, оформление решётки и салона. Это авторские игровые приближения к серийным моделям. Несколько седанов используют общие элементы кузова. Мотоцикл, автобусы и трамваи оставили без замены.
+
+У [Отабека](release61/evidence/91e90a4/front.png) новая текстура лица по последнему снимку, уточнённый [профиль](release61/evidence/91e90a4/side.png), тёмные волосы и родинка под губой. Сходство в профиль приблизительное. Сохранены одежда, управление и прежние анимации.
+
+На [основных улицах центра](release61/evidence/91e90a4/boulevard.png) теперь по две полосы в каждую сторону. На дорогах региональной сетки от четырёх до восьми полос суммарно. У общественного транспорта сохранены остановки и выделенные полосы. Некоторым второстепенным проездам оставили прежнюю ширину.
+
+При загрузке прежнего сохранения собственность игрока переходит к моделям с теми же идентификаторами. Покупать их заново не нужно. Если личная машина оставалась на исходном парковочном месте, при загрузке пешком она переместится в обустроенный карман.
+
+| № | Этап | Коммит |
+|---|---|---|
+| 1 | Портрет Отабека по новому снимку и привязка черт лица к 3D-голове | [bf59e03](https://github.com/gggghhhguffjf-cloud/test/commit/bf59e03) |
+| 2 | Новый профиль, тёмные волосы, тон шеи и портрет в журнале | [2271b10](https://github.com/gggghhhguffjf-cloud/test/commit/2271b10) |
+| 3 | Каталог Chevrolet для Узбекистана с сохранением 15 ключей собственности | [ea8bfd9](https://github.com/gggghhhguffjf-cloud/test/commit/ea8bfd9) |
+| 4 | Кузова Cobalt, Spark, Damas, Labo и остальных моделей, такси и патруль | [814d6d2](https://github.com/gggghhhguffjf-cloud/test/commit/814d6d2) |
+| 5 | Решётки, шильдики, оптика и игровые номера UZ | [8b86adf](https://github.com/gggghhhguffjf-cloud/test/commit/8b86adf) |
+| 6 | Chevrolet в потоке, на парковках и в гараже, посадка слева и камера Camaro | [9b4d8dc](https://github.com/gggghhhguffjf-cloud/test/commit/9b4d8dc) |
+| 7 | Четыре полосы в центре, бордюры, светофоры, переходы, карта и стоянки | [6292a2c](https://github.com/gggghhhguffjf-cloud/test/commit/6292a2c) |
+| 8 | Двенадцать маршрутов в центре, свободные парковки и посадка под низкой крышей | [9e37c4b](https://github.com/gggghhhguffjf-cloud/test/commit/9e37c4b) |
+| 9 | Сеть из 4, 6 и 8 полос, северный подъезд и отдельные траектории по региону | [89837d0](https://github.com/gggghhhguffjf-cloud/test/commit/89837d0) |
+| 10 | Регрессии портрета, Chevrolet, парковки и полос в Chromium и CI | [91e90a4](https://github.com/gggghhhguffjf-cloud/test/commit/91e90a4) |
+
 ## Цикл 06 · Детали города и движение · 24 декабря 2026 года
 
 [Играть](https://tihiy-bereg-aysu.onrender.com/?v=9c88ff5) · [Код](https://github.com/gggghhhguffjf-cloud/test/tree/9c88ff5) · [Проверки](https://github.com/gggghhhguffjf-cloud/test/actions/runs/51474280502)

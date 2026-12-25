@@ -1,0 +1,96 @@
+{
+  "revision": "91e90a4d19b777720f64c3e222fd148bf1d3792b",
+  "url": "https://tihiy-bereg-aysu.onrender.com/?v=91e90a4",
+  "checks": [
+    {
+      "file": "index.html",
+      "bytes": 4215,
+      "sha256": "b2caab5f25670ea9d190a6b1e80dc449eae706220aac3d9e511f210e01a2deb2"
+    },
+    {
+      "file": "assets/models/vehicle48.js",
+      "bytes": 377417,
+      "sha256": "02d70cdf909e89245535a4c46517591b09a2cc09989fb641e12696c39eb0a5b0"
+    },
+    {
+      "file": "assets/region49.js",
+      "bytes": 12583,
+      "sha256": "5f6570c15e586603e55db46fb6473d5a643a2594eb54c3f92c95486b07606a78"
+    },
+    {
+      "file": "assets/life50.js",
+      "bytes": 52498,
+      "sha256": "a68c875f818e80abbf5f41f2447288451d5c74cdfa4cbf8a6966bb50983c6f91"
+    },
+    {
+      "file": "assets/lights05.js",
+      "bytes": 22618,
+      "sha256": "29925b189e9dccfefb2b11e3485de586899306f1b658f069ffe5ed9d49c5f7de"
+    },
+    {
+      "file": "assets/places60.js",
+      "bytes": 39583,
+      "sha256": "af049561bc5d7a6cc43ea3384ec934d23339e3b77006d49fc9879e9559db894e"
+    },
+    {
+      "file": "assets/perf-diagnostics.js",
+      "bytes": 8733,
+      "sha256": "3dd15c0fbee1b83b1fb999792da523f2fb5f77a6615e74e24134bb422cc9cc58"
+    },
+    {
+      "file": "assets/vehicle61.js",
+      "bytes": 3423,
+      "sha256": "2336d483b3c44690dd34614a1827329281f499c6b18425053229f2946c7cb91e"
+    },
+    {
+      "file": "assets/fixed-clock.js",
+      "bytes": 1696,
+      "sha256": "3cd34d82ab399092c711e52a76c3056fbe2dfe47b013ce38798ab3657233edbc"
+    },
+    {
+      "file": "assets/harbour.js",
+      "bytes": 9482,
+      "sha256": "5dc9057e6dfaba3b8a7685b13c1f6f2ee4d10a122170d03ef2080259947b458f"
+    },
+    {
+      "file": "assets/grid61.js",
+      "bytes": 42614,
+      "sha256": "8137285e7704ad38074bb277d9c63b378ddc5904b64fc3aeec07217e3218f802"
+    },
+    {
+      "file": "assets/world61.js",
+      "bytes": 33695,
+      "sha256": "0de6a630747f959a6a5b7f1fa0ea47298bcf0f0f30b63f6006cc583cc11b993b"
+    },
+    {
+      "file": "assets/character61.js",
+      "bytes": 7138,
+      "sha256": "07dadea4ddffbd50de4a956c4cc74797968869abcfe72957e9e54aa91deab46e"
+    },
+    {
+      "file": "game.js",
+      "bytes": 1863956,
+      "sha256": "d6741926274c3ea9c238b739736fb5ab95eb0d7879f02d74df83a276ee425871"
+    },
+    {
+      "file": "assets/concept.bin",
+      "bytes": 1424656,
+      "sha256": "53976b98545ec7ce2758edafd7ad4c795dfbaf4da4159552439f32570e6531e9"
+    },
+    {
+      "file": "assets/harbour.bin",
+      "bytes": 3399462,
+      "sha256": "4934e93f102bdfeb915c0bcb290402db3717998e26f66557a1074703d1fa9570"
+    },
+    {
+      "file": "assets/craft.bin",
+      "bytes": 2662760,
+      "sha256": "af2b92ed913f619330998e34eb2f0ccb8c46826954ea060d3c63ac0f010e2233"
+    },
+    {
+      "file": "assets/face.webp",
+      "bytes": 214638,
+      "sha256": "649fc28c47c19b038828c5e29cab60cef033328de903131aa5fe9594bcd55a90"
+    }
+  ]
+}
