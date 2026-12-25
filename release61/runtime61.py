@@ -108,13 +108,13 @@ f.write_text(f.read_text().replace('<script src="assets/grid61.js','<script src=
 Path('release/assets/fixed-clock.js').write_bytes(Path('release61/fixed-clock.js').read_bytes())
 
 
-# Reuse the high-detail concept as a separate garage entry. Keep old keys for owned vehicles.
+# The factory resolves old keys to locally modelled Chevrolet vehicles.
 src=Path('release61')
 cars=(src/'cars.js').read_text()
 sub("function sedan(color, env, kind = 'sedan', live = false) {","""const mergeGeometries=BufferGeometryUtils_js_1.mergeGeometries;
-const coachwork="""+(src/'coachwork.json').read_text()+';\n'+cars+"""
+const coachwork="""+(src/'uz/fleet.json').read_text()+';\n'+cars+"""
 function sedan(color,env,kind='sedan',live=false){
-    if(kind!=='sedan'&&kind!=='patrol')return coach61(color,env,kind,live);""")
+    return coach61(color,env,kind,live);""")
 span('exports.catalog = [','exports.paints = [',(src/'catalog.js').read_text())
 sub("const personal = (0, car_1.sedan)(0x1f384d, env, 'sedan', true);","const personal=(0,car_1.sedan)(0x1f384d,env,'tracker',true);")
 span('exports.types = [','exports.colors = [',"""exports.types=['taxi','hatch','van','suv','tracker','pickup','rally','classic','patrol','coupe','luxe','ion','gt','wagon','touring','roadster','sedan'];

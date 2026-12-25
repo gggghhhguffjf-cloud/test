@@ -1,5 +1,4 @@
 function coach61(color, env, kind = 'sedan', live = false) {
-  if (kind==='gt' && globalThis.Harbour61?.has('gt')) return Harbour61.sport(color,env,live)
   const root = new T.Group(),
     Coat = live && (T.MeshPhysicalMaterial || globalThis.Avenue61?.coat) || T.MeshStandardMaterial,
     body = new Coat({
@@ -111,23 +110,16 @@ function coach61(color, env, kind = 'sedan', live = false) {
     root.userData.lights = (brake) => red.color.set(brake ? 0xffad92 : 0xc13b39)
     return root
   }
-  const kit = coachwork[kind],
-    tracker = kind === 'tracker',
-    sport = ['gt', 'coupe', 'roadster', 'rally'].includes(kind)
-  const luxury = ['touring', 'luxe'].includes(kind)
-  const stretch = {
-    hatch: 0.84,
-    rally: 0.86,
-    tracker: 0.935,
-    van: 1.05,
-    pickup: 1.06,
-    luxe: 1.055,
-    coupe: 0.97,
-    touring: 1.04,
-    wagon: 1.036,
-  }
-  root.scale.z = stretch[kind] || 1
-  const wheelbase = 1.445
+  // Each legacy model ID owns one set of measured section controls, in local metres.
+  const [id,name,length,height,front,rearGlass,tail,edge,width,split,nose]=coachwork[kind]||coachwork.sedan
+  const tracker=kind==='tracker',sport=kind==='gt',luxury=['luxe','touring'].includes(kind)
+  const van=kind==='van',flatbed=kind==='pickup',flat=van||flatbed
+  const high=tracker||['suv','wagon','touring'].includes(kind)
+  const longRoof=high||van||kind==='hatch'
+  root.name=name
+  root.userData.uz07={id,name,length,kind}
+  root.scale.z=length/4.69
+  const wheelbase=flat?1.536:kind==='hatch'?1.493:high?1.411:1.391
   const chrome = new T.MeshStandardMaterial({
     color: 0x383c44,
     roughness: 0.25,
@@ -219,104 +211,12 @@ function coach61(color, env, kind = 'sedan', live = false) {
     geom.computeVertexNormals()
     mesh(geom, m)
   }
-  if (kit) {
-    // Imported chassis have indexed hard edges. Keep the paint as the first
-    // deformable section. Each instance gets private buffers for collision damage.
-    const [v, batches] = kit,
-      attrs = new T.Float32BufferAttribute(v, 3)
-    for (let j = 0; j < attrs.array.length; j++) attrs.array[j] *= 0.001
-    const palette = {
-      paint: body,
-      trim: black,
-      window: glass,
-      grille: chrome,
-      metal,
-      lamp: white,
-    }
-    for (const [key, ix] of Object.entries(batches)) {
-      const geo = new T.BufferGeometry().setAttribute('position', attrs)
-      geo.setIndex(ix)
-      geo.computeVertexNormals()
-      mesh(geo, palette[key])
-    }
-    // Integrate the custom lamps with the imported nose and rear panels.
-    skin(body, [
-      [0.278, 0.861, 2.216, -2.242, 0.182],
-      [0.438, 0.892, 2.257, -2.263, 0.24],
-      [0.7, 0.884, 2.223, -2.231, 0.275],
-      [0.775, 0.784, 2.041, -2.045, 0.224],
-    ])
-    for (const s of [-1, 1]) {
-      trim(
-        chrome,
-        [0.807 * s, 0.945, 1.004],
-        [0.807 * s, 0.945, kind === 'pickup' ? -0.27 : -1.07],
-        0.034,
-        0.032,
-      )
-      if (kind !== 'pickup' && kind !== 'van')
-        trim(
-          chrome,
-          [0.797 * s, 0.954, -0.116],
-          [0.691 * s, kind === 'suv' ? 1.747 : 1.383, -0.21],
-          0.049,
-          0.079,
-        )
-    }
-    if (kind === 'pickup') {
-      box(black, 0, 0.75, -1.19, 1.48, 0.12, 1.56)
-      for (let i = -6; i <= 6; i++)
-        box(chrome, i * 0.11, 0.817, -1.2, 0.024, 0.017, 1.56)
-      for (const s of [-1, 1])
-        trim(
-          metal,
-          [0.73 * s, 1.29, -0.33],
-          [0.73 * s, 0.91, -0.94],
-          0.076,
-          0.076,
-        )
-      box(metal, 0, 1.29, -0.33, 1.52, 0.077, 0.077)
-    }
-    if (kind === 'taxi') {
-      for (let s of [-1, 1])
-        for (let j = 0; j < 10; j++)
-          box(
-            black,
-            s * 0.822,
-            0.695 + (j % 2) * 0.095,
-            (j - 5) * 0.131,
-            0.035,
-            0.09,
-            0.132,
-          )
-    }
-    if (kind === 'suv' || kind === 'touring') {
-      for (const s of [-1, 1])
-        box(
-          metal,
-          s * 0.55,
-          kind === 'suv' ? 1.87 : 1.76,
-          -0.74,
-          0.065,
-          0.061,
-          2.16,
-        )
-    }
-  } else {
-    const [height, front, rear, tail, edge, width] = {
-      tracker: [1.612, 0.102, -1.351, -2.043, 0.989, 0.938],
-      wagon: [1.525, 0.18, -1.696, -2.18, 0.931, 0.965],
-      coupe: [1.39, 0.035, -0.89, -1.926, 0.88, 0.979],
-      gt: [1.36, -0.068, -0.944, -2.135, 0.859, 0.997],
-      luxe: [1.496, 0.244, -1.07, -1.716, 0.956, 0.968],
-      hatch: [1.525, 0.312, -1.582, -2.154, 0.921, 0.913],
-      patrol: [1.48, 0.17, -1.021, -1.61, 0.953, 0.944],
-    }[kind] || [1.483, 0.125, -1.095, -1.75, 0.915, 0.936]
+  {
+    const rear=rearGlass
     const w = width,
       e = edge,
       h = height,
-      roof = w - (sport ? 0.297 : 0.203),
-      nose = sport ? 1.28 : tracker ? 1.184 : 1.045
+      roof = w - (flat?.112:high?.166:sport?.285:.212)
     skin(black, [
       [0.149, w - 0.119, 2.147, -2.16, 0.27],
       [0.227, w - 0.017, 2.279, -2.26, 0.24],
@@ -329,11 +229,11 @@ function coach61(color, env, kind = 'sedan', live = false) {
       [0.551, w - 0.015, 2.265, -2.286, 0.27],
       [0.697, w + 0.007, 2.246, -2.265, 0.269],
       [0.754, w, 2.175, -2.218, 0.224],
-      [e - 0.09, w - 0.025, sport ? 1.82 : 2.084, -2.185, 0.239],
-      [e - 0.046, w - 0.05, 1.654, -2.141, 0.272],
+      [e - 0.09, w - 0.025, flat?2.192:sport?1.82:2.084, flatbed?-.31:-2.185, 0.239],
+      [e - 0.046, w - 0.05, flat?2.14:1.654, flatbed?-.302:-2.141, 0.272],
       [e, w - 0.083, nose, tail, 0.213],
     ])
-    const rb = rear - 0.19,
+    const rb = rear - (flat?.033:.19),
       rf = front + 0.18
     skin(
       glass,
@@ -367,7 +267,7 @@ function coach61(color, env, kind = 'sedan', live = false) {
         0.086,
         0.087,
       )
-      trim(black, [a, e, -0.264], [b, h - 0.088, -0.38], 0.064, 0.108)
+      if(!flatbed)trim(black, [a, e, -0.264], [b, h - 0.088, -0.38], 0.064, 0.108)
       trim(
         body,
         [a, e - 0.018, tail + 0.132],
@@ -424,7 +324,7 @@ function coach61(color, env, kind = 'sedan', live = false) {
         0.03,
         0.031,
       )
-      if (tracker || kind === 'wagon') {
+      if (high) {
         trim(black, [a, e, -1.327], [b, h - 0.083, -1.211], 0.059, 0.084)
         box(metal, s * 0.584, h + 0.023, -0.73, 0.06, 0.053, 1.828)
         for (const z of [-1.47, 0.04])
@@ -446,9 +346,9 @@ function coach61(color, env, kind = 'sedan', live = false) {
     }
     if (sport)
       box(kind === 'gt' ? black : body, 0, 1.09, -2.12, 1.861, 0.056, 0.23)
-    if (tracker || kind === 'wagon' || kind === 'hatch')
+    if (longRoof)
       box(body, 0, h - 0.076, rb - 0.036, 1.45, 0.047, 0.31)
-    if (live)
+    if (live&&!flatbed)
       for (let i = 1; i <= 5; i++) {
         let a = i / 6
         box(
@@ -461,6 +361,41 @@ function coach61(color, env, kind = 'sedan', live = false) {
           0.016,
         )
       }
+  }
+  if (flatbed) {
+    box(black,0,.731,-1.26,1.675,.14,1.949)
+    for(let i=-7;i<=7;i++)box(chrome,i*.109,.812,-1.26,.014,.02,1.85)
+    for(const s of [-1,1]){
+      box(body,.875*s,.939,-1.281,.074,.361,1.945)
+      for(let i=0;i<3;i++)box(metal,.91*s,.835+i*.091,-1.281,.016,.023,1.884)
+      for(let i=0;i<3;i++)box(chrome,.918*s,.964,-.418-i*.855,.025,.304,.046)
+    }
+    box(body,0,.953,-2.252,1.76,.326,.065)
+    for(const x of [-.77,-.41,0,.41,.77])box(chrome,x,1.28,-.34,.032,.963,.054)
+    box(metal,0,1.767,-.34,1.59,.05,.054)
+  }
+  if(van){
+    for(const s of [-1,1]){
+      trim(black,[s*.807,edge,-1.06],[s*.817,height-.06,-1.06],.054,.08)
+      box(chrome,s*.905,.79,-.72,.043,.05,1.45)
+      box(black,s*.902,.647,-.157,.022,.56,.018)
+      for(let j=0;j<3;j++)box(chrome,s*.912,.58+.04*j,-1.99,.03,.017,.29)
+    }
+  }
+  if(kind==='taxi'||kind==='patrol'){
+    const unit=kind==='patrol'
+    box(black,0,height+.067,-.26,unit?1.08:.545,.061,.221)
+    if(unit){
+      const blue=new T.MeshBasicMaterial({color:0x2361ce})
+      for(const s of [-1,1]){
+        box(s<0?blue:red,s*.253,height+.135,-.26,.49,.092,.175)
+        box(blue,s*(width+.012),.632,.011,.036,.155,2.172)
+        box(gold,s*(width+.033),.728,.011,.022,.022,2.164)
+      }
+    }else{
+      box(gold,0,height+.14,-.26,.464,.142,.175)
+      for(let i=-4;i<=4;i++)box(black,i*.046,height+.14+.021*(i%2),-.165,.031,.041,.014)
+    }
   }
   // Upholstery and panels are folded into the same material batches as the shell.
   const heightOffset = tracker ? .038 : sport ? -.074 : kind==='van'?.086:0
@@ -660,7 +595,7 @@ function coach61(color, env, kind = 'sedan', live = false) {
         -2.316,
       ).rotation.y = Math.PI
     }
-    if (!kit) {
+    {
       box(black, s * 0.907, 1.007, 0.655, 0.188, 0.056, 0.064)
       const mirror = mesh(
         new T.SphereGeometry(1, 10, 6),
@@ -672,22 +607,22 @@ function coach61(color, env, kind = 'sedan', live = false) {
       mirror.scale.set(0.138, 0.073, 0.112)
       box(metal, s * 1.015, 1.041, 0.543, 0.181, 0.072, 0.022)
     }
-    if(live&&!kit){
-      const width=tracker?.948:sport?.982:kind==='wagon'?.966:.953
+    if(live){
+      const surface=width+.008
       for(const z of [-.98,-.203,.955]){
-        trim(black,[s*width,.331,z-.067],[s*width,.715,z],.008,.009)
+        trim(black,[s*surface,.331,z-.067],[s*surface,.715,z],.008,.009)
       }
     }
-    const side = kit ? 0.825 : tracker ? 0.948 : sport ? 0.978 : 0.943
+    const side=width+.011
     for (const z of sport || kind === 'pickup' ? [0.015] : [-0.998, 0.065]) {
       box(chrome, s * side, 0.784, z, 0.049, 0.045, 0.203)
       box(metal, s * (side + 0.017), 0.794, z, 0.047, 0.021, 0.161)
     }
-    if (!kit) box(black, s * side, 0.616, -0.284, 0.021, 0.689, 0.014)
+    if (!flatbed) box(black, s * side, 0.616, -0.284, 0.021, 0.689, 0.014)
     box(black, s * 0.91, 0.23, 0, 0.112, 0.102, 2.28)
     box(chrome, s * 0.923, 0.184, 0, 0.094, 0.051, 2.18)
     for (const z of [-wheelbase, wheelbase]) {
-      const r = sport ? 0.36 : 0.351
+      const r = flat?.307:high?.371:kind==='hatch'?.314:.344
       const arch = mesh(
         new T.TorusGeometry(
           r + 0.034,
@@ -696,8 +631,8 @@ function coach61(color, env, kind = 'sedan', live = false) {
           live ? 26 : 14,
           Math.PI * 1.18,
         ),
-        tracker || kit ? black : body,
-        s * (kit ? 0.94 : 0.964),
+        high || flat ? black : body,
+        s*(width+.019),
         0.332,
         z,
       )
@@ -709,7 +644,7 @@ function coach61(color, env, kind = 'sedan', live = false) {
       wheel.name = 'wheel'
       wheel.userData.restY = r
       root.add(wheel)
-      wheel.position.set(0.91 * s, r, z)
+      wheel.position.set((width-.045) * s, r, z)
       wheel.scale.z = 1 / root.scale.z
       function disk(m, x, rad, d) {
         mesh(
