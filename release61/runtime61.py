@@ -1807,7 +1807,6 @@ sub("if (Harbour61.has('gt')) {","{")
 sub("        const kind=special??(1+((i*3)%7));","        const kind=special??pool07[1+(i*5)%14];")
 sub('const variant = patrol ? 8 : models[12] && i===1 && j===1 ? 12 : (j + i * 3) % 8;', 'const variant = patrol ? 8 : i===1&&j===1 ? 12 : pool07[(i*2+j*7)%pool07.length];')
 sub('0x426999, 0xf9fcfc, 0x9c2724, 0x161e27, 0xdedbc9, 0xc52d16,','0xf4f4ef, 0xf9fcfc, 0xeef1f4, 0x161e27, 0xdedbc9, 0xc52d16, 0x7b8286, 0x1f272e, 0x7890a6, 0xe4e1db,')
-sub('    template.updateMatrixWorld();\n    template.traverse((o) => {','    template.updateMatrixWorld();\n    template.traverse((o) => {')
 sub('    batches.forEach((buf, i) => {',"""    root.name=template.name
     root.userData.uz07=template.userData.uz07
     batches.forEach((buf, i) => {""")
@@ -1873,4 +1872,32 @@ sub('    const { parked, solids, shadow: shadowMat, update: cityUpdate, } =',"""
         if(saved&&saved.x===-3.46&&saved.z===14.35){saved.x=4.16;saved.z=10.97}
     }
     const { parked, solids, shadow: shadowMat, update: cityUpdate, } =""")
+p.write_text(s)
+
+sub('function route(x, z, w, h, rev) {\n    const lane = rev ? -1.28 : 1.28, r = rev ? 6.8 : 4;',"""function route(x, z, w, h, rev,outer=false) {
+    const lane=(rev?-1:1)*(outer?4.2:1.4),r=6.92-lane;""")
+sub('    return { length, pos };\n}\nfunction bake(template, env)', '    return { length, pos, lane };\n}\nfunction bake(template, env)')
+span('    const paths = [\n        route(-96, 18, 192, 126, false),','    const list = [];\n    for (let j = 0; j < 9; j++)',"""    const corridors07=[[-96,18,192,126],[-48,60,96,42],[0,18,48,126]]
+    const paths=corridors07.flatMap(a=>[false,true].map(rev=>[false,true].map(outer=>{
+        const p=route(...a,rev,outer)
+        prepare(p)
+        return p
+    })))
+""")
+sub('let p = paths[i], d = ([74, 506, 5, 61, 60, 110][i] +','let p = paths[i][(i+j)%2], d = ([74, 506, 5, 61, 60, 110][i] +')
+sub('const style = (v.j + v.ix * 2) % 3;', 'const style = Math.abs(v.p.lane)<2?1+v.j%2:v.j%2;')
+# Cars with a low roof share the same leg reach but have a lower seat and reclined back.
+sub('[-.19,-.16,.04,-.01,-.11,-.08,-.18,-.19,-.19,-.24,-.19,-.124,-.24,-.14,-.052,-.22,-.23]', '[-.222,-.2,.033,-.04,-.154,-.026,-.229,-.255,-.222,-.245,-.25,-.124,-.32,-.113,-.04,-.245,-.255]')
+sub('leg.rotation.x=-1.76;calf.rotation.x=1.03;foot.rotation.x=.53','leg.rotation.x=-1.84;calf.rotation.x=.888;foot.rotation.x=.66')
+sub('torso.rotation.x=.07;arm.rotation.x=-.69;', 'torso.rotation.x=-.04;arm.rotation.x=-.81;')
+sub('local(v,.402,-.058)','local(v,.402,-.117)')
+sub('.405, seatHeight(v.kind, i === 8 ? 2 : variants[i]), -.07);','.405, seatHeight(v.kind, i === 8 ? 2 : variants[i]), -.117);')
+sub('seat: local(v, 0.405, -0.07),','seat: local(v,.405,-.117),')
+p.write_text(s)
+
+# Keep late-loaded benches and trees clear of marked bays.
+sub('tree(x, 10.6, 7 + rand() * 3','tree(x===14?16:x===27?25.65:x, 10.6, 7 + rand() * 3')
+s=s.replace('[-8.61, 10.4, -36, 27.4, 58]', '[-8.61, 8.12, -36, 24.38, 58]')
+sub('if(solids.some(q=>Math.abs(q.x-px)<q.a+2.65','''if(z===18&&a>0&&Math.abs(px+34.5)<5.6||z===102&&a<0&&Math.abs(px+61)<3.7)continue
+            if(solids.some(q=>Math.abs(q.x-px)<q.a+2.65''')
 p.write_text(s)

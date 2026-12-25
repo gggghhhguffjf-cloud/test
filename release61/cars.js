@@ -344,6 +344,10 @@ function coach61(color, env, kind = 'sedan', live = false) {
           0.018,
         )
     }
+    if(sport)for(const side of [-1,1]){
+      trim(body,[side*.699,edge-.045,tail+.082],[side*.609,h-.079,rb+.128],.237,.285)
+      trim(body,[side*.745,edge-.015,nose-.149],[side*.606,h-.073,rf-.115],.101,.114)
+    }
     if (sport)
       box(kind === 'gt' ? black : body, 0, 1.09, -2.12, 1.861, 0.056, 0.23)
     if (longRoof)
