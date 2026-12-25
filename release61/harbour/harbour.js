@@ -101,7 +101,7 @@ globalThis.Harbour61 = (() => {
   async function load(three,tex,opt) {
     T=three
     const compact = navigator.deviceMemory <= 2 || opt.res < 65
-    await Promise.all(['harbour','concept','craft'].map(k=>loadPack(k,tex.env,compact)))
+    await Promise.all(['harbour','craft'].map(k=>loadPack(k,tex.env,compact)))
   }
   function place(put,name,x,y,z,w,h,d,yaw=0,parent) {
     const model = library.get(name)
@@ -113,89 +113,6 @@ globalThis.Harbour61 = (() => {
     counts[name]=(counts[name]||0)+1
     return true
   }
-  // The original three-seat design has its driving position on the centre line.
-  function sport(color,env,live) {
-    const model=library.get('gt')
-    const car=new T.Group(), axles=new Map()
-    car.name='Buran GT'
-    const finish=(color,roughness,metalness,extra={})=>new T.MeshStandardMaterial({
-      color,roughness,metalness,envMap:env,envMapIntensity:.87,...extra
-    })
-    const lamp = color => new T.MeshBasicMaterial({color})
-    const palette={
-      body:live ? new T.MeshPhysicalMaterial({color,roughness:.208,metalness:.49,clearcoat:.87,
-        clearcoatRoughness:.127,envMap:env,envMapIntensity:.93}) : finish(color,.22,.47),
-      carbon:finish(0x242a32,.23,.57), trim:finish(0x282627,.67,.12),
-      leather:finish(0x985338,.61,.025), rubber:finish(0x202123,.84,.04),
-      alloy:finish(0xd1d4d9,.2,.79), graphite:finish(0x505964,.32,.67),
-      brake:finish(0xc22917,.37,.32),mirror:finish(0xdbe8fa,.06,.93),
-      glass:finish(0x759bb1,.11,.18,{transparent:true,depthWrite:false,opacity:.22,
-        side:T.DoubleSide,forceSinglePass:true}),
-      beam:lamp(0xf7fcff),stop:lamp(0xc91308),indicatorL:lamp(0x7c321a),indicatorR:lamp(0x7c321a)
-    }
-    for (const part of model.parts) {
-      const [first,second] = part.material.split(':')
-      const key=second||first
-      let group=car
-      if (second) {
-        if (!axles.has(first)) {
-          const wheel=new T.Group(), front=first[0]==='F'
-          wheel.name='wheel'
-          wheel.position.set((first[1]==='L'?1:-1)*(front?.846:.851),.394,front?1.276:-1.593)
-          wheel.userData={restY:.394,radius:.394,front,importedWheel:true}
-          wheel.add(new T.Group())
-          car.add(wheel)
-          axles.set(first,wheel)
-        }
-        const hub=axles.get(first)
-        group=key==='brake'?hub:hub.children[0]
-        if (!part.centered) {
-          part.geo.translate(-hub.position.x,-hub.position.y,-hub.position.z)
-          part.centered=true
-        }
-      }
-      const mesh=new T.Mesh(part.geo,palette[key])
-      mesh.name=key==='glass'?'glazing':part.material
-      mesh.castShadow=mesh.receiveShadow=key!=='glass'&&!mesh.material.isMeshBasicMaterial
-      if (key==='body') mesh.userData.damageable=true
-      if (['carbon','trim','mirror','beam','stop','indicatorL','indicatorR'].includes(key)) mesh.userData.trim61=true
-      if (['beam','stop'].includes(key)) mesh.userData.light61=true
-      group.add(mesh)
-    }
-    if (live) {
-      const plate=document.createElement('canvas')
-      plate.width=448;plate.height=100
-      const ctx=plate.getContext('2d')
-      ctx.fillStyle='#edece6'
-      ctx.fillRect(0,0,448,100)
-      ctx.strokeStyle=ctx.fillStyle='#1f2426'
-      ctx.lineWidth=8;ctx.strokeRect(5,5,438,90)
-      ctx.font='bold 71px Arial';ctx.fillText('В 612 АТ',18,75,302)
-      ctx.fillRect(323,5,5,90)
-      ctx.font='bold 48px Arial';ctx.fillText('08',352,58)
-      ctx.font='bold 21px Arial';ctx.fillText('АЙСУ',351,83)
-      const map=new T.CanvasTexture(plate)
-      map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
-      const plateMat=new T.MeshStandardMaterial({map,roughness:.42,emissiveMap:map,emissive:0x565550})
-      for (const sign of [-1,1]) {
-        const geometry=new T.PlaneGeometry(.557,.128)
-        if (sign<0) geometry.rotateY(Math.PI)
-        geometry.translate(0,.498,2.237*sign)
-        const mesh=new T.Mesh(geometry,plateMat)
-        mesh.userData.plate61=mesh.userData.trim61=true
-        car.add(mesh)
-      }
-    }
-    car.userData.paint=palette.body
-    car.userData.cabin61={kind:'gt',seats:3,centre:true}
-    car.userData.lights=(brake,dir,t,day)=>{
-      palette.beam.color.setScalar(1.45-.77*day)
-      palette.stop.color.set(brake?0xff1e09:0xbb1009).multiplyScalar(brake?2.8:1+.75*(1-day))
-      palette.indicatorL.color.set(dir===-1 && t%.81<.42 ? 0xffaa08:0x7c321a)
-      palette.indicatorR.color.set(dir===1 && t%.81<.42 ? 0xffaa08:0x7c321a)
-    }
-    return car
-  }
   // ROOM_BATCHES_06
-  return {load,place,placed,sport,furnishings,inventory,has:key=>library.has(key)}
+  return {load,place,placed,furnishings,inventory,has:key=>library.has(key)}
 })()

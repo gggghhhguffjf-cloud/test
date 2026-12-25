@@ -382,20 +382,10 @@ function coach61(color, env, kind = 'sedan', live = false) {
       for(let j=0;j<3;j++)box(chrome,s*.912,.58+.04*j,-1.99,.03,.017,.29)
     }
   }
-  if(kind==='taxi'||kind==='patrol'){
-    const unit=kind==='patrol'
-    box(black,0,height+.067,-.26,unit?1.08:.545,.061,.221)
-    if(unit){
-      const blue=new T.MeshBasicMaterial({color:0x2361ce})
-      for(const s of [-1,1]){
-        box(s<0?blue:red,s*.253,height+.135,-.26,.49,.092,.175)
-        box(blue,s*(width+.012),.632,.011,.036,.155,2.172)
-        box(gold,s*(width+.033),.728,.011,.022,.022,2.164)
-      }
-    }else{
-      box(gold,0,height+.14,-.26,.464,.142,.175)
-      for(let i=-4;i<=4;i++)box(black,i*.046,height+.14+.021*(i%2),-.165,.031,.041,.014)
-    }
+  if(kind==='taxi'){
+    box(black,0,height+.067,-.26,.545,.061,.221)
+    box(gold,0,height+.14,-.26,.464,.142,.175)
+    for(let i=-4;i<=4;i++)box(black,i*.046,height+.14+.021*(i%2),-.165,.031,.041,.014)
   }
   // Upholstery and panels are folded into the same material batches as the shell.
   const heightOffset = tracker ? .038 : sport ? -.074 : kind==='van'?.086:0

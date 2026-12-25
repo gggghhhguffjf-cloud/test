@@ -1797,3 +1797,35 @@ for i,name,*_ in fleet07.values():
 span('exports.typesRu=[','exports.colors = [','exports.typesRu='+json.dumps(roadNames07,ensure_ascii=False)+';\n')
 s=s.replace('Красивый у тебя седан.', 'Красивая у тебя Chevrolet.')
 p.write_text(s)
+
+span("    const imported = globalThis.__aysuCar48?.make", '\n},\n"./city.js":', '}\n')
+span("    const models = exports.colors\n        .slice(0, 9)",'    const paths = [',"""    const models=exports.types.map((key,i)=>i===11?null:
+        bake((0,car_1.sedan)(exports.colors[i],env,key),env))
+    const pool07=[0,16,7,9,3,4,1,6,10,2,15,13,5,14,12]
+""")
+sub("if (Harbour61.has('gt')) {","{")
+sub("        const kind=special??(1+((i*3)%7));","        const kind=special??pool07[1+(i*5)%14];")
+sub('const variant = patrol ? 8 : models[12] && i===1 && j===1 ? 12 : (j + i * 3) % 8;', 'const variant = patrol ? 8 : i===1&&j===1 ? 12 : pool07[(i*2+j*7)%pool07.length];')
+sub('0x426999, 0xf9fcfc, 0x9c2724, 0x161e27, 0xdedbc9, 0xc52d16,','0xf4f4ef, 0xf9fcfc, 0xeef1f4, 0x161e27, 0xdedbc9, 0xc52d16, 0x7b8286, 0x1f272e, 0x7890a6, 0xe4e1db,')
+sub('    template.updateMatrixWorld();\n    template.traverse((o) => {','    template.updateMatrixWorld();\n    template.traverse((o) => {')
+sub('    batches.forEach((buf, i) => {',"""    root.name=template.name
+    root.userData.uz07=template.userData.uz07
+    batches.forEach((buf, i) => {""")
+sub(" if (kind===12 && globalThis.Harbour61?.has('gt')) return -.356+[0,.076,-.023,-.079][person]",'')
+sub('v.kind===12?0:.405, seatHeight', '.405, seatHeight')
+sub('v.kind===12?.15:-.07);','-.07);')
+sub('seat: v.kind===12 ? local(v,0,.15) : local(v, 0.405, -0.07),','seat: local(v, 0.405, -0.07),')
+sub("modelId===12 && Harbour61.has('gt')?local(v,0,.15):local(v, .402,-.058)",'local(v,.402,-.058)')
+sub("===12 && globalThis.Harbour61?.has('gt')","===12")
+sub('(sport?.29*fx:-.405 * rightX + .11 * fx)','(-.405 * rightX + .11 * fx)')
+sub('(sport?.29*fz:-.405 * rightZ + .11 * fz)','(-.405 * rightZ + .11 * fz)')
+span('            if (v.kind===12) {','            for (let s of [-1, 1])\n                light(s * 0.62,','            const k=(v.model.userData.uz07?.length||4.69)/4.69;\n')
+sub('strip.position.set(i * 0.95, 0.68, 0);','strip.position.set(i * .924,.668,0);')
+sub('text.position.set(i * 0.965, 0.68, 0.28);','text.position.set(i*.955,.668,.28);')
+sub('light.position.set(i * 0.275, 1.587, -0.49);','light.position.set(i*.266,1.647,-.26);')
+sub('bar.position.set(0, 1.498, -0.49);','bar.position.set(0,1.57,-.26);')
+sub('label.position.set(0, 0.805, -2.282);','label.position.set(0,.831,car.scale.z===1?-2.218:-2.302);')
+sub('float skin05=smoothstep',"""float mask07=smoothstep(.49,.69,st05.y)*(1.-smoothstep(.014,.075,pigment05.r-pigment05.b));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.48,.223,.161),mask07);
+     float skin05=smoothstep""")
+p.write_text(s)

@@ -74,8 +74,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
   report.update(photos.pop('startup'))
   for k,frame in photos.items():(out/(k+'.png')).write_bytes(base64.b64decode(frame))
   print(report,flush=True)
-  assert len(report['placed'])==15 and report['moving'] and report['driver']==0
-  assert report['name']=='Buran GT' and report['wheels']==4 and report['glass']<.24
+  assert len(report['placed'])==15 and report['moving'] and abs(report['driver']-.405)<.001
+  assert report['name']=='Chevrolet Camaro' and report['wheels']==4 and report['glass']<.24
   assert report['cracked'] and report['dent']>.24 and report['repair']==0
   before=p.evaluate("""()=>{const {g,state}=__qa
    Object.assign(g,{x:-3.6,z:8.5,yaw:0,tilt:.125})
