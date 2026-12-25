@@ -1989,3 +1989,32 @@ sub('    const lights = driverLights(scene, list, contact);',"""    const lights
         m.onAfterRender=clear08
     }""")
 p.write_text(s)
+
+sub('    const env = tex.env, blocks = [];','    const env = tex.env, blocks = [];scene.userData.facades08=[];')
+sub('            solid(x, z, w, d, height);','''            solid(x, z, w, d, height);
+            scene.userData.facades08.push({x,z,w,d,h:height});''')
+p.write_text(s)
+
+# Preserve leaf counts, texture coordinates and seasonal transitions.
+i=s.index('function prototype(T, type, variant) {')
+j=s.index('function createVegetation(T, scene, foliage',i)
+before=s[i:j]
+after=before.replace("for (let j = 0; j < 8; j++)\n            for (const s of [[0, 0, .12], shape[j], shape[(j + 1) % 8]])", "for (const s of leaf08)")
+after=after.replace("const bark = meshGeometry(T, bp, bu, bc), levels = [];", """const bark = meshGeometry(T, bp, bu, bc), levels = [],leaf08=[[0,0,.12],...shape]""")
+after=after.replace("levels.push(meshGeometry(T, p.slice(), u.slice(), c.slice()));","""{
+             const ring=i<420?[0,2,4,6]:i<1350?[0,1,2,4,6,7]:[0,1,2,3,4,5,6,7]
+             const geo=new T.BufferGeometry(),idx=[]
+             for(let k=0;k<=i;k++)for(let j=0;j<ring.length;j++)
+                idx.push(k*9,k*9+1+ring[j],k*9+1+ring[(j+1)%ring.length])
+             for(const [name,a,size] of [['position',p,3],['uv',u,2],['color',c,3]])
+               geo.setAttribute(name,new T.Float32BufferAttribute(a,size))
+             geo.setIndex(idx)
+             geo.userData.leafStride08=ring.length*3
+             geo.computeVertexNormals()
+             geo.computeBoundingSphere()
+             levels.push(geo)
+            }""")
+assert after.count('leaf08')==2
+sub(before,after)
+sub('geo.setDrawRange(0, Math.floor(geo.attributes.position.count / 24 * (1 - climate.dormant * .87)) * 24);','geo.setDrawRange(0, Math.floor(geo.attributes.position.count / 9 * (1 - climate.dormant * .87)) * geo.userData.leafStride08);')
+p.write_text(s)

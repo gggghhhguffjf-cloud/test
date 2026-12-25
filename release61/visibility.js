@@ -8,6 +8,44 @@ function cityVisibility(T,scene,camera) {
   let dirty=false,full=true
   // Test the support vertices once per block. A group wholly in the
   // frustum can be submitted without checking its instances separately.
+  // Open venues never occlude a sector. For opaque facades test a sphere
+  // against all four edge planes before rejecting it. Inset the rectangle
+  // so a window seam or the top of a parapet never hides a visible fragment.
+  const candidates=[],walls=scene.userData.facades08||[]
+  const eye=new T.Vector3(),tmp=new T.Sphere()
+  function planes(c){
+    candidates.length=0
+    eye.setFromMatrixPosition(c.matrixWorld)
+    for(const q of walls){
+      const dx=q.x-eye.x,dz=q.z-eye.z
+      if(dx*dx+dz*dz>110*110)continue
+      tmp.center.set(q.x,q.h*.5,q.z);tmp.radius=Math.hypot(q.w,q.d,q.h)*.5
+      if(!frustum.intersectsSphere(tmp))continue
+      function face(vertical,along,lateral,depth,width){
+        const offset=Math.abs(along)-depth*.5+.085
+        if(offset<.35)return
+        const edge=width*.5-.18
+        const l=(lateral-edge)/offset,r=(lateral+edge)/offset
+        const b=(.08-eye.y)/offset,t=(q.h-.12-eye.y)/offset
+        candidates.push({vertical,sign:Math.sign(along),offset,l,r,b,t,
+          left:Math.sqrt(1+l*l),right:Math.sqrt(1+r*r),bottom:Math.sqrt(1+b*b),top:Math.sqrt(1+t*t)})
+      }
+      face(true,dz,dx,q.d,q.w);face(false,dx,dz,q.w,q.d)
+    }
+    candidates.sort((a,b)=>a.offset-b.offset)
+    if(candidates.length>12)candidates.length=12
+  }
+  function blocked(x,y,z,r){
+    x-=eye.x;y-=eye.y;z-=eye.z
+    for(let i=0;i<candidates.length;i++){
+      const f=candidates[i],along=f.sign*(f.vertical?z:x)
+      if(along-r<=f.offset)continue
+      const side=f.vertical?x:z
+      if(side-along*f.l>f.left*r&&along*f.r-side>f.right*r&&
+         y-along*f.b>f.bottom*r&&along*f.t-y>f.top*r)return true
+    }
+    return false
+  }
   function classify(box){
     let inside=1
     for(let i=0;i<6;i++){
@@ -33,6 +71,16 @@ function cityVisibility(T,scene,camera) {
     }
     // Keep the original painter order. An unchanged visible prefix needs no
     // WebGL buffer upload, even when the view matrix is changing every tick.
+    const span=new Float32Array(n)
+    // Projected width of the larger face of box details, e.g. window trim.
+    if(m.geometry.type==='BoxGeometry'&&m.material.isMeshStandardMaterial){
+      for(let i=0;i<n;i++){
+        m.getMatrixAt(i,matrix)
+        const e=matrix.elements
+        const a=Math.hypot(e[0],e[1],e[2]),b=Math.hypot(e[4],e[5],e[6]),c=Math.hypot(e[8],e[9],e[10])
+        span[i]=Math.max(Math.min(a,b),Math.min(a,c),Math.min(b,c))
+      }
+    }
     const sources=new Int32Array(n)
     for(let i=0;i<n;i++)sources[i]=i
     const groups=[]
@@ -45,7 +93,7 @@ function cityVisibility(T,scene,camera) {
       }
       groups.push({start,end,box})
     }
-    return {m,n,bounds,sources,groups,matrices:m.instanceMatrix.array.slice(),colors:m.instanceColor.array.slice()}
+    return {m,n,bounds,sources,groups,span,matrices:m.instanceMatrix.array.slice(),colors:m.instanceColor.array.slice()}
   }
   // Dense street furniture has short instance lists but thousands of triangles per object.
   const harbour=m=>m.material.name?.startsWith('harbour/')
@@ -154,9 +202,11 @@ function cityVisibility(T,scene,camera) {
       if(!dirty&&!full&&vp.equals(last)){stats.updated=0;submit(false);return}
       last.copy(vp)
       frustum.setFromProjectionMatrix(vp)
+      planes(c)
     }
     stats.submitted=stats.updated=stats.skippedGroups=stats.acceptedGroups=stats.sphereTests=0
-    for(const {m,n,bounds,sources,groups,matrices,colors} of batches.values()){
+    const projection=c.isPerspectiveCamera&&r.domElement?.height?c.projectionMatrix.elements[5]*r.domElement.height*.5:Infinity
+    for(const {m,n,bounds,sources,groups,span,matrices,colors} of batches.values()){
       const mm=m.instanceMatrix,mc=m.instanceColor
       let dst=0,first=n,end=0
       for(const group of groups){
@@ -169,6 +219,14 @@ function cityVisibility(T,scene,camera) {
             sphere.center.fromArray(bounds,i*4)
             sphere.radius=bounds[i*4+3]
             if(!frustum.intersectsSphere(sphere))continue
+          }
+          if(!all){
+            const a=i*4,x=bounds[a],y=bounds[a+1],z=bounds[a+2],radius=bounds[a+3]
+            if(candidates.length&&blocked(x,y,z,radius))continue
+            if(span[i]&&Number.isFinite(projection)){
+              const clipW=x*vp.elements[3]+y*vp.elements[7]+z*vp.elements[11]+vp.elements[15]
+              if(clipW>85&&span[i]*projection<.43*(clipW-radius))continue
+            }
           }
           if(sources[dst]!==i){
             first=Math.min(first,dst);end=dst+1
