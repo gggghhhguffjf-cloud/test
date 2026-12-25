@@ -1939,3 +1939,22 @@ p.write_text(s)
 sub('        m.userData.static61 = !sectionId','''        m.userData.static61 = !sectionId
         m.userData.pool08 = !sectionId && geo === cube && !mat.transparent''')
 p.write_text(s)
+
+# Retain authored indices when flattening traffic. UV seams and hard normals
+# remain distinct. Interleaved vertex colours stay editable for dents.
+i=s.index("function bake(template, env) {")
+j=s.index("// Oriented boxes mirror",i)
+old=s[i:j]
+new=old.replace('    template.updateMatrixWorld();','    for (const b of batches)b.indices=[];\n    template.updateMatrixWorld();')
+new=new.replace('let geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();','''const geo=o.geometry.clone(),base=buf.length/9
+        if(geo.index){
+            for(const i of geo.index.array)buf.indices.push(i+base)
+        }else for(let i=0;i<geo.attributes.position.count;++i)buf.indices.push(base+i)''')
+new=new.replace('        const opt = { vertexColors:', '        geo.setIndex(buf.indices);\n        const opt = { vertexColors:')
+assert new.count('buf.indices')==3
+sub(old,new)
+sub('exports.roadCar61=function(template,env){','exports.display08=bake;\nexports.roadCar61=function(template,env){')
+sub('let auto = (0, car_1.sedan)(0x9c3523, env);',"""let auto=require('./traffic').display08((0,car_1.sedan)(0x9c3523,env,'sedan'),env);""")
+sub("const car = (0, car_1.sedan)(0xef6432, tex.env, 'hatch');","""const car = require('./traffic').display08((0,car_1.sedan)(0xef6432,tex.env,'hatch'),tex.env);""")
+sub('const car = models.get(k) || (0, car_1.sedan)(color, env, traffic_1.types[k]);','const car = models.get(k) || (0, car_1.sedan)(color, env, traffic_1.types[k],true);')
+p.write_text(s)
