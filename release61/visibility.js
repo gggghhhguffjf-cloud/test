@@ -8,6 +8,44 @@ function cityVisibility(T,scene,camera) {
   let dirty=false,full=true
   // Test the support vertices once per block. A group wholly in the
   // frustum can be submitted without checking its instances separately.
+  // Open venues never occlude a sector. For opaque facades test a sphere
+  // against all four edge planes before rejecting it. Inset the rectangle
+  // so a window seam or the top of a parapet never hides a visible fragment.
+  const candidates=[],walls=scene.userData.facades08||[]
+  const eye=new T.Vector3(),tmp=new T.Sphere()
+  function planes(c){
+    candidates.length=0
+    eye.setFromMatrixPosition(c.matrixWorld)
+    for(const q of walls){
+      const dx=q.x-eye.x,dz=q.z-eye.z
+      if(dx*dx+dz*dz>110*110)continue
+      tmp.center.set(q.x,q.h*.5,q.z);tmp.radius=Math.hypot(q.w,q.d,q.h)*.5
+      if(!frustum.intersectsSphere(tmp))continue
+      function face(vertical,along,lateral,depth,width){
+        const offset=Math.abs(along)-depth*.5+.085
+        if(offset<.35)return
+        const edge=width*.5-.18
+        const l=(lateral-edge)/offset,r=(lateral+edge)/offset
+        const b=(.08-eye.y)/offset,t=(q.h-.12-eye.y)/offset
+        candidates.push({vertical,sign:Math.sign(along),offset,l,r,b,t,
+          left:Math.sqrt(1+l*l),right:Math.sqrt(1+r*r),bottom:Math.sqrt(1+b*b),top:Math.sqrt(1+t*t)})
+      }
+      face(true,dz,dx,q.d,q.w);face(false,dx,dz,q.w,q.d)
+    }
+    candidates.sort((a,b)=>a.offset-b.offset)
+    if(candidates.length>12)candidates.length=12
+  }
+  function blocked(x,y,z,r){
+    x-=eye.x;y-=eye.y;z-=eye.z
+    for(let i=0;i<candidates.length;i++){
+      const f=candidates[i],along=f.sign*(f.vertical?z:x)
+      if(along-r<=f.offset)continue
+      const side=f.vertical?x:z
+      if(side-along*f.l>f.left*r&&along*f.r-side>f.right*r&&
+         y-along*f.b>f.bottom*r&&along*f.t-y>f.top*r)return true
+    }
+    return false
+  }
   function classify(box){
     let inside=1
     for(let i=0;i<6;i++){
@@ -33,6 +71,16 @@ function cityVisibility(T,scene,camera) {
     }
     // Keep the original painter order. An unchanged visible prefix needs no
     // WebGL buffer upload, even when the view matrix is changing every tick.
+    const span=new Float32Array(n)
+    // Projected width of the larger face of box details, e.g. window trim.
+    if(m.geometry.type==='BoxGeometry'&&m.material.isMeshStandardMaterial){
+      for(let i=0;i<n;i++){
+        m.getMatrixAt(i,matrix)
+        const e=matrix.elements
+        const a=Math.hypot(e[0],e[1],e[2]),b=Math.hypot(e[4],e[5],e[6]),c=Math.hypot(e[8],e[9],e[10])
+        span[i]=Math.max(Math.min(a,b),Math.min(a,c),Math.min(b,c))
+      }
+    }
     const sources=new Int32Array(n)
     for(let i=0;i<n;i++)sources[i]=i
     const groups=[]
@@ -45,7 +93,7 @@ function cityVisibility(T,scene,camera) {
       }
       groups.push({start,end,box})
     }
-    return {m,n,bounds,sources,groups,matrices:m.instanceMatrix.array.slice(),colors:m.instanceColor.array.slice()}
+    return {m,n,bounds,sources,groups,span,matrices:m.instanceMatrix.array.slice(),colors:m.instanceColor.array.slice()}
   }
   // Dense street furniture has short instance lists but thousands of triangles per object.
   const harbour=m=>m.material.name?.startsWith('harbour/')
@@ -53,36 +101,112 @@ function cityVisibility(T,scene,camera) {
     if(batches.has(m)||!m.instanceColor||(m.material.transparent&&!harbour(m)))return
     let entry=cache.get(m)
     if(!entry){
-      if(m.count<(harbour(m)?2:8))return
+      if(m.count<(m.userData.pool08?1:harbour(m)?2:8))return
       entry=prepare(m);cache.set(m,entry)
     }
-    batches.set(m,entry);stats.batches=batches.size;stats.total+=entry.n
+    batches.set(m,entry);associate(entry);stats.batches=batches.size;stats.total+=entry.n
     dirty=true
   }
   function remove(m){
     const entry=batches.get(m)
     if(entry){
+      if(entry.pool){
+        const p=entry.pool
+        p.members.delete(m);p.version++;entry.pool=null
+        if(!p.members.size){
+          if(p.mesh){scene.remove(p.mesh);p.mesh.dispose()}
+          pools.delete(p.key)
+        }
+      }
       batches.delete(m);stats.batches=batches.size;stats.total-=entry.n
       dirty=true
     }
   }
-  for(const m of scene.children)if(m.userData.static61&&(m.count>=32||harbour(m)))add(m)
+  // Only opaque instances whose matrices are already in world space may
+  // share a submission. Secondary cameras and shadows keep source objects.
+  const pools=new Map(),hidden=[]
+  function associate(entry){
+    const m=entry.m
+    if(!m.userData.pool08||m.material.transparent)return
+    const key=m.geometry.uuid+'|'+m.material.uuid+'|'+Number(m.castShadow)+Number(m.receiveShadow)
+    let pool=pools.get(key)
+    if(!pool)pools.set(key,pool={key,members:new Set(),version:0})
+    pool.members.add(m)
+    entry.pool=pool
+    pool.version++
+  }
+  function restore(){
+    for(const m of hidden)m.visible=true
+    hidden.length=0
+    for(const pool of pools.values())if(pool.mesh)pool.mesh.visible=false
+  }
+  function submit(changed){
+    for(const pool of pools.values()){
+      if(pool.members.size<2)continue
+      let total=0,n=0,rebuild=changed||pool.version!==pool.cached
+      for(const m of pool.members){
+        const e=batches.get(m)
+        if(m.visible!==e.visible){e.visible=m.visible;rebuild=true}
+        if(m.visible&&m.count){total+=m.count;n++}
+      }
+      if(n<2){pool.cached=-1;continue}
+      let mesh=pool.mesh
+      if(!mesh||pool.capacity<total){
+        if(mesh){scene.remove(mesh);mesh.dispose()}
+        const src=pool.members.values().next().value
+        pool.capacity=2**Math.ceil(Math.log2(total))
+        mesh=pool.mesh=new T.InstancedMesh(src.geometry,src.material,pool.capacity)
+        mesh.setColorAt(0,new T.Color())
+        mesh.name='street batch'
+        mesh.frustumCulled=false
+        mesh.receiveShadow=src.receiveShadow
+        mesh.castShadow=src.castShadow
+        mesh.matrixAutoUpdate=false
+        scene.add(mesh)
+        rebuild=true
+      }
+      mesh.visible=true
+      mesh.count=total
+      let offset=0
+      for(const m of pool.members)if(m.visible&&m.count){
+        if(rebuild){
+          mesh.instanceMatrix.array.set(m.instanceMatrix.array.subarray(0,m.count*16),offset*16)
+          mesh.instanceColor.array.set(m.instanceColor.array.subarray(0,m.count*3),offset*3)
+        }
+        offset+=m.count
+        hidden.push(m)
+        m.visible=false
+      }
+      if(rebuild)for(const a of [mesh.instanceMatrix,mesh.instanceColor]){
+        a.clearUpdateRanges()
+        a.addUpdateRange(0,total*a.itemSize)
+        a.needsUpdate=true
+      }
+      pool.cached=pool.version
+    }
+  }
+  const after=scene.onAfterRender
+  scene.onAfterRender=function(...args){restore();after?.apply(this,args)}
+  for(const m of scene.children)if(m.userData.static61&&(m.count>=32||harbour(m)||m.userData.pool08))add(m)
   // Membership changes even when the player camera is stationary while
   // neighbouring sectors are being streamed. Cached batches can be partial.
   Object.defineProperties(stats,{attach:{value:add},detach:{value:remove}})
   const old=scene.onBeforeRender
   scene.onBeforeRender=function(r,s,c,...tail){
     old?.call(this,r,s,c,...tail)
+    if(hidden.length)restore()
     const all=c!==camera||r.shadowMap.enabled&&(r.shadowMap.autoUpdate||r.shadowMap.needsUpdate)
     if(!dirty&&all&&full)return
     if(!all){
       vp.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)
-      if(!dirty&&!full&&vp.equals(last)){stats.updated=0;return}
+      if(!dirty&&!full&&vp.equals(last)){stats.updated=0;submit(false);return}
       last.copy(vp)
       frustum.setFromProjectionMatrix(vp)
+      planes(c)
     }
     stats.submitted=stats.updated=stats.skippedGroups=stats.acceptedGroups=stats.sphereTests=0
-    for(const {m,n,bounds,sources,groups,matrices,colors} of batches.values()){
+    const projection=c.isPerspectiveCamera&&r.domElement?.height?c.projectionMatrix.elements[5]*r.domElement.height*.5:Infinity
+    for(const {m,n,bounds,sources,groups,span,matrices,colors} of batches.values()){
       const mm=m.instanceMatrix,mc=m.instanceColor
       let dst=0,first=n,end=0
       for(const group of groups){
@@ -95,6 +219,14 @@ function cityVisibility(T,scene,camera) {
             sphere.center.fromArray(bounds,i*4)
             sphere.radius=bounds[i*4+3]
             if(!frustum.intersectsSphere(sphere))continue
+          }
+          if(!all){
+            const a=i*4,x=bounds[a],y=bounds[a+1],z=bounds[a+2],radius=bounds[a+3]
+            if(candidates.length&&blocked(x,y,z,radius))continue
+            if(span[i]&&Number.isFinite(projection)){
+              const clipW=x*vp.elements[3]+y*vp.elements[7]+z*vp.elements[11]+vp.elements[15]
+              if(clipW>85&&span[i]*projection<.43*(clipW-radius))continue
+            }
           }
           if(sources[dst]!==i){
             first=Math.min(first,dst);end=dst+1
@@ -125,6 +257,7 @@ function cityVisibility(T,scene,camera) {
         stats.updated+=end-first
       }
     }
+    if(!all)submit(true)
     full=all;dirty=false
   }
   return stats

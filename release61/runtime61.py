@@ -1914,3 +1914,152 @@ corridor=corridor.replace("put(material.white,x,.035,zz,.12,.012,4);","for(const
 corridor=corridor.replace("put(material.white,xx,.039,s.z+4,4,.012,.13);","for(const lane of [-1,0,1])put(material.white,xx,.039,s.z+4+lane*2.86,4,.012,.13);")
 approach.write_text(corridor)
 p.write_text(s)
+
+pace=Path('release61/pace')
+sub('        if (face && part === \'neck\') {',"""        geo.userData.grid08=[n,rows.length-1,2]
+        if (face && part === 'neck') {""")
+sub('    geo.setIndex(ix);\n    geo.computeVertexNormals();\n    const mesh = new T.Mesh(geo, mat);',"""    geo.setIndex(ix);
+    geo.userData.grid08=[w,h,1]
+    geo.computeVertexNormals();
+    const mesh = new T.Mesh(geo, mat);""")
+sub('    head.add(hair);','    hair.geometry.userData.strands08=pieces.length;head.add(hair);')
+sub('    const faceVisibility61=portraitVisibility61(skin61,player,cam)',(pace/'mesh.js').read_text()+"""
+    const faceVisibility61=portraitVisibility61(skin61,player,cam)
+    gameplayDetail08(skin61,scene,cam,player)""")
+p.write_text(s)
+
+sub('    const cabins = [];',(pace/'wheel.js').read_text()+"""
+    const turn08=carriages08(harbour,cabin)
+    turn08(0)
+""")
+span('        const q = i === 0 ? cabin : cabin.clone();','    }\n    rim.build();','')
+span('        for (let i = 0; i < cabins.length; i++)','        boats.forEach((a, i) => {','        if(harbour.visible)turn08(spin)\n')
+p.write_text(s)
+
+sub('        m.userData.static61 = !sectionId','''        m.userData.static61 = !sectionId
+        m.userData.pool08 = !sectionId && geo === cube && !mat.transparent''')
+p.write_text(s)
+
+# Retain authored indices when flattening traffic. UV seams and hard normals
+# remain distinct. Interleaved vertex colours stay editable for dents.
+i=s.index("function bake(template, env) {")
+j=s.index("// Oriented boxes mirror",i)
+old=s[i:j]
+new=old.replace('    template.updateMatrixWorld();','    for (const b of batches)b.indices=[];\n    template.updateMatrixWorld();')
+new=new.replace('let geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();','''const geo=o.geometry.clone(),base=buf.length/9
+        if(geo.index){
+            for(const i of geo.index.array)buf.indices.push(i+base)
+        }else for(let i=0;i<geo.attributes.position.count;++i)buf.indices.push(base+i)''')
+new=new.replace('        const opt = { vertexColors:', '        geo.setIndex(buf.indices);\n        const opt = { vertexColors:')
+assert new.count('buf.indices')==3
+sub(old,new)
+sub('exports.roadCar61=function(template,env){','exports.display08=bake;\nexports.roadCar61=function(template,env){')
+sub('let auto = (0, car_1.sedan)(0x9c3523, env);',"""let auto=require('./traffic').display08((0,car_1.sedan)(0x9c3523,env,'sedan'),env);""")
+sub("const car = (0, car_1.sedan)(0xef6432, tex.env, 'hatch');","""const car = require('./traffic').display08((0,car_1.sedan)(0xef6432,tex.env,'hatch'),tex.env);""")
+sub('const car = models.get(k) || (0, car_1.sedan)(color, env, traffic_1.types[k]);','const car = models.get(k) || (0, car_1.sedan)(color, env, traffic_1.types[k],true);')
+p.write_text(s)
+
+# Two index ranges per opaque traffic surface. The complete wheels,
+# silhouette, glass and lights stay present when trim is subpixel.
+sub('    for (const b of batches)b.indices=[];', '    for (const b of batches){b.indices=[];b.detail=[]}')
+span('        if(geo.index){\n            for(const i of geo.index.array)buf.indices.push(i+base)','        geo.applyMatrix4(o.matrixWorld);',"""        const type=geo.type
+        const shape=o.geometry.parameters
+        const minor=type==='BoxGeometry'&&Math.max(o.scale.x,o.scale.y,o.scale.z)<.255||
+          type==='CylinderGeometry'&&shape.radiusTop<.10||
+          type==='SphereGeometry'&&Math.max(o.scale.x,o.scale.y,o.scale.z)<.14||
+          type==='TorusGeometry'&&shape.radius<.225
+        const dst=minor&&!m.isMeshBasicMaterial&&!m.transparent?buf.detail:buf.indices
+        if(geo.index)for(const i of geo.index.array)dst.push(i+base)
+        else for(let i=0;i<geo.attributes.position.count;++i)dst.push(base+i)
+""")
+sub('        geo.setIndex(buf.indices);','''        geo.setIndex(buf.indices.concat(buf.detail))
+        if(buf.indices.length&&buf.detail.length)geo.userData.reach08=buf.indices.length''')
+sub('    const lights = driverLights(scene, list, contact);',"""    const lights = driverLights(scene, list, contact);
+    const eye08=new T.Vector3()
+    function detail08(renderer,scene,camera,g){
+        if(!camera.isPerspectiveCamera||!g.userData.reach08)return
+        eye08.setFromMatrixPosition(this.matrixWorld)
+        const px=.5*renderer.domElement.height*camera.projectionMatrix.elements[5]
+        if(camera.position.distanceToSquared(eye08)>Math.max(14,px*.039)**2)
+            g.setDrawRange(0,g.userData.reach08)
+    }
+    function clear08(r,s,c,g){g.setDrawRange(0,Infinity)}
+    for(const v of [...list,...curb])for(const m of v.model.children)if(m.geometry?.userData.reach08){
+        m.onBeforeRender=detail08
+        m.onAfterRender=clear08
+    }""")
+p.write_text(s)
+
+sub('    const env = tex.env, blocks = [];','    const env = tex.env, blocks = [];scene.userData.facades08=[];')
+sub('            solid(x, z, w, d, height);','''            solid(x, z, w, d, height);
+            scene.userData.facades08.push({x,z,w,d,h:height});''')
+p.write_text(s)
+
+# Preserve leaf counts, texture coordinates and seasonal transitions.
+i=s.index('function prototype(T, type, variant) {')
+j=s.index('function createVegetation(T, scene, foliage',i)
+before=s[i:j]
+after=before.replace("for (let j = 0; j < 8; j++)\n            for (const s of [[0, 0, .12], shape[j], shape[(j + 1) % 8]])", "for (const s of leaf08)")
+after=after.replace("const bark = meshGeometry(T, bp, bu, bc), levels = [];", """const bark = meshGeometry(T, bp, bu, bc), levels = [],leaf08=[[0,0,.12],...shape]""")
+after=after.replace("levels.push(meshGeometry(T, p.slice(), u.slice(), c.slice()));","""{
+             const ring=i<420?[0,2,4,6]:i<1350?[0,1,2,4,6,7]:[0,1,2,3,4,5,6,7]
+             const geo=new T.BufferGeometry(),idx=[]
+             for(let k=0;k<=i;k++)for(let j=0;j<ring.length;j++)
+                idx.push(k*9,k*9+1+ring[j],k*9+1+ring[(j+1)%ring.length])
+             for(const [name,a,size] of [['position',p,3],['uv',u,2],['color',c,3]])
+               geo.setAttribute(name,new T.Float32BufferAttribute(a,size))
+             geo.setIndex(idx)
+             geo.userData.leafStride08=ring.length*3
+             geo.computeVertexNormals()
+             geo.computeBoundingSphere()
+             levels.push(geo)
+            }""")
+assert after.count('leaf08')==2
+sub(before,after)
+sub('geo.setDrawRange(0, Math.floor(geo.attributes.position.count / 24 * (1 - climate.dormant * .87)) * 24);','geo.setDrawRange(0, Math.floor(geo.attributes.position.count / 9 * (1 - climate.dormant * .87)) * geo.userData.leafStride08);')
+p.write_text(s)
+
+# A four-lane connection to the original park, including curb collision,
+# transverse cuts in the paving for the junction and lane-edge drainage.
+sub("0, 197, 10, 100, 5, 0xffffff, 0.014", "0, 197, 13.6, 100, 5, 0xffffff, 0.014")
+sub("40, 198, 90, 8, 5, 0xffffff, 0.017", "43.5, 198, 87, 12, 5, 0xffffff, 0.017")
+sub("81, 173, 8, 52, 5, 0xffffff, 0.014", "81, 173, 12, 52, 5, 0xffffff, 0.014")
+sub("ground('concrete_pavers_02', 9, 197, 3.4, 100, 3, 0xe4dfd2, 0.018);","""for(const z of [170,225])ground('concrete_pavers_02',9,z,3.4,43,3,0xe4dfd2,.018);""")
+span('    for (let z = 151; z < 245; z += 6)','    for (let z = 157; z < 244; z += 15)',"""    function markLink08(x,z,len,axis,step){
+        for(const sign of [-1,1]){
+           const strip=(a,b,w,d,c)=>box(x+(axis?a:b),.027,z+(axis?b:a),axis?w:d,.009,axis?d:w,c)
+           strip(sign*.123,len*.5,.092,len,0xffce67)
+           strip(sign*step*2,len*.5,.116,len,0xf2f0e6)
+           for(let i=2;i<len-1.25;i+=5.7)strip(sign*step,i,.112,2.51,0xf2f0e6)
+        }
+    }
+    markLink08(0,150.5,40.8,true,3.28)
+    markLink08(0,204.6,40.9,true,3.28)
+    markLink08(81,150.5,40.8,true,2.86)
+    markLink08(7.35,198,67,false,2.86)
+""")
+a=s.index('    for (let z = 157; z < 244; z += 15)')
+b=s.index('    for (let x of [-77, -22])',a)
+q=s[a:b]
+sub(q,q.replace('box(7, .032, z','if(Math.abs(z-198)>6.5)box(7.38, .032, z').replace('5.6, .09, z','7.02, .09, z').replace('5.6, z, .25','7.02, z, .25').replace('4.35, .025','6.12, .025'))
+sub('Math.abs(x) < 5 || (Math.abs(z - 198) < 4 && x >= -5 && x <= 85) || (Math.abs(x - 81) < 4 && z < 202)','Math.abs(x)<6.8 || (Math.abs(z-198)<6 && x>=0 && x<87) || (Math.abs(x-81)<6 && z<204)')
+sub('Math.abs(c.x)<5 || (Math.abs(c.z-198)<4 && c.x>=-5 && c.x<=85) || (Math.abs(c.x-81)<4 && c.z<202)','Math.abs(c.x)<6.8 || (Math.abs(c.z-198)<6 && c.x>=0 && c.x<87) || (Math.abs(c.x-81)<6 && c.z<204)')
+sub('if(z===18&&a>0&&Math.abs(px+34.5)','if(z===144&&a>0&&Math.abs(px-81)<8.7)continue\n            if(z===18&&a>0&&Math.abs(px+34.5)')
+p.write_text(s)
+
+# Profile, hairline and neck use the same portrait revision.
+sub("const asset = (f) => window.offline?.[f] || 'assets/' + f;","""const asset = (f) => window.offline?.[f] || 'assets/' + f +
+    (f==='face.webp'&&window.__aysuRevision?'?v='+window.__aysuRevision:'');""")
+sub('    return a.map((v, j) => T.MathUtils.lerp(v, b[j], (y - a[0]) / (b[0] - a[0])));',"""    const ring=a.map((v, j) => T.MathUtils.lerp(v, b[j], (y - a[0]) / (b[0] - a[0])));
+    // A softer chin transition below the lower lip. Preserve both end caps.
+    const chin=Math.sin(Math.PI*Math.max(0,Math.min(1,(y-887)/204)))
+    ring[2]*=1+.078*chin
+    return ring;""")
+sub('coord.setX(i,.712+xyz[i*3]*.00105);','coord.setX(i,.658+xyz[i*3]*.00066);')
+sub('coord.setY(i,.422+(xyz[3*i+1]-413)*.00058);','coord.setY(i,.024+(xyz[3*i+1]-451)*.00043);')
+sub('float nape=smoothstep(.114,.139,1.-vMapUv.y);','float nape=smoothstep(.102,.124,1.-vMapUv.y);')
+sub('vec3(.482,.229,.156),nape','vec3(.394,.176,.119),nape')
+sub('                color: 0xfffae9,\n                emissiveMap: face,\n                emissive: 0x4a3625,','                color: 0xfbf5f1,\n                emissiveMap: face,\n                emissive: 0x32251f,')
+sub('    face.anisotropy=4','    face.anisotropy=Math.max(4,face.anisotropy)')
+sub('    const sweep07 = x>786 ? -.33 : 1 + (786-x)*.0014;', '    const sweep07 = x>770 ? -.42 : 1.16 + (770-x)*.00165;')
+p.write_text(s)

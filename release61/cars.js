@@ -119,6 +119,38 @@ function coach61(color, env, kind = 'sedan', live = false) {
   root.name=name
   root.userData.uz07={id,name,length,kind}
   root.scale.z=length/4.69
+  // Model-specific posture: bonnet roll-off, flank inset, glass sweep,
+  // rear shoulder rise and roof camber. Cobalt taxi and YPX share a stamping.
+  const family=kind==='patrol'?'taxi':kind
+  const [drop,tuck,bow,rise,camber]=({
+    taxi:[.113,.070,.086,.064,.055],hatch:[.166,.104,.16,.103,.076],
+    van:[.021,.021,.043,.004,.029],pickup:[.025,.022,.042,.004,.027],
+    tracker:[.101,.086,.153,.11,.071],suv:[.084,.071,.129,.068,.066],
+    rally:[.119,.084,.10,.041,.053],classic:[.083,.061,.093,.035,.046],
+    coupe:[.124,.107,.152,.093,.066],luxe:[.138,.109,.195,.078,.071],
+    gt:[.061,.116,.142,.083,.041],wagon:[.096,.078,.142,.092,.061],
+    touring:[.033,.052,.086,.018,.039],roadster:[.102,.082,.14,.061,.055],
+    sedan:[.089,.074,.091,.027,.047]
+  })[family]||[.084,.07,.105,.046,.048]
+  function contour(x,y,z,roof){
+    const sx=Math.min(1,Math.abs(x)/width)
+    const hood=Math.max(0,Math.min(1,(z-.91)/1.4))
+    const stern=Math.max(0,Math.min(1,(-z-.57)/1.6))
+    const cabin=Math.max(0,Math.min(1,(y-edge+.015)/(height-edge)))
+    const shoulder=Math.min(1,Math.max(0,1-Math.abs(y-edge)*3.9))
+    const lip=Math.min(1,Math.max(0,(y-.62)*3.7))
+    if(roof){
+      y+=camber*(.84-sx*sx)*cabin
+      z+=(z>0?1:-1)*bow*(.4-sx*sx)*cabin
+    }else{
+      const perimeter=Math.max(hood,stern)
+      x*=1-tuck*perimeter**3*(.23+.26*lip)
+      y-=drop*lip*hood**1.66*(.31+.45*sx*sx)
+      z+=(-hood+.58*stern)*sx*sx*tuck*.35
+    }
+    y+=rise*shoulder*stern
+    return [x,y,z]
+  }
   const wheelbase=flat?1.536:kind==='hatch'?1.493:high?1.411:1.391
   const chrome = new T.MeshStandardMaterial({
     color: 0x383c44,
@@ -138,8 +170,8 @@ function coach61(color, env, kind = 'sedan', live = false) {
   glass.opacity = live?.192:.23
   glass.side = T.DoubleSide
   glass.forceSinglePass = true
-  glass.color.set(0x7899a8)
-  glass.metalness=.08;glass.roughness=.079;glass.envMapIntensity=.45
+  glass.color.set(0x54798b)
+  glass.metalness=.08;glass.roughness=.064;glass.envMapIntensity=.79
   const trim = (m, p, q, w, h) => {
     const a = new T.Vector3(...p),
       b = new T.Vector3(...q)
@@ -179,7 +211,8 @@ function coach61(color, env, kind = 'sedan', live = false) {
           yy+=side*wheel*.037*Math.min(1,y/.55)
           if(z>1&&y>.735)yy+=.052*(1-side)*Math.min(1,(y-.735)*6)*Math.sin((z-1)*2.53)
         }
-        pos.push(x,yy,z)
+        const roof=rows[0][0]>edge-.015
+        pos.push(...contour(x,yy,z,roof))
       }
       for (let j=0;j<4;j++){
         for(let i=0;i<steps;i++){
@@ -203,7 +236,7 @@ function coach61(color, env, kind = 'sedan', live = false) {
     const end = pos.length / 3 - n
     if (closed){
       const [height,width,front,rear]=rows.at(-1),centre=pos.length/3
-      pos.push(0,height+(height>1.17?.048:.009),(front+rear)*.5)
+      pos.push(0,height+(height>1.17?camber+.025:.009),(front+rear)*.5)
       for(let j=0;j<n;j++)indices.push(centre,end+(j+1)%n,end+j)
     }
     geom.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
@@ -229,11 +262,11 @@ function coach61(color, env, kind = 'sedan', live = false) {
       [0.551, w - 0.015, 2.265, -2.286, 0.27],
       [0.697, w + 0.007, 2.246, -2.265, 0.269],
       [0.754, w, 2.175, -2.218, 0.224],
-      [e - 0.09, w - 0.025, flat?2.192:sport?1.82:2.084, flatbed?-.31:-2.185, 0.239],
-      [e - 0.046, w - 0.05, flat?2.14:1.654, flatbed?-.302:-2.141, 0.272],
+      [e - 0.09, w - 0.025, flat?2.192:sport?1.96:kind==='hatch'?1.83:high?2.071:1.962, flatbed?-.31:-2.185, 0.239],
+      [e - 0.046, w - 0.05, flat?2.14:kind==='hatch'?1.461:high?1.82:1.548, flatbed?-.302:-2.141, 0.272],
       [e, w - 0.083, nose, tail, 0.213],
     ])
-    const rb = rear - (flat?.033:.19),
+    const rb = rear - (flat?.033:sport?.245:.19),
       rf = front + 0.18
     skin(
       glass,
@@ -379,6 +412,12 @@ function coach61(color, env, kind = 'sedan', live = false) {
     box(metal,0,1.767,-.34,1.59,.05,.054)
   }
   if(van){
+    const band=new T.MeshStandardMaterial({color:0xdd7929,roughness:.4})
+    for(const side of [-1,1]){
+       trim(band,[side*.927,.799,-1.95],[side*.927,.799,.914],.02,.062)
+       trim(black,[side*.929,.744,-1.95],[side*.929,.744,.914],.02,.033)
+       trim(band,[side*.927,.799,.914],[side*.927,.932,1.34],.022,.063)
+    }
     for(const s of [-1,1]){
       trim(black,[s*.807,edge,-1.06],[s*.817,height-.06,-1.06],.054,.08)
       box(chrome,s*.905,.79,-.72,.043,.05,1.45)
@@ -503,10 +542,10 @@ function coach61(color, env, kind = 'sedan', live = false) {
     }[kind] || 5
   for (const s of [-1, 1]) {
     const a=flat?.696:kind==='touring'?.789:high?.757:sport?.681:.699
-    const span=flat?.364:high?.334:sport?.532:.402
+    const span=flat?.364:high?.334:sport?.472:.397
     const lamp = (m, x, y, z, w, h, d, r = 0) => {
       const o = box(m, s * x, y, z, w, h, d)
-      o.rotation.y = s * 0.314
+      o.rotation.y = s * (flat?.195:.426)
       o.rotation.z = s * r
       return o
     }
@@ -520,7 +559,22 @@ function coach61(color, env, kind = 'sedan', live = false) {
       for(let i=0;i<4;i++)lamp(chrome,.729,.312+i*.036,2.273,.189,.012,.02)
 
     }
-    lamp(chrome, 0.694, a, 2.191, span + 0.044, 0.142, 0.099, 0.113)
+    // Swept lamp housings follow the front corner, including the Spark's
+    // rising vertical housing, Tracker's split light and Malibu's slim wing.
+    const tall=kind==='hatch',wide=kind==='taxi'||kind==='patrol'
+    const angle=tall?.26:flat?0:wide?.077:high?.13:.17
+    const housing=tall?.213:wide?.169:flat?.151:sport?.079:luxury?.082:.125
+    lamp(chrome,.676,a,2.171,span+.032,housing,.146,angle)
+    const out=width-.034
+    if(!flat){
+      const inner=[s*.755,a+.008,2.182]
+      const tip=[s*(out-.011),a+(tall?.127:wide?.064:.048),tall?1.717:wide?1.97:1.90]
+      trim(body,[s*.762,a-.034,2.131],[s*(out-.065),tip[1]-.059,tip[2]],.149,housing*1.42)
+      trim(chrome,inner,tip,.072,housing*.81)
+      trim(white,[s*.784,a+.041,2.211],[s*(out+.016),tip[1]+.021,tip[2]],.024,tall?.033:.019)
+      trim(indicator[(s+1)/2],[s*(out+.023),tip[1],tip[2]],[s*(out+.018),tip[1]-.01,tip[2]+.092],.042,.06)
+
+    }
     lamp(white, 0.694, a + 0.016, 2.248, span, 0.032, 0.021, 0.113)
     lamp(
       white,

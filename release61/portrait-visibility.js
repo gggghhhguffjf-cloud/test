@@ -15,6 +15,17 @@ function portraitVisibility61(T,player,cam){
     out.push(a,b,c)
  }
  idx.set(exterior);idx.set(interior,exterior.length);geo.index.needsUpdate=true
+ function trims08(alt){
+   const outer=[],inner=[],a=alt.array
+   for(let i=0;i<a.length;i+=3){
+     const x=a[i],y=a[i+1],z=a[i+2]
+     ;(inside(x)&&inside(y)&&inside(z)?inner:outer).push(x,y,z)
+   }
+   a.set(outer);a.set(inner,outer.length)
+   alt.needsUpdate=true
+   alt.outside08=outer.length
+ }
+ front.userData.trimLOD08=trims08
  const stats={active:false,enabled:true,omitted:0}
  function behind(camera){
    if(!stats.enabled||camera!==cam||!cam.isPerspectiveCamera)return false
@@ -26,8 +37,11 @@ function portraitVisibility61(T,player,cam){
  front.onBeforeRender=(_r,_s,camera)=>{
     if(camera!==cam)return
     stats.active=behind(camera)
-    stats.omitted=stats.active?interior.length/3:0
-    if(stats.active)geo.setDrawRange(0,exterior.length)
+    const reduced=geo.index.array!==idx
+    if(reduced&&geo.index.outside08==null)trims08(geo.index)
+    const count=reduced?geo.index.outside08:exterior.length
+    stats.omitted=stats.active?(geo.index.count-count)/3:0
+    if(stats.active)geo.setDrawRange(0,count)
  }
  front.onAfterRender=()=>geo.setDrawRange(0,Infinity)
  // Both eyelids and eye surfaces fit well inside the occluded central area.

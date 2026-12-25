@@ -57,8 +57,8 @@ function segment(x,z,xx,zz,w=10){edge(nodeAt(x,z),nodeAt(xx,zz),w,true)}
 const oldX=[-96,-48,0,48,81,96],oldZ=[18,60,102,144];
 for(const z of oldZ)for(let i=1;i<oldX.length;i++)segment(oldX[i-1],z,oldX[i],z,11.6);
 for(const x of [-96,-48,0,48,96])for(let i=1;i<oldZ.length;i++)segment(x,oldZ[i-1],x,oldZ[i],11.6);
-segment(0,144,0,198);segment(0,198,81,198,8);segment(81,144,81,198,8);
-segment(0,198,0,246);segment(0,246,0,250);
+segment(0,144,0,198,13.6);segment(0,198,81,198,12);segment(81,144,81,198,12);
+segment(0,198,0,246,13.6);segment(0,246,0,250,13.6);
 const regionalZ=[250,394,538,682,826,970,1110];
 for(let i=0;i<regionalZ.length-1;i++){const z=regionalZ[i];segment(-120,z,0,z,12);segment(0,z,120,z,12);
  for(const x of [-120,0,120]){if(x!==0&&i===regionalZ.length-2)continue;segment(x,z,x,regionalZ[i+1],x===0?16:12);}
