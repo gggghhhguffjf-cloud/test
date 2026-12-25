@@ -15,5 +15,10 @@ function uv07(x,y){
  const raw=x-mix(2)
  const ease=Math.min(1,Math.max(0,(y-550)/166))
  const dx=raw-Math.sign(raw)*Math.max(0,Math.abs(raw)-205)*ease*.28
- return [(mix(3)+dx*mix(4))/1254,(mix(1)-dx*.023)/1254]
+ // Beyond the mouth the atlas narrows sooner than the head mesh.
+ // Ease into stubble on the cheek, keeping the ear and collar out of the jaw.
+ const smooth=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)}
+ const edge=smooth((Math.abs(dx)-111)/142)*smooth((y-652)/135)
+ const taper=edge*(.13+.035*smooth((y-814)/107))
+ return [(mix(3)+dx*mix(4)*(1-taper))/1254,(mix(1)-dx*.023-24*edge)/1254]
 }

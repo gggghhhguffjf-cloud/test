@@ -1,5 +1,5 @@
 {
-  "source": "4a8318a57f11c3c504d9a037c1abd4b0e1444f39",
+  "source": "9ddf7bd5bd5dd236c17287f2385f4f858a9b4da1",
   "files": {
     "performance/runtime.py": "99d9df6f638979f56ad32acd11b9f6d40939ea74f803ef0ad1c81e35789ccbe3",
     "performance/diagnostics.js": "79392dde7af6d75c070a5938d9a2f93d9a8d840b225ad513c2403a4fb6c396e2",
@@ -42,10 +42,11 @@
     "release61/cars.js": "8b251bd7eeaf18e568b40097f36e03c9c40d661a8083b91ecf12f3936ea08650",
     "release61/catalog.js": "2c0c24b91856467f7983db9d97438ed70e7c989bac5387f246d06123e91c79df",
     "release61/coachwork.json": "44238f476d88077e3e46b03125cf904d01967b08dd20d12074d5ac9b58c3ef47",
-    "release61/runtime61.py": "538ecf94b81da0e1d14c117477940f91de4b198534b7e97e4fb4a087c86c2cd8",
+    "release61/runtime61.py": "97db385c9bb4036e53bfa65dffbc8e31a00918ddc9cd0b6ea0f7335b3a6e07fb",
     "release61/pace/wheel.js": "d01cffd4c91a9c06115dc2ec555d2e4e1d16660f6701171d817d1bd59e57b755",
     "release61/pace/mesh.js": "e031a516eb38a459b6bd182d94162db5fb4476f1fcd3ef148321822367af06a2",
-    "release61/uz/landmarks.js": "117604c29539d14545738fbea80675fb620f4ce36a71c2308d8b589237ae14e3",
+    "release61/pace/fence.js": "fdcd4c5f37d1d4b0c826a214c985e672b0ee816c8428e4723c81f62c5e30014c",
+    "release61/uz/landmarks.js": "aaff661babc0cb8962e54f7c8d5e3a68febc0c925a0b7219ca420591b5cf4a0a",
     "release61/uz/avenues.js": "2274aecd272a4ebf40c745292792a8f9eb32faa0a0f97b36431a724663dcfd5c",
     "release61/uz/fleet.json": "841a5d50c69e550f6589877d6eac303da217175ce8445c6cec317ec2cac63984",
     "release61/uz/otabek.webp": "649fc28c47c19b038828c5e29cab60cef033328de903131aa5fe9594bcd55a90",
