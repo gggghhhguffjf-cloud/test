@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('fs')
+const grid=require('../grid'),source=fs.readFileSync('release/game.js','utf8')
+const onRoad=vm.runInNewContext('('+source.slice(source.indexOf('function onRoad(x, z) {'),source.indexOf('function permitted(x, z)'))+')')
+for(const side of [-1,1]){
+ for(let z=150;z<246;z++)
+    for(const lane of [1.65,4.95]) assert(onRoad(lane*side,z))
+ for(let z=150;z<199;z++)
+    for(const lane of [1.45,4.35])assert(onRoad(81+lane*side,z))
+ for(let x=0;x<=81;x++)
+    for(const lane of [1.45,4.35])assert(onRoad(x,198+lane*side))
+ assert(!onRoad(side*7.03,161))
+ assert(!onRoad(81+side*6.15,169))
+ assert(!onRoad(44,198+6.11*side))
+}
+assert.equal(grid.edges.filter(e=>e.legacy&&e.w===13.6).length,3)
+assert(!source.includes('solid(-5.6, z, .25, 9'))
+console.log('Northern connection: both directions, all 4 lanes, 5 road segments and curbs')

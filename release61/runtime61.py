@@ -2018,3 +2018,31 @@ assert after.count('leaf08')==2
 sub(before,after)
 sub('geo.setDrawRange(0, Math.floor(geo.attributes.position.count / 24 * (1 - climate.dormant * .87)) * 24);','geo.setDrawRange(0, Math.floor(geo.attributes.position.count / 9 * (1 - climate.dormant * .87)) * geo.userData.leafStride08);')
 p.write_text(s)
+
+# A four-lane connection to the original park, including curb collision,
+# transverse cuts in the paving for the junction and lane-edge drainage.
+sub("0, 197, 10, 100, 5, 0xffffff, 0.014", "0, 197, 13.6, 100, 5, 0xffffff, 0.014")
+sub("40, 198, 90, 8, 5, 0xffffff, 0.017", "43.5, 198, 87, 12, 5, 0xffffff, 0.017")
+sub("81, 173, 8, 52, 5, 0xffffff, 0.014", "81, 173, 12, 52, 5, 0xffffff, 0.014")
+sub("ground('concrete_pavers_02', 9, 197, 3.4, 100, 3, 0xe4dfd2, 0.018);","""for(const z of [170,225])ground('concrete_pavers_02',9,z,3.4,43,3,0xe4dfd2,.018);""")
+span('    for (let z = 151; z < 245; z += 6)','    for (let z = 157; z < 244; z += 15)',"""    function markLink08(x,z,len,axis,step){
+        for(const sign of [-1,1]){
+           const strip=(a,b,w,d,c)=>box(x+(axis?a:b),.027,z+(axis?b:a),axis?w:d,.009,axis?d:w,c)
+           strip(sign*.123,len*.5,.092,len,0xffce67)
+           strip(sign*step*2,len*.5,.116,len,0xf2f0e6)
+           for(let i=2;i<len-1.25;i+=5.7)strip(sign*step,i,.112,2.51,0xf2f0e6)
+        }
+    }
+    markLink08(0,150.5,40.8,true,3.28)
+    markLink08(0,204.6,40.9,true,3.28)
+    markLink08(81,150.5,40.8,true,2.86)
+    markLink08(7.35,198,67,false,2.86)
+""")
+a=s.index('    for (let z = 157; z < 244; z += 15)')
+b=s.index('    for (let x of [-77, -22])',a)
+q=s[a:b]
+sub(q,q.replace('box(7, .032, z','if(Math.abs(z-198)>6.5)box(7.38, .032, z').replace('5.6, .09, z','7.02, .09, z').replace('5.6, z, .25','7.02, z, .25').replace('4.35, .025','6.12, .025'))
+sub('Math.abs(x) < 5 || (Math.abs(z - 198) < 4 && x >= -5 && x <= 85) || (Math.abs(x - 81) < 4 && z < 202)','Math.abs(x)<6.8 || (Math.abs(z-198)<6 && x>=0 && x<87) || (Math.abs(x-81)<6 && z<204)')
+sub('Math.abs(c.x)<5 || (Math.abs(c.z-198)<4 && c.x>=-5 && c.x<=85) || (Math.abs(c.x-81)<4 && c.z<202)','Math.abs(c.x)<6.8 || (Math.abs(c.z-198)<6 && c.x>=0 && c.x<87) || (Math.abs(c.x-81)<6 && c.z<204)')
+sub('if(z===18&&a>0&&Math.abs(px+34.5)','if(z===144&&a>0&&Math.abs(px-81)<8.7)continue\n            if(z===18&&a>0&&Math.abs(px+34.5)')
+p.write_text(s)
