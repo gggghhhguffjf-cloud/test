@@ -1914,3 +1914,16 @@ corridor=corridor.replace("put(material.white,x,.035,zz,.12,.012,4);","for(const
 corridor=corridor.replace("put(material.white,xx,.039,s.z+4,4,.012,.13);","for(const lane of [-1,0,1])put(material.white,xx,.039,s.z+4+lane*2.86,4,.012,.13);")
 approach.write_text(corridor)
 p.write_text(s)
+
+pace=Path('release61/pace')
+sub('        if (face && part === \'neck\') {',"""        geo.userData.grid08=[n,rows.length-1,2]
+        if (face && part === 'neck') {""")
+sub('    geo.setIndex(ix);\n    geo.computeVertexNormals();\n    const mesh = new T.Mesh(geo, mat);',"""    geo.setIndex(ix);
+    geo.userData.grid08=[w,h,1]
+    geo.computeVertexNormals();
+    const mesh = new T.Mesh(geo, mat);""")
+sub('    head.add(hair);','    hair.geometry.userData.strands08=pieces.length;head.add(hair);')
+sub('    const faceVisibility61=portraitVisibility61(skin61,player,cam)',(pace/'mesh.js').read_text()+"""
+    const faceVisibility61=portraitVisibility61(skin61,player,cam)
+    gameplayDetail08(skin61,scene,cam,player)""")
+p.write_text(s)
