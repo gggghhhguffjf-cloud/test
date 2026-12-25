@@ -13,6 +13,7 @@ span('function frame(t) {','    hud += dt;',"""let nextFrame61=0,frameWasActive6
 function playing61(){return base_1.state.mode==='play'&&!base_1.state.panel&&!document.hidden}
 function suspend61(){
     frameWasActive61=false;nextFrame61=0;
+    base_1.state.world?.present08.reset();
     globalThis.__aysuPlaces60Active?.bulletin61?.stop()
     base_1.state.world?.resetClock61();
     globalThis.__aysuPerf.reset();
@@ -31,6 +32,10 @@ function frame(t) {
     }
     const fps=[0,30,45,60,90,120][base_1.opt.frameCap]||0;
     if(fps&&t<nextFrame61-.3)return;
+    if(!base_1.state.world.present08.ready(t)){
+        gamepadInput()
+        return
+    }
     nextFrame61=fps?Math.max(t,nextFrame61)+1000/fps-Math.min(1000/fps,Math.max(0,t-nextFrame61)):0;
     if(fps&&nextFrame61<=t+.1)nextFrame61=t+1000/fps;
     const realDelta=frameWasActive61?Math.max(0,(t-last)/1000):0;
@@ -42,6 +47,7 @@ function frame(t) {
         base_1.state.world.pump61();
         if(!playing61())return;
         const dt=base_1.state.world.tick(realDelta);
+        base_1.state.world.present08.submit(t,realDelta*1000);
         if(!playing61())return;
         (0,story_1.advance)(dt*.68);
         (0,story_1.updateActivity)(dt);
@@ -52,7 +58,7 @@ sub('        (0, base_1.save)();\n    }\n}\nglobalThis.__aysuLife50',"""        
     }finally{globalThis.__aysuPerf.end()}
 }
 globalThis.__aysuLife50""")
-sub('    let movementDebtPerf=0;',Path('release61/simulation.js').read_text())
+sub('    let movementDebtPerf=0;',Path('release61/simulation.js').read_text()+Path('release61/pace/fence.js').read_text())
 span('        t += dt;\n        crashPhysics.step(dt);','        parcel.visible =',"""        const timing61=clock61.stats(),view61=pose61()
         const real61=dt
         dt=(timing61.steps-presented61)*timing61.step
@@ -63,7 +69,7 @@ span('        t += dt;\n        crashPhysics.step(dt);','        parcel.visible 
 """)
 sub('        world61.update(dt,t);','        world61.present(dt,t);')
 sub('        perf.renderEnd(renderer);perf.mark("render");','        perf.renderEnd(renderer);perf.mark("render");return dt;')
-sub('        tick,\n        lockLook,','        tick, pump61, resetClock61,\n        lockLook,')
+sub('        tick,\n        lockLook,','        tick, pump61, resetClock61, present08:presentation08(renderer.getContext()),\n        lockLook,')
 sub('            places60.reset();','            resetClock61();places60.reset();')
 sub('        resetFleet() {','        resetFleet() {\n            resetClock61();')
 sub('player.root.position.set(base_2.g.x, 0.027 + walkState.height, base_2.g.z);','player.root.position.set(view61.x,0.027+walkState.height,view61.z);')
@@ -2062,4 +2068,28 @@ sub('vec3(.482,.229,.156),nape','vec3(.394,.176,.119),nape')
 sub('                color: 0xfffae9,\n                emissiveMap: face,\n                emissive: 0x4a3625,','                color: 0xfbf5f1,\n                emissiveMap: face,\n                emissive: 0x32251f,')
 sub('    face.anisotropy=4','    face.anisotropy=Math.max(4,face.anisotropy)')
 sub('    const sweep07 = x>786 ? -.33 : 1 + (786-x)*.0014;', '    const sweep07 = x>770 ? -.42 : 1.16 + (770-x)*.00165;')
+p.write_text(s)
+
+# Join the two sections of the head along the temple, ear and jaw.
+sub('    grid(head, 60, ny, rear, (u, v) => {','    const back08=grid(head, 60, ny, rear, (u, v) => {')
+sub('    // Rounded ear rims with a recessed concha and separate lobes.', '''    const cap08=back08.geometry
+    const rearPos=cap08.attributes.position
+    for(let y=0;y<=ny;y++)for(const side of [0,1]){
+        const a=y*(nx+1)+side*nx,b=y*61+(1-side)*60
+        // Share exact positions even where the face has sculpted relief.
+        rearPos.setXYZ(b,points.getX(a),points.getY(a),points.getZ(a))
+    }
+    cap08.computeVertexNormals()
+    const normal08=front.geometry.attributes.normal,backN=cap08.attributes.normal
+    const seam08=new T.Vector3()
+    for(let y=0;y<=ny;y++)for(const side of [0,1]){
+        const a=y*(nx+1)+side*nx,b=y*61+(1-side)*60
+        seam08.set(normal08.getX(a)+backN.getX(b),normal08.getY(a)+backN.getY(b),normal08.getZ(a)+backN.getZ(b)).normalize()
+        normal08.setXYZ(a,seam08.x,seam08.y,seam08.z)
+        backN.setXYZ(b,seam08.x,seam08.y,seam08.z)
+    }
+    // Rounded ear rims with a recessed concha and separate lobes.''')
+sub('float mask07=smoothstep(.49,.69,st05.y)*(1.-smoothstep(.014,.075,pigment05.r-pigment05.b));','''float edge08=smoothstep(.145,.225,abs(st05.x-.498))*smoothstep(.56,.71,st05.y);
+     float mask07=edge08*(1.-smoothstep(.024,.089,pigment05.r-pigment05.b));''')
+sub('vec3(.48,.223,.161),mask07','vec3(.356,.157,.108),mask07')
 p.write_text(s)

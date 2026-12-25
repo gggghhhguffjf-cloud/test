@@ -71,6 +71,7 @@ jobs:
           node release61/uz/central.test.js
           node release61/uz/routes.test.mjs
           node release61/uz/region.test.js
+          node release61/pace/fence.test.js
           node release61/pace/mesh.test.js
           node release61/pace/wheel.test.mjs
           node release61/pace/pool.test.js
@@ -179,6 +180,16 @@ jobs:
           python3 release61/frames.py
           python3 release61/report.py world61-results/stationary.json
           python3 release61/fixed-views.py
+      - name: Paired RAF capture on the same runner, cycle 07 and current
+        run: |
+          ref=91e90a4d19b777720f64c3e222fd148bf1d3792b
+          git fetch --depth=1 origin "$ref"
+          git worktree add --detach "$RUNNER_TEMP/baseline07" "$ref"
+          (cd "$RUNNER_TEMP/baseline07" && env -u GITHUB_SHA python3 release61/build.py)
+          GAME_ROOT="$RUNNER_TEMP/baseline07/release" RESULTS_DIR=world61-results/baseline python3 release61/frames.py
+          GITHUB_SHA="$ref" python3 release61/report.py world61-results/baseline/stationary.json
+          RESULTS_DIR=world61-results/repeat python3 release61/frames.py
+          python3 release61/report.py world61-results/repeat/stationary.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
