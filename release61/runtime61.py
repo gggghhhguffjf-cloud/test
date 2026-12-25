@@ -2046,3 +2046,20 @@ sub('Math.abs(x) < 5 || (Math.abs(z - 198) < 4 && x >= -5 && x <= 85) || (Math.a
 sub('Math.abs(c.x)<5 || (Math.abs(c.z-198)<4 && c.x>=-5 && c.x<=85) || (Math.abs(c.x-81)<4 && c.z<202)','Math.abs(c.x)<6.8 || (Math.abs(c.z-198)<6 && c.x>=0 && c.x<87) || (Math.abs(c.x-81)<6 && c.z<204)')
 sub('if(z===18&&a>0&&Math.abs(px+34.5)','if(z===144&&a>0&&Math.abs(px-81)<8.7)continue\n            if(z===18&&a>0&&Math.abs(px+34.5)')
 p.write_text(s)
+
+# Profile, hairline and neck use the same portrait revision.
+sub("const asset = (f) => window.offline?.[f] || 'assets/' + f;","""const asset = (f) => window.offline?.[f] || 'assets/' + f +
+    (f==='face.webp'&&window.__aysuRevision?'?v='+window.__aysuRevision:'');""")
+sub('    return a.map((v, j) => T.MathUtils.lerp(v, b[j], (y - a[0]) / (b[0] - a[0])));',"""    const ring=a.map((v, j) => T.MathUtils.lerp(v, b[j], (y - a[0]) / (b[0] - a[0])));
+    // A softer chin transition below the lower lip. Preserve both end caps.
+    const chin=Math.sin(Math.PI*Math.max(0,Math.min(1,(y-887)/204)))
+    ring[2]*=1+.078*chin
+    return ring;""")
+sub('coord.setX(i,.712+xyz[i*3]*.00105);','coord.setX(i,.658+xyz[i*3]*.00066);')
+sub('coord.setY(i,.422+(xyz[3*i+1]-413)*.00058);','coord.setY(i,.024+(xyz[3*i+1]-451)*.00043);')
+sub('float nape=smoothstep(.114,.139,1.-vMapUv.y);','float nape=smoothstep(.102,.124,1.-vMapUv.y);')
+sub('vec3(.482,.229,.156),nape','vec3(.394,.176,.119),nape')
+sub('                color: 0xfffae9,\n                emissiveMap: face,\n                emissive: 0x4a3625,','                color: 0xfbf5f1,\n                emissiveMap: face,\n                emissive: 0x32251f,')
+sub('    face.anisotropy=4','    face.anisotropy=Math.max(4,face.anisotropy)')
+sub('    const sweep07 = x>786 ? -.33 : 1 + (786-x)*.0014;', '    const sweep07 = x>770 ? -.42 : 1.16 + (770-x)*.00165;')
+p.write_text(s)

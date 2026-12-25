@@ -33,6 +33,32 @@ function batchPerson(a,T,mergeGeometries) {
   const skeleton = new T.Skeleton(joints)
   for (const [material, parts] of sets) {
     const m = new T.SkinnedMesh(mergeGeometries(parts), material)
+    // Keep every joint, material and original vertex. At a distance the
+    // narrow rings of the forearm can be less than one screen pixel apart.
+    if(typeof lattice08==='function'&&parts.every(g=>g.index)){
+      const reduced=[]
+      let offset=0
+      for(const g of parts){
+        const r=g.userData.grid08
+        const ids=r?lattice08(...r,r[0]%3===0?3:2,1):g.index.array
+        for(const i of ids)reduced.push(offset+i)
+        offset+=g.attributes.position.count
+      }
+      const g=m.geometry,full=g.index.count
+      const both=new g.index.array.constructor(full+reduced.length)
+      both.set(g.index.array);both.set(reduced,full)
+      g.setIndex(new T.BufferAttribute(both,1));g.setDrawRange(0,full)
+      const pos=new T.Vector3()
+      let distant=false
+      m.onBeforeRender=(renderer,scene,camera)=>{
+        if(!camera.isPerspectiveCamera)return
+        pos.setFromMatrixPosition(m.matrixWorld)
+        const distance=Math.max(5.8,.5*renderer.domElement.height*camera.projectionMatrix.elements[5]/(distant?65:57))
+        distant=pos.distanceToSquared(camera.position)>distance*distance
+        if(distant)g.setDrawRange(full,reduced.length)
+      }
+      m.onAfterRender=()=>g.setDrawRange(0,full)
+    }
     m.bind(skeleton, root.matrixWorld)
     m.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 1.76)
     m.castShadow = m.receiveShadow = true

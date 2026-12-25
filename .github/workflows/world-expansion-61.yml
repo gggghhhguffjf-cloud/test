@@ -71,6 +71,13 @@ jobs:
           node release61/uz/central.test.js
           node release61/uz/routes.test.mjs
           node release61/uz/region.test.js
+          node release61/pace/mesh.test.js
+          node release61/pace/wheel.test.mjs
+          node release61/pace/pool.test.js
+          node release61/pace/auto.test.mjs
+          node release61/pace/occlusion.test.js
+          node release61/pace/leaves.test.mjs
+          node release61/pace/north.test.js
           node release61/visibility.test.js
           node release61/transit.test.js
           node release61/household.test.js
@@ -171,6 +178,7 @@ jobs:
           PIXEL_CHECK=1 python3 release61/trace.py
           python3 release61/frames.py
           python3 release61/report.py world61-results/stationary.json
+          python3 release61/fixed-views.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
