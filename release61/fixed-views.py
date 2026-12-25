@@ -29,7 +29,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
         assert page.goto('http://127.0.0.1:'+str(server.server_port)).ok
         page.evaluate("Object.assign(__qa.opt,__qa.presets[0],{muted:true,trees:1,res:60,shadows:0,water:0,effects:0,aa:false,traffic:1,crowd:1,rain:0})")
         page.locator('[data-do=new]').click()
-        page.wait_for_function("()=>!document.querySelector('#hud').hidden",timeout=260000)
+        page.wait_for_function("()=>!document.querySelector('#hud').hidden||!!document.querySelector('#startupError')",timeout=260000)
+        assert not page.locator('#startupError').count(),page.locator('#startupError').inner_text()
         page.evaluate("()=>{__qa.opt.dynamicResolution=false;__qa.state.world.apply()}")
         page.evaluate("()=>new Promise(ok=>{let n=0;function f(){if(++n>=8)ok();else requestAnimationFrame(f)}requestAnimationFrame(f)})")
         result=page.evaluate("""()=>{

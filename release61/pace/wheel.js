@@ -3,7 +3,10 @@ function carriages08(pier,cabin){
   const m=new T.InstancedMesh(o.geometry,o.material,18)
   m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow
   // Conservative bound for the entire sweep including the seats.
-  m.boundingSphere=new T.Sphere(new T.Vector3(0,12.7,0),13)
+  o.geometry.computeBoundingSphere()
+  m.boundingSphere=o.geometry.boundingSphere.clone()
+  m.boundingSphere.center.set(0,12.7,0)
+  m.boundingSphere.radius=13
   pier.add(m)
   return m
  })

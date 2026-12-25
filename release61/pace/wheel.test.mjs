@@ -4,7 +4,10 @@ const T=await import('data:text/javascript;base64,'+fs.readFileSync('release/ass
 const game=fs.readFileSync('release/game.js','utf8')
 const start=game.indexOf('function carriages08(')
 assert(start>=0,'wheel cabins must be batched')
-const install=Function('T',game.slice(start,game.indexOf('// end carriages08',start))+';return carriages08')(T)
+// Use only constructors exposed by the browser bundle, not the test library.
+const alias=game.split('__aysuVendor={three:{')[1].split('}')[0]
+const subset=Object.fromEntries(alias.split(',').map(s=>s.split(':')[0]).map(k=>[k,T[k]]))
+const install=Function('T',game.slice(start,game.indexOf('// end carriages08',start))+';return carriages08')(subset)
 const pier=new T.Group(),cabin=new T.Group()
 pier.add(cabin)
 for(let i=0;i<2;i++)cabin.add(new T.Mesh(new T.BoxGeometry(),new T.MeshBasicMaterial()))
