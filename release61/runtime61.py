@@ -1829,3 +1829,48 @@ sub('float skin05=smoothstep',"""float mask07=smoothstep(.49,.69,st05.y)*(1.-smo
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.48,.223,.161),mask07);
      float skin05=smoothstep""")
 p.write_text(s)
+
+span('    for (let x = -96; x <= 96; x += 48) {\n        for (let z = 24;', '    const env = tex.env, blocks = [];',(uz/'avenues.js').read_text())
+sub('0, 6.5, 220, 13, 4, 0xfff8f1','0, 6.1, 220, 12.2, 4, 0xfff8f1')
+sub('0, 84, 212, 142, 5, road','0, 84, 212, 144, 5, road')
+sub('x, z, 38, 32, 4, 0xe5d6be','x, z, 36.4, 30.4, 4, 0xe5d6be')
+sub('z + s * 15.94, 38, 0.13','z + s * 15.14, 36.4, 0.13')
+sub('x + s * 18.94, 0.006, z, 0.14, 0.13, 32','x + s * 18.14, 0.006, z, 0.14, 0.13, 30.4')
+sub("streetProp61('fire_hydrant',x,12.28","streetProp61('fire_hydrant',x,11.89")
+sub('return dz < 5 || (z >= 13 && dx < 5);','return dz < 5.8 || (z >= 12.2 && dx < 5.8);')
+sub('Math.round((c.z-18)/42))<5 || (c.z>=13 && Math.abs(c.x-48*Math.round(c.x/48))<5)','Math.round((c.z-18)/42))<5.8 || (c.z>=12.2 && Math.abs(c.x-48*Math.round(c.x/48))<5.8)')
+a=s.index('function permitted(x, z) {')
+b=s.index('    function instances(geo, points)',a)
+cross07=s[a:b]
+sub(cross07,cross07.replace('5.1','5.92').replace('4.99','5.79').replace('5.65','6.47')
+ .replace('4.76','5.56').replace('5.42','6.23').replace('5.48','6.28').replace('3.95','4.68')
+ .replace('4.31','5.04').replace('4.7 : 2.61','5.6 : 2.61').replace('2.61 : 4.8','2.61 : 5.6').replace('Math.abs(r) < 4.9','Math.abs(r) < 5.72').replace('2.18','2.79').replace('4.11','5.41')
+ .replace('if (c.alongX || (!c.j.mid && c.x < c.j.x))','').replace('for (let i = -4; i <= 4; i++)','for (let i = -5; i <= 5; i++)'))
+# Preserve parking IDs. Search both shoulders and shift along a block to avoid trees, crossings and businesses.
+sub('    const parked = [[12, 14.31]];',"""    const parked = [[12,10.97]];
+    function bay07(x,z){
+        ground('asphalt_02',x,z,5.46,2.22,4,0x999a99,.027)
+        for(const end of [-1,1])box(x+end*2.68,.035,z,.084,.013,2.16,0xe9e6db)
+    }
+    bay07(12,10.97);bay07(4.16,10.97);bay07(30,10.97)
+    function park07(x,z,sign){
+        for(const a of [sign,-sign])for(const k of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6]){
+            const px=x+k,pz=z+a*7.03
+            if(Math.abs(px-Math.round(px/48)*48)<11.9||z===18&&Math.abs(px+18)<5.1)continue
+            if(z===18&&a<0&&[4.16,30].some(w=>Math.abs(px-w)<5.7))continue
+            if(solids.some(q=>Math.abs(q.x-px)<q.a+2.65&&Math.abs(q.z-pz)<q.b+1.09))continue
+            return [px,pz]
+        }
+        // Overflow parking on the opposite side of the western perimeter road.
+        return [-105.1,26+parked.length*3.17]
+    }""")
+sub('x: 12, z: 14.31','x: 12, z: 10.97')
+sub('let zz = z + (rand() > 0.5 ? 3.72 : -3.72);\n            parked.push([x, zz]);\n            solid(x, zz, 4.29, 1.92, 1.45);',"""const [xx,zz]=park07(x,z,rand()>.5?1:-1);
+            parked.push([xx,zz]);bay07(xx,zz)
+            solid(xx,zz,4.6,1.92,1.45);""")
+s=s.replace('28,14.31','30,10.97').replace('-3.46, z: 14.35','4.16, z: 10.97').replace("'CarFront', -3.46, 14.35","'CarFront', 4.16, 10.97")
+sub('    const { parked, solids, shadow: shadowMat, update: cityUpdate, } =',"""    for(const saved of [base_2.g.personal,!base_2.g.drive&&base_2.g.car]){
+        if(saved&&saved.x===-3.46&&saved.z===14.35){saved.x=4.16;saved.z=10.97}
+    }
+    const { parked, solids, shadow: shadowMat, update: cityUpdate, } =""")
+p.write_text(s)
