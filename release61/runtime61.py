@@ -1756,3 +1756,35 @@ sub('abs(st05.x-.51)-.142,st05.y-.533','abs(st05.x-.496)-.151,st05.y-.579')
 vsub('w*.15,h*.025,w*.7,h*.9','w*.125,h*.005,w*.75,h*.965')
 venue05.write_text(venue6)
 p.write_text(s)
+
+sub('return 1.7*profile(143,496,90,34)',"""return 1.56*profile(143,496,90,34)
+    +1.15*profile(176,714,95,103)
+    -.73*profile(135,829,27,36)
+    +.62*profile(54,706,45,34)
+    +.86*profile(165,946,74,64)""")
+sub('head.scale.set(1.121,1.042,1.065)','head.scale.set(1.144,1.048,1.083)')
+sub('0x281814, 0x34261f, 0x231a16, 0x4a362a, 0x191414','0x161418, 0x211c1e, 0x282023, 0x372f2f, 0x161316')
+sub('        let length = 2 + rand() * 4;','''        let length = 2.8 + rand() * 4.2;
+        const sweep07 = x>786 ? -.33 : 1 + (786-x)*.0014;''')
+sub('[a - 6, b + length * 0.76, q + 5], [a - length, b + length * 0.93, q - 14]', '[a-6*sweep07,b+length*.68,q+3.6], [a-length*sweep07*1.22,b+length*.85,q-12]')
+sub('        color: 0x342b27,','        color: 0x2a2424,')
+sub('vec3(1.105,1.065,1.05)+warm05*vec3(.052,.015,.015)','vec3(1.02,1.019,1.018)+warm05*vec3(.024,.009,.009)')
+p.write_text(s)
+
+sub('(824 + Math.sin(a) * Math.min(w / 6, 53) * 0.88) / 1122,','(824 + Math.sin(a) * Math.min(w / 6, 44) * (.82-.53*Math.min(1,Math.max(0,(v-.49)*4)))) / 1122,')
+sub('coord.setX(i, 0.49 + xyz[i * 3] * 0.00243);','coord.setX(i,.712+xyz[i*3]*.00105);')
+sub('coord.setY(i, 0.022 + (xyz[3 * i + 1] - 413) * 0.00011);','coord.setY(i,.422+(xyz[3*i+1]-413)*.00058);')
+sub("(0, base_2.asset)('damir.webp') +","(0, base_2.asset)('face.webp') +")
+s=s.replace('background-size:430px auto;background-position:-86px -21px','background-size:cover;background-position:center')
+sub('    skin.roughness=.58',"""    // The back atlas has a grey margin behind the earlobes. Blend its narrow
+    // neckline towards the shaded jaw rather than sampling background pixels.
+    rear.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+        #include <map_fragment>
+        float nape=smoothstep(.114,.139,1.-vMapUv.y);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.482,.229,.156),nape);
+      `)
+    }
+    skin.roughness=.64""")
+sub('    skin.bumpScale=.011','    skin.bumpScale=.006')
+p.write_text(s)

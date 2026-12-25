@@ -12,6 +12,8 @@ function uv07(x,y){
  while(i<lines07.length-1&&lines07[i][0]<y)i++
  const a=lines07[i-1],b=lines07[i],w=(y-a[0])/(b[0]-a[0])
  const mix=k=>a[k]+w*(b[k]-a[k])
- const dx=x-mix(2)
+ const raw=x-mix(2)
+ const ease=Math.min(1,Math.max(0,(y-550)/166))
+ const dx=raw-Math.sign(raw)*Math.max(0,Math.abs(raw)-205)*ease*.28
  return [(mix(3)+dx*mix(4))/1254,(mix(1)-dx*.023)/1254]
 }
