@@ -413,13 +413,13 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
    trafficScan=0
    const candidates=[]
    for(const {s} of active.values()){
-    const n=['business','retail','residential','leisure'].includes(s.theme[0])?3:1
+    const n=['business','retail','residential','leisure'].includes(s.theme[0])?4:2
     for(let i=0;i<n;i++){
      const id=s.i*4+i+1,slot=traffic.find(t=>t.id===id)
      const limit=8+i%3*2,metres=trafficTime*limit+s.i*79+i*173
-     const p=slot?slot.pose:grid.lanePose(s,metres,initial)
+     const p=slot?slot.pose:grid.lanePose(s,metres,initial,i)
      const d=(p.x-g.x)**2+(p.z-g.z)**2
-     if(slot?d<90000:d<67600&&d>=900)candidates.push({id,slot,limit,metres,s,d})
+     if(slot?d<90000:d<67600&&d>=900)candidates.push({id,slot,limit,metres,s,d,lane07:i})
     }
    }
    candidates.sort((a,b)=>a.d-b.d)
@@ -430,7 +430,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
    for(const c of candidates)if(!c.slot){
      const slot=traffic.find(t=>!t.id)
      slot.id=c.id;slot.s=c.s;slot.limit=c.limit;slot.metres=c.metres
-     slot.pose=grid.lanePose(c.s,c.metres,slot.pose);slot.speed=c.limit
+     slot.lane07=c.lane07;slot.pose=grid.lanePose(c.s,c.metres,slot.pose,c.lane07);slot.speed=c.limit
      slot.a.visible=true
    }
    stats.activeTraffic=candidates.length

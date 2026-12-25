@@ -108,13 +108,13 @@ f.write_text(f.read_text().replace('<script src="assets/grid61.js','<script src=
 Path('release/assets/fixed-clock.js').write_bytes(Path('release61/fixed-clock.js').read_bytes())
 
 
-# Reuse the high-detail concept as a separate garage entry. Keep old keys for owned vehicles.
+# The factory resolves old keys to locally modelled Chevrolet vehicles.
 src=Path('release61')
 cars=(src/'cars.js').read_text()
 sub("function sedan(color, env, kind = 'sedan', live = false) {","""const mergeGeometries=BufferGeometryUtils_js_1.mergeGeometries;
-const coachwork="""+(src/'coachwork.json').read_text()+';\n'+cars+"""
+const coachwork="""+(src/'uz/fleet.json').read_text()+';\n'+cars+"""
 function sedan(color,env,kind='sedan',live=false){
-    if(kind!=='sedan'&&kind!=='patrol')return coach61(color,env,kind,live);""")
+    return coach61(color,env,kind,live);""")
 span('exports.catalog = [','exports.paints = [',(src/'catalog.js').read_text())
 sub("const personal = (0, car_1.sedan)(0x1f384d, env, 'sedan', true);","const personal=(0,car_1.sedan)(0x1f384d,env,'tracker',true);")
 span('exports.types = [','exports.colors = [',"""exports.types=['taxi','hatch','van','suv','tracker','pickup','rally','classic','patrol','coupe','luxe','ion','gt','wagon','touring','roadster','sedan'];
@@ -1741,4 +1741,176 @@ sub("                fore.rotation.z = -s * 0.26;\n            }\n            el
                 }
             }
             else if (role === 'exercise')""")
+p.write_text(s)
+
+uz=Path('release61/uz')
+(assets/'face.webp').write_bytes((uz/'otabek.webp').read_bytes())
+sub('function portrait(head, face, body) {',(uz/'landmarks.js').read_text()+'\nfunction portrait(head, face, body) {')
+span('            (x -\n                (x - c) *','        ];\n    });\n    const points = front.', '            ...uv07(x,y),\n')
+sub('                x / 1254,\n                y / 1254,','                ...uv07(x,y),')
+sub('                (s < 0 ? 303 : 962) / 1254 + s * Math.cos(a) * 0.019 * h,\n                y / 1254,',"""                (s < 0 ? 255 : 1020) / 1254 + s * Math.cos(a) * 0.022 * h,
+                (548+v*256) / 1254,""")
+sub('0.034 + (xyz[3 * i + 1] - 413) * 0.00061','0.022 + (xyz[3 * i + 1] - 413) * 0.00011')
+sub('abs(st05.x-.514)-.112,st05.y-.447','abs(st05.x-.498)-.125,st05.y-.479')
+sub('abs(st05.x-.51)-.142,st05.y-.533','abs(st05.x-.496)-.151,st05.y-.579')
+vsub('w*.15,h*.025,w*.7,h*.9','w*.125,h*.005,w*.75,h*.965')
+venue05.write_text(venue6)
+p.write_text(s)
+
+sub('return 1.7*profile(143,496,90,34)',"""return 1.56*profile(143,496,90,34)
+    +1.15*profile(176,714,95,103)
+    -.73*profile(135,829,27,36)
+    +.62*profile(54,706,45,34)
+    +.86*profile(165,946,74,64)""")
+sub('head.scale.set(1.121,1.042,1.065)','head.scale.set(1.144,1.048,1.083)')
+sub('0x281814, 0x34261f, 0x231a16, 0x4a362a, 0x191414','0x161418, 0x211c1e, 0x282023, 0x372f2f, 0x161316')
+sub('        let length = 2 + rand() * 4;','''        let length = 2.8 + rand() * 4.2;
+        const sweep07 = x>786 ? -.33 : 1 + (786-x)*.0014;''')
+sub('[a - 6, b + length * 0.76, q + 5], [a - length, b + length * 0.93, q - 14]', '[a-6*sweep07,b+length*.68,q+3.6], [a-length*sweep07*1.22,b+length*.85,q-12]')
+sub('        color: 0x342b27,','        color: 0x2a2424,')
+sub('vec3(1.105,1.065,1.05)+warm05*vec3(.052,.015,.015)','vec3(1.02,1.019,1.018)+warm05*vec3(.024,.009,.009)')
+p.write_text(s)
+
+sub('(824 + Math.sin(a) * Math.min(w / 6, 53) * 0.88) / 1122,','(824 + Math.sin(a) * Math.min(w / 6, 44) * (.82-.53*Math.min(1,Math.max(0,(v-.49)*4)))) / 1122,')
+sub('coord.setX(i, 0.49 + xyz[i * 3] * 0.00243);','coord.setX(i,.712+xyz[i*3]*.00105);')
+sub('coord.setY(i, 0.022 + (xyz[3 * i + 1] - 413) * 0.00011);','coord.setY(i,.422+(xyz[3*i+1]-413)*.00058);')
+sub("(0, base_2.asset)('damir.webp') +","(0, base_2.asset)('face.webp') +")
+s=s.replace('background-size:430px auto;background-position:-86px -21px','background-size:cover;background-position:center')
+sub('    skin.roughness=.58',"""    // The back atlas has a grey margin behind the earlobes. Blend its narrow
+    // neckline towards the shaded jaw rather than sampling background pixels.
+    rear.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+        #include <map_fragment>
+        float nape=smoothstep(.114,.139,1.-vMapUv.y);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.482,.229,.156),nape);
+      `)
+    }
+    skin.roughness=.64""")
+sub('    skin.bumpScale=.011','    skin.bumpScale=.006')
+p.write_text(s)
+
+import json
+fleet07=json.loads((uz/'fleet.json').read_text())
+roadNames07=['Мотоцикл']*17
+for i,name,*_ in fleet07.values():
+ roadNames07[i]=name+(' · такси' if i==0 else ' · YPX' if i==8 else '')
+span('exports.typesRu=[','exports.colors = [','exports.typesRu='+json.dumps(roadNames07,ensure_ascii=False)+';\n')
+s=s.replace('Красивый у тебя седан.', 'Красивая у тебя Chevrolet.')
+p.write_text(s)
+
+span("    const imported = globalThis.__aysuCar48?.make", '\n},\n"./city.js":', '}\n')
+span("    const models = exports.colors\n        .slice(0, 9)",'    const paths = [',"""    const models=exports.types.map((key,i)=>i===11?null:
+        bake((0,car_1.sedan)(exports.colors[i],env,key),env))
+    const pool07=[0,16,7,9,3,4,1,6,10,2,15,13,5,14,12]
+""")
+sub("if (Harbour61.has('gt')) {","{")
+sub("        const kind=special??(1+((i*3)%7));","        const kind=special??pool07[1+(i*5)%14];")
+sub('const variant = patrol ? 8 : models[12] && i===1 && j===1 ? 12 : (j + i * 3) % 8;', 'const variant = patrol ? 8 : i===1&&j===1 ? 12 : pool07[(i*2+j*7)%pool07.length];')
+sub('0x426999, 0xf9fcfc, 0x9c2724, 0x161e27, 0xdedbc9, 0xc52d16,','0xf4f4ef, 0xf9fcfc, 0xeef1f4, 0x161e27, 0xdedbc9, 0xc52d16, 0x7b8286, 0x1f272e, 0x7890a6, 0xe4e1db,')
+sub('    batches.forEach((buf, i) => {',"""    root.name=template.name
+    root.userData.uz07=template.userData.uz07
+    batches.forEach((buf, i) => {""")
+sub(" if (kind===12 && globalThis.Harbour61?.has('gt')) return -.356+[0,.076,-.023,-.079][person]",'')
+sub('v.kind===12?0:.405, seatHeight', '.405, seatHeight')
+sub('v.kind===12?.15:-.07);','-.07);')
+sub('seat: v.kind===12 ? local(v,0,.15) : local(v, 0.405, -0.07),','seat: local(v, 0.405, -0.07),')
+sub("modelId===12 && Harbour61.has('gt')?local(v,0,.15):local(v, .402,-.058)",'local(v,.402,-.058)')
+sub("===12 && globalThis.Harbour61?.has('gt')","===12")
+sub('(sport?.29*fx:-.405 * rightX + .11 * fx)','(-.405 * rightX + .11 * fx)')
+sub('(sport?.29*fz:-.405 * rightZ + .11 * fz)','(-.405 * rightZ + .11 * fz)')
+span('            if (v.kind===12) {','            for (let s of [-1, 1])\n                light(s * 0.62,','            const k=(v.model.userData.uz07?.length||4.69)/4.69;\n')
+sub('strip.position.set(i * 0.95, 0.68, 0);','strip.position.set(i * .924,.668,0);')
+sub('text.position.set(i * 0.965, 0.68, 0.28);','text.position.set(i*.955,.668,.28);')
+sub('light.position.set(i * 0.275, 1.587, -0.49);','light.position.set(i*.266,1.647,-.26);')
+sub('bar.position.set(0, 1.498, -0.49);','bar.position.set(0,1.57,-.26);')
+sub('label.position.set(0, 0.805, -2.282);','label.position.set(0,.831,car.scale.z===1?-2.218:-2.302);')
+sub('float skin05=smoothstep',"""float mask07=smoothstep(.49,.69,st05.y)*(1.-smoothstep(.014,.075,pigment05.r-pigment05.b));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.48,.223,.161),mask07);
+     float skin05=smoothstep""")
+p.write_text(s)
+
+span('    for (let x = -96; x <= 96; x += 48) {\n        for (let z = 24;', '    const env = tex.env, blocks = [];',(uz/'avenues.js').read_text())
+sub('0, 6.5, 220, 13, 4, 0xfff8f1','0, 6.1, 220, 12.2, 4, 0xfff8f1')
+sub('0, 84, 212, 142, 5, road','0, 84, 212, 144, 5, road')
+sub('x, z, 38, 32, 4, 0xe5d6be','x, z, 36.4, 30.4, 4, 0xe5d6be')
+sub('z + s * 15.94, 38, 0.13','z + s * 15.14, 36.4, 0.13')
+sub('x + s * 18.94, 0.006, z, 0.14, 0.13, 32','x + s * 18.14, 0.006, z, 0.14, 0.13, 30.4')
+sub("streetProp61('fire_hydrant',x,12.28","streetProp61('fire_hydrant',x,11.89")
+sub('return dz < 5 || (z >= 13 && dx < 5);','return dz < 5.8 || (z >= 12.2 && dx < 5.8);')
+sub('Math.round((c.z-18)/42))<5 || (c.z>=13 && Math.abs(c.x-48*Math.round(c.x/48))<5)','Math.round((c.z-18)/42))<5.8 || (c.z>=12.2 && Math.abs(c.x-48*Math.round(c.x/48))<5.8)')
+a=s.index('function permitted(x, z) {')
+b=s.index('    function instances(geo, points)',a)
+cross07=s[a:b]
+sub(cross07,cross07.replace('5.1','5.92').replace('4.99','5.79').replace('5.65','6.47')
+ .replace('4.76','5.56').replace('5.42','6.23').replace('5.48','6.28').replace('3.95','4.68')
+ .replace('4.31','5.04').replace('4.7 : 2.61','5.6 : 2.61').replace('2.61 : 4.8','2.61 : 5.6').replace('Math.abs(r) < 4.9','Math.abs(r) < 5.72').replace('2.18','2.79').replace('4.11','5.41')
+ .replace('if (c.alongX || (!c.j.mid && c.x < c.j.x))','').replace('for (let i = -4; i <= 4; i++)','for (let i = -5; i <= 5; i++)'))
+# Preserve parking IDs. Search both shoulders and shift along a block to avoid trees, crossings and businesses.
+sub('    const parked = [[12, 14.31]];',"""    const parked = [[12,10.97]];
+    function bay07(x,z){
+        ground('asphalt_02',x,z,5.46,2.22,4,0x999a99,.027)
+        for(const end of [-1,1])box(x+end*2.68,.035,z,.084,.013,2.16,0xe9e6db)
+    }
+    bay07(12,10.97);bay07(4.16,10.97);bay07(30,10.97)
+    function park07(x,z,sign){
+        for(const a of [sign,-sign])for(const k of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6]){
+            const px=x+k,pz=z+a*7.03
+            if(Math.abs(px-Math.round(px/48)*48)<11.9||z===18&&Math.abs(px+18)<5.1)continue
+            if(z===18&&a<0&&[4.16,30].some(w=>Math.abs(px-w)<5.7))continue
+            if(solids.some(q=>Math.abs(q.x-px)<q.a+2.65&&Math.abs(q.z-pz)<q.b+1.09))continue
+            return [px,pz]
+        }
+        // Overflow parking on the opposite side of the western perimeter road.
+        return [-105.1,26+parked.length*3.17]
+    }""")
+sub('x: 12, z: 14.31','x: 12, z: 10.97')
+sub('let zz = z + (rand() > 0.5 ? 3.72 : -3.72);\n            parked.push([x, zz]);\n            solid(x, zz, 4.29, 1.92, 1.45);',"""const [xx,zz]=park07(x,z,rand()>.5?1:-1);
+            parked.push([xx,zz]);bay07(xx,zz)
+            solid(xx,zz,4.6,1.92,1.45);""")
+s=s.replace('28,14.31','30,10.97').replace('-3.46, z: 14.35','4.16, z: 10.97').replace("'CarFront', -3.46, 14.35","'CarFront', 4.16, 10.97")
+sub('    const { parked, solids, shadow: shadowMat, update: cityUpdate, } =',"""    for(const saved of [base_2.g.personal,!base_2.g.drive&&base_2.g.car]){
+        if(saved&&saved.x===-3.46&&saved.z===14.35){saved.x=4.16;saved.z=10.97}
+    }
+    const { parked, solids, shadow: shadowMat, update: cityUpdate, } =""")
+p.write_text(s)
+
+sub('function route(x, z, w, h, rev) {\n    const lane = rev ? -1.28 : 1.28, r = rev ? 6.8 : 4;',"""function route(x, z, w, h, rev,outer=false) {
+    const lane=(rev?-1:1)*(outer?4.2:1.4),r=6.92-lane;""")
+sub('    return { length, pos };\n}\nfunction bake(template, env)', '    return { length, pos, lane };\n}\nfunction bake(template, env)')
+span('    const paths = [\n        route(-96, 18, 192, 126, false),','    const list = [];\n    for (let j = 0; j < 9; j++)',"""    const corridors07=[[-96,18,192,126],[-48,60,96,42],[0,18,48,126]]
+    const paths=corridors07.flatMap(a=>[false,true].map(rev=>[false,true].map(outer=>{
+        const p=route(...a,rev,outer)
+        prepare(p)
+        return p
+    })))
+""")
+sub('let p = paths[i], d = ([74, 506, 5, 61, 60, 110][i] +','let p = paths[i][(i+j)%2], d = ([74, 506, 5, 61, 60, 110][i] +')
+sub('const style = (v.j + v.ix * 2) % 3;', 'const style = Math.abs(v.p.lane)<2?1+v.j%2:v.j%2;')
+# Cars with a low roof share the same leg reach but have a lower seat and reclined back.
+sub('[-.19,-.16,.04,-.01,-.11,-.08,-.18,-.19,-.19,-.24,-.19,-.124,-.24,-.14,-.052,-.22,-.23]', '[-.222,-.2,.033,-.04,-.154,-.026,-.229,-.255,-.222,-.245,-.25,-.124,-.32,-.113,-.04,-.245,-.255]')
+sub('leg.rotation.x=-1.76;calf.rotation.x=1.03;foot.rotation.x=.53','leg.rotation.x=-1.84;calf.rotation.x=.888;foot.rotation.x=.66')
+sub('torso.rotation.x=.07;arm.rotation.x=-.69;', 'torso.rotation.x=-.04;arm.rotation.x=-.81;')
+sub('local(v,.402,-.058)','local(v,.402,-.117)')
+sub('.405, seatHeight(v.kind, i === 8 ? 2 : variants[i]), -.07);','.405, seatHeight(v.kind, i === 8 ? 2 : variants[i]), -.117);')
+sub('seat: local(v, 0.405, -0.07),','seat: local(v,.405,-.117),')
+p.write_text(s)
+
+# Keep late-loaded benches and trees clear of marked bays.
+sub('tree(x, 10.6, 7 + rand() * 3','tree(x===14?16:x===27?25.65:x, 10.6, 7 + rand() * 3')
+s=s.replace('[-8.61, 10.4, -36, 27.4, 58]', '[-8.61, 8.12, -36, 24.38, 58]')
+sub('if(solids.some(q=>Math.abs(q.x-px)<q.a+2.65','''if(z===18&&a>0&&Math.abs(px+34.5)<5.6||z===102&&a<0&&Math.abs(px+61)<3.7)continue
+            if(solids.some(q=>Math.abs(q.x-px)<q.a+2.65''')
+p.write_text(s)
+
+# Northern approach from the old town. Match surface friction, minimap,
+# streamed sidewalks and line markings to the width used by the GPS graph.
+sub("x===0?8:5)) || Math.abs(((c.z-246)%144)-4)<5","x===0?8:6)) || Math.abs(((c.z-246)%144)-4)<6")
+approach=Path("release/assets/region49.js")
+corridor=approach.read_text()
+assert corridor.count("x===0?16:10")==3
+corridor=corridor.replace('x===0?16:10','x===0?16:12').replace('x===0?8:5','x===0?8:6')
+corridor=corridor.replace('s.z+4,WIDTH,10','s.z+4,WIDTH,12')
+corridor=corridor.replace("put(material.white,x,.035,zz,.12,.012,4);","for(const lane of [-1,0,1])put(material.white,x+lane*(x===0?3.5:2.86),.035,zz,.12,.012,4);")
+corridor=corridor.replace("put(material.white,xx,.039,s.z+4,4,.012,.13);","for(const lane of [-1,0,1])put(material.white,xx,.039,s.z+4+lane*2.86,4,.012,.13);")
+approach.write_text(corridor)
 p.write_text(s)
