@@ -1958,3 +1958,34 @@ sub('let auto = (0, car_1.sedan)(0x9c3523, env);',"""let auto=require('./traffic
 sub("const car = (0, car_1.sedan)(0xef6432, tex.env, 'hatch');","""const car = require('./traffic').display08((0,car_1.sedan)(0xef6432,tex.env,'hatch'),tex.env);""")
 sub('const car = models.get(k) || (0, car_1.sedan)(color, env, traffic_1.types[k]);','const car = models.get(k) || (0, car_1.sedan)(color, env, traffic_1.types[k],true);')
 p.write_text(s)
+
+# Two index ranges per opaque traffic surface. The complete wheels,
+# silhouette, glass and lights stay present when trim is subpixel.
+sub('    for (const b of batches)b.indices=[];', '    for (const b of batches){b.indices=[];b.detail=[]}')
+span('        if(geo.index){\n            for(const i of geo.index.array)buf.indices.push(i+base)','        geo.applyMatrix4(o.matrixWorld);',"""        const type=geo.type
+        const shape=o.geometry.parameters
+        const minor=type==='BoxGeometry'&&Math.max(o.scale.x,o.scale.y,o.scale.z)<.255||
+          type==='CylinderGeometry'&&shape.radiusTop<.10||
+          type==='SphereGeometry'&&Math.max(o.scale.x,o.scale.y,o.scale.z)<.14||
+          type==='TorusGeometry'&&shape.radius<.225
+        const dst=minor&&!m.isMeshBasicMaterial&&!m.transparent?buf.detail:buf.indices
+        if(geo.index)for(const i of geo.index.array)dst.push(i+base)
+        else for(let i=0;i<geo.attributes.position.count;++i)dst.push(base+i)
+""")
+sub('        geo.setIndex(buf.indices);','''        geo.setIndex(buf.indices.concat(buf.detail))
+        if(buf.indices.length&&buf.detail.length)geo.userData.reach08=buf.indices.length''')
+sub('    const lights = driverLights(scene, list, contact);',"""    const lights = driverLights(scene, list, contact);
+    const eye08=new T.Vector3()
+    function detail08(renderer,scene,camera,g){
+        if(!camera.isPerspectiveCamera||!g.userData.reach08)return
+        eye08.setFromMatrixPosition(this.matrixWorld)
+        const px=.5*renderer.domElement.height*camera.projectionMatrix.elements[5]
+        if(camera.position.distanceToSquared(eye08)>Math.max(14,px*.039)**2)
+            g.setDrawRange(0,g.userData.reach08)
+    }
+    function clear08(r,s,c,g){g.setDrawRange(0,Infinity)}
+    for(const v of [...list,...curb])for(const m of v.model.children)if(m.geometry?.userData.reach08){
+        m.onBeforeRender=detail08
+        m.onAfterRender=clear08
+    }""")
+p.write_text(s)
