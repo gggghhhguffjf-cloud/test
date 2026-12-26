@@ -22,11 +22,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
    js=(root/'game.js').read_text()
    at='        tick, pump61, resetClock61,'
    assert js.count(at)==1
-   route.fulfill(status=200,body=js.replace(at,at+" trace61:{scene,renderer,cam,personal,player,world61,cityUpdate,sun,hemi,sky,fx},").encode(),content_type='text/javascript')
+   route.fulfill(status=200,body=js.replace(at,at+" trace61:{scene,renderer,cam,personal,player,world61,cityUpdate,sun,hemi,sky,fx,res,screen,ortho},").encode(),content_type='text/javascript')
   p.route('**/game.js*',expose)
   p.add_init_script('let seed61=42;Math.random=()=>((seed61=Math.imul(1664525,seed61)+1013904223>>>0)/4294967296)')
   p.goto('http://127.0.0.1:'+str(server.server_port),timeout=80000)
-  p.evaluate("Object.assign(__qa.opt,__qa.presets[0],{muted:true,trees:1,res:100,far:265,shadows:1,water:0,effects:1,aa:true,traffic:1,crowd:1,rain:0})")
+  p.evaluate("Object.assign(__qa.opt,__qa.presets[0],{muted:true,trees:1,res:100,far:265,shadows:1,water:0,effects:2,aa:true,traffic:1,crowd:1,rain:0})")
   p.locator('[data-do="new"]').first.click()
   p.wait_for_function("()=>!document.querySelector('#hud').hidden||!!document.querySelector('#startupError')",timeout=260000)
   assert not p.locator('#startupError').count(),p.locator('#startupError').inner_text()
@@ -35,7 +35,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
   for area in ['centre','business','residential','forest','lake','industry']:
    row=p.evaluate('''area=>{
     const {g,state}=__qa
-    const {scene,renderer:r,cam,personal,player,world61,cityUpdate,sun,hemi,sky,fx}=state.world.trace61
+    const {scene,renderer:r,cam,personal,player,world61,cityUpdate,sun,hemi,sky,fx,res,screen,ortho}=state.world.trace61
     let eye,look
     if(area==='centre'){
       eye=[13,2.25,15];look=[45,2.8,21]
@@ -55,15 +55,20 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
     for(let i=0;i<10;i++)world61.stream()
     world61.present(.02,1)
     cityUpdate(1,1)
-    const c=cam.clone()
+    const c=cam
     c.position.set(...eye);c.lookAt(...look);c.fov=62;c.updateProjectionMatrix();c.updateMatrixWorld()
     sun.position.set(g.x-42,47,g.z-36);sun.target.position.set(g.x,0,g.z);sun.intensity=2.3
     sky(c,1,1)
     player.root.visible=false
     r.shadowMap.needsUpdate=true
     r.info.reset()
+    fx.post(1,1)
+    r.setRenderTarget(res)
     r.render(scene,c)
-    return {eye,look,calls:r.info.render.calls,triangles:r.info.render.triangles,photo:r.domElement.toDataURL().split(',')[1]}
+    const {calls,triangles}=r.info.render
+    r.setRenderTarget(null)
+    r.render(screen,ortho)
+    return {eye,look,calls,triangles,photo:r.domElement.toDataURL().split(',')[1]}
    }''',area)
    (out/(area+'.png')).write_bytes(base64.b64decode(row.pop('photo')))
    report['views'][area]=row
