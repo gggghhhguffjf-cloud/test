@@ -18,22 +18,34 @@ function filaments08(n){
  }
  return out
 }
+// Reduce the 12 by 8 UV spheres used by every stitch, lace and fingertip.
+// The poles and UV seam remain split, as in Three.SphereGeometry.
+function tailoring09(count){
+ const out=[]
+ for(let piece=0;piece<count;piece++)for(let y=0;y<8;y+=2)for(let x=0;x<12;x+=2){
+   const a=piece*117+y*13+x,b=a+2
+   if(y)out.push(b,a,b+26)
+   if(y<6)out.push(a,a+26,b+26)
+ }
+ return out
+}
 // Bind the coarse index only for gameplay. Geometry, textures, joints,
 // expression weights and all artist-authored fibre colours stay shared.
 function gameplayDetail08(T,scene,cam,player){
  const entries=[],headPos=new T.Vector3()
  player.root.traverse(m=>{
   const g=m.geometry,tag=g?.userData?.grid08
-  if(!tag&&!g?.userData?.strands08)return
+  if(!tag&&!g?.userData?.strands08&&!g?.userData?.stitches09)return
   const full=g.index
   let ids
-  if(tag){
+  if(g.userData.stitches09)ids=tailoring09(g.userData.stitches09)
+  else if(tag){
    const [w,h,n]=tag
    if(w<26||h<3)return
-   ids=lattice08(w,h,n,2,n===2&&h<18?1:2)
+   ids=lattice08(w,h,n,w>=60?3:2,n===2&&h<18?1:h>=60?3:2)
   }else ids=filaments08(g.userData.strands08)
   const small=new T.BufferAttribute(new full.array.constructor(ids),1)
-  if(m.userData.faceGrid61)m.userData.trimLOD08(small)
+  if(m.userData.faceGrid61&&m.userData.trimLOD08)m.userData.trimLOD08(small)
   entries.push({g,full,small})
  })
  const before=scene.onBeforeRender,after=scene.onAfterRender

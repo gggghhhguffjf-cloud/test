@@ -1,6 +1,7 @@
 // Cull fixed meshes in their original instance order. Never trim a shadow or
 // secondary camera pass using the player frustum. Dynamic meshes opt out.
-function cityVisibility(T,scene,camera) {
+function cityVisibility(T,scene,camera,sun=null) {
+  let combined=false,lastFog=Infinity
   const frustum=new T.Frustum(),vp=new T.Matrix4(),last=new T.Matrix4()
   const matrix=new T.Matrix4(),sphere=new T.Sphere()
   const batches=new Map(),cache=new WeakMap(),extent=new T.Box3()
@@ -98,7 +99,7 @@ function cityVisibility(T,scene,camera) {
   // Dense street furniture has short instance lists but thousands of triangles per object.
   const harbour=m=>m.material.name?.startsWith('harbour/')
   function add(m){
-    if(batches.has(m)||!m.instanceColor||(m.material.transparent&&!harbour(m)))return
+    if(batches.has(m)||!m.instanceColor||(m.material.transparent&&!harbour(m)&&!m.userData.district09))return
     let entry=cache.get(m)
     if(!entry){
       if(m.count<(m.userData.pool08?1:harbour(m)?2:8))return
@@ -140,13 +141,19 @@ function cityVisibility(T,scene,camera) {
     hidden.length=0
     for(const pool of pools.values())if(pool.mesh)pool.mesh.visible=false
   }
-  function submit(changed){
+  function submit(){
     for(const pool of pools.values()){
       if(pool.members.size<2)continue
-      let total=0,n=0,rebuild=changed||pool.version!==pool.cached
+      let total=0,n=0,rebuild=pool.version!==pool.cached
       for(const m of pool.members){
         const e=batches.get(m)
         if(m.visible!==e.visible){e.visible=m.visible;rebuild=true}
+        // A moving camera does not imply a different set of instances.
+        // Detect prefix changes even if instanceCount remains the same.
+        if(e.packed!==m.count||e.mv!==m.instanceMatrix.version||e.cv!==m.instanceColor.version){
+          e.packed=m.count;e.mv=m.instanceMatrix.version;e.cv=m.instanceColor.version
+          rebuild=true
+        }
         if(m.visible&&m.count){total+=m.count;n++}
       }
       if(n<2){pool.cached=-1;continue}
@@ -195,33 +202,52 @@ function cityVisibility(T,scene,camera) {
   scene.onBeforeRender=function(r,s,c,...tail){
     old?.call(this,r,s,c,...tail)
     if(hidden.length)restore()
-    const all=c!==camera||r.shadowMap.enabled&&(r.shadowMap.autoUpdate||r.shadowMap.needsUpdate)
+    const shadow=r.shadowMap.enabled&&(r.shadowMap.autoUpdate||r.shadowMap.needsUpdate)
+    // The town has one directional shadow. Include its casters even if they
+    // are behind the camera. Unrelated cameras keep the complete source set.
+    let light=null
+    if(c===camera&&shadow&&sun?.isDirectionalLight&&sun.castShadow&&sun.shadow?.getFrustum){
+      sun.shadow.updateMatrices(sun)
+      light=sun.shadow.getFrustum()
+    }
+    const all=c!==camera||(shadow&&!light)
+    if(combined||light||Math.abs((scene.fog?.far||Infinity)-lastFog)>.75){
+      dirty=true;lastFog=scene.fog?.far||Infinity
+    }
+    combined=!!light
     if(!dirty&&all&&full)return
     if(!all){
       vp.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)
-      if(!dirty&&!full&&vp.equals(last)){stats.updated=0;submit(false);return}
+      if(!dirty&&!full&&vp.equals(last)){stats.updated=0;submit();return}
       last.copy(vp)
       frustum.setFromProjectionMatrix(vp)
       planes(c)
     }
     stats.submitted=stats.updated=stats.skippedGroups=stats.acceptedGroups=stats.sphereTests=0
+    const fogDistance=scene.fog?.far||Infinity
     const projection=c.isPerspectiveCamera&&r.domElement?.height?c.projectionMatrix.elements[5]*r.domElement.height*.5:Infinity
     for(const {m,n,bounds,sources,groups,span,matrices,colors} of batches.values()){
       const mm=m.instanceMatrix,mc=m.instanceColor
       let dst=0,first=n,end=0
       for(const group of groups){
         const state=all?1:classify(group.box)
-        if(state===-1){stats.skippedGroups++;continue}
+        const caster=light&&m.castShadow&&light.intersectsBox(group.box)
+        if(state===-1&&!caster){stats.skippedGroups++;continue}
         if(state===1)stats.acceptedGroups++
         for(let i=group.start;i<group.end;i++){
-          if(!state){
+          let inShadow=false
+          if(state!==1||caster){
             stats.sphereTests++
             sphere.center.fromArray(bounds,i*4)
             sphere.radius=bounds[i*4+3]
-            if(!frustum.intersectsSphere(sphere))continue
+            inShadow=caster&&light.intersectsSphere(sphere)
+            if(!inShadow&&(state===-1||!frustum.intersectsSphere(sphere)))continue
           }
-          if(!all){
+          if(!all&&!inShadow){
             const a=i*4,x=bounds[a],y=bounds[a+1],z=bounds[a+2],radius=bounds[a+3]
+            if(m.userData.district09&&x*vp.elements[3]+y*vp.elements[7]+z*vp.elements[11]+vp.elements[15]>fogDistance+radius)continue
+            const limit=m.userData.near09
+            if(limit&&(x-eye.x)**2+(z-eye.z)**2>(limit+radius)**2)continue
             if(candidates.length&&blocked(x,y,z,radius))continue
             if(span[i]&&Number.isFinite(projection)){
               const clipW=x*vp.elements[3]+y*vp.elements[7]+z*vp.elements[11]+vp.elements[15]
@@ -257,7 +283,7 @@ function cityVisibility(T,scene,camera) {
         stats.updated+=end-first
       }
     }
-    if(!all)submit(true)
+    if(!all)submit()
     full=all;dirty=false
   }
   return stats

@@ -220,7 +220,7 @@ p.write_text(s)
 sub('        if (!sectionId && geo === cube && arr.length > 56) {',"""        m.userData.static61 = !sectionId
         if (!sectionId && geo === cube && arr.length > 56) {""")
 sub('    const places60=globalThis.__aysuPlaces60.create',(src/'visibility.js').read_text()+"""
-    globalThis.__aysuVisibility61=cityVisibility(skin61,scene,cam)
+    globalThis.__aysuVisibility61=cityVisibility(skin61,scene,cam,sun)
     const places60=globalThis.__aysuPlaces60.create""")
 p.write_text(s)
 
@@ -2092,4 +2092,66 @@ sub('    // Rounded ear rims with a recessed concha and separate lobes.', '''   
 sub('float mask07=smoothstep(.49,.69,st05.y)*(1.-smoothstep(.014,.075,pigment05.r-pigment05.b));','''float edge08=smoothstep(.145,.225,abs(st05.x-.498))*smoothstep(.56,.71,st05.y);
      float mask07=edge08*(1.-smoothstep(.024,.089,pigment05.r-pigment05.b));''')
 sub('vec3(.48,.223,.161),mask07','vec3(.356,.157,.108),mask07')
+p.write_text(s)
+
+# Preserve grip morphs and all source vertices for close-ups.
+sub('        const hand=parts.find(v=>v.fore===node)', '''        if(pieces.every(g=>g.attributes.position.count===117))joined.userData.stitches09=pieces.length
+        const hand=parts.find(v=>v.fore===node)''')
+p.write_text(s)
+
+look09=src/'look'
+sub('exports.presets = [',(look09/'surface.js').read_text()+'\nexports.presets = [')
+sub('        put(plane, mats[key], x, y, z, w, d, 1, c, 0, -Math.PI / 2, false);','''        if(!mats[key].userData.street09){
+            Coast09.surface(mats[key],texture)
+            mats[key].userData.street09=true
+        }
+        put(plane, mats[key], x, y, z, w, d, 1, c, 0, -Math.PI / 2, false);''')
+p.write_text(s)
+
+span('    const windows = new T.MeshStandardMaterial({\n        map: tex.lake.clone(),','    const facadeMat = new T.MeshStandardMaterial({','    const windows = Coast09.glazing(T,tex);\n')
+sub('        let day = weather.light;','        let day = weather.light;Coast09.light(day);')
+p.write_text(s)
+
+# Keep both groups of sailboats in the original lake, south of the bypass.
+sub('rand() * 265 - 128, -0.48, -41 - rand() * 128','rand() * 265 - 128, -0.48, -33 - rand() * 45')
+sub('-67 - (i % 3) * 16','-47 - (i % 3) * 14')
+
+# Preserve the aperture in screen space with a nine-point disk. Rotate once
+# per pixel, so narrow highlights don't form a stationary spoke pattern.
+def both09(a,b):
+ global s
+ assert s.count(a)==2,(a,s.count(a))
+ s=s.replace(a,b)
+both09(''' for(int i=0;i<14;i++){
+ float f=float(i)+r;
+ vec2 dir=vec2(cos(f*2.4),sin(f*2.4))*sc;
+''', ''' const vec2 spiral09[9]=vec2[9](
+   vec2(1.,0.),vec2(-.73737,.67549),vec2(.08743,-.99617),
+   vec2(.60844,.79360),vec2(-.98471,-.17418),vec2(.84385,-.53657),
+   vec2(-.25960,.96572),vec2(-.46091,-.88745),vec2(.93932,.34304));
+ float phi09=2.4*r;
+ vec2 rot09=vec2(cos(phi09),sin(phi09));
+ mat2 basis09=mat2(rot09,vec2(-rot09.y,rot09.x));
+ for(int i=0;i<9;i++){
+ float f=(float(i)+r)*(14./9.);
+ vec2 dir=(basis09*spiral09[i])*sc;
+''')
+both09(' c*=1.-min(.51,ao*.139);',''' ao*=14./9.;glow*=14./9.;lum*=14./9.;
+ c*=1.-min(.46,ao*.139);''')
+both09(' c+=glow*(.053-.042*daylight);',' c+=glow*(.05-.043*daylight)/(1.+.21*glow);')
+both09(' c=(c*(1.21*c+.274))/(c*(1.15*c+.31)+.14)+.008*c;',''' // Keep bright stucco, clouds and chrome below clipping.
+ c=(c*(1.145*c+.255))/(c*(1.13*c+.315)+.121);
+ c*=mix(vec3(.993,1.,1.015),vec3(1.),smoothstep(.01,.26,luma(c)));''')
+sub(' ? 0.98 : 0.82);',' ? 1.04 : 0.925);')
+sub(' ? 0.85 : 2.62);',' ? 0.85 : 2.56);')
+# The helix folds around the concha on the outer side. Keep the original
+# portrait UVs, reconnect both poles, soften the transition at the nape.
+sub('float nape=smoothstep(.102,.124,1.-vMapUv.y);','float nape=smoothstep(.097,.132,1.-vMapUv.y);')
+sub('let x = 634 + s * (304 + 29*h*Math.cos(a)-23*v+19*h);','''const outer09=Math.max(0,Math.cos(a))
+            const d09=Math.hypot((v-.46)*2.24,Math.sin(a)*.99)
+            const helix09=6.6*Math.exp(-(((d09-.8)/.142)**2))
+            const concha09=12.6*Math.exp(-((d09/.45)**2))
+            const inner09=3.8*Math.exp(-(((d09-.49)/.09)**2))
+            let x = 634 + s * (304 + 29*h*Math.cos(a)-23*v+19*h+h*outer09*(helix09+inner09-concha09));''')
+sub('3 * Math.sin(a * 3);','3 * h * Math.sin(a * 3);')
 p.write_text(s)
