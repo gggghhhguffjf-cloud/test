@@ -132,6 +132,7 @@ function coach61(color, env, kind = 'sedan', live = false) {
     touring:[.033,.052,.086,.018,.039],roadster:[.102,.082,.14,.061,.055],
     sedan:[.089,.074,.091,.027,.047]
   })[family]||[.084,.07,.105,.046,.048]
+  const tyreRadius=flat?.307:high?.371:kind==='hatch'?.314:.344
   function contour(x,y,z,roof){
     const sx=Math.min(1,Math.abs(x)/width)
     const hood=Math.max(0,Math.min(1,(z-.91)/1.4))
@@ -140,12 +141,22 @@ function coach61(color, env, kind = 'sedan', live = false) {
     const shoulder=Math.min(1,Math.max(0,1-Math.abs(y-edge)*3.9))
     const lip=Math.min(1,Math.max(0,(y-.62)*3.7))
     if(roof){
-      y+=camber*(.84-sx*sx)*cabin
+      y+=camber*(.93-1.18*sx*sx)*cabin
+      const arc=Math.sin(Math.PI*cabin)
+      x*=1+.023*arc
+      y-=Math.pow(Math.min(1,Math.abs(z)/2),3)*cabin*(high?.047:.113)
       z+=(z>0?1:-1)*bow*(.4-sx*sx)*cabin
     }else{
       const perimeter=Math.max(hood,stern)
       x*=1-tuck*perimeter**3*(.23+.26*lip)
-      y-=drop*lip*hood**1.66*(.31+.45*sx*sx)
+      y-=drop*lip*hood**1.66*(.37+.49*sx*sx)
+      const crease=Math.sin(Math.PI*hood)
+      if(y>.71&&hood>0){
+        y+=crease*(.043*Math.exp(-((sx-.59)**2)/.006)-.037*sx**3)*lip
+      }
+      y+=shoulder*(.038-.052*sx**2)*Math.min(1,hood*2.+stern)
+      // Break the flat slab below the window line into the belt, door and sill.
+      x*=1+sx**4*(.017*Math.exp(-((y-.74)**2)/.012)-.024*Math.exp(-((y-.39)**2)/.018))
       z+=(-hood+.58*stern)*sx*sx*tuck*.35
     }
     y+=rise*shoulder*stern
@@ -198,7 +209,7 @@ function coach61(color, env, kind = 'sedan', live = false) {
       indices = []
     // Sample the straight sections as well as the bends. This keeps the
     // central door and bonnet vertices available for local impacts.
-    const steps = live ? 9 : 5, lateral=live?16:6, longitudinal=live?34:12
+    const steps=live?9:4,lateral=live?18:6,longitudinal=live?42:16
     const n=4*steps+2*(lateral+longitudinal)
     for (const [y, w, f, b, r] of rows) {
       const start = pos.length / 3
@@ -212,6 +223,15 @@ function coach61(color, env, kind = 'sedan', live = false) {
           if(z>1&&y>.735)yy+=.052*(1-side)*Math.min(1,(y-.735)*6)*Math.sin((z-1)*2.53)
         }
         const roof=rows[0][0]>edge-.015
+        if(!roof&&side>.2){
+          // Retract the lower flange behind the tyre. The remaining wing
+          // follows the wheel travel envelope even on the short-wheelbase cars.
+          const offset=(Math.abs(z)-wheelbase)*root.scale.z
+          const radius=Math.hypot(offset,Math.max(0,yy-tyreRadius))
+          const diff=radius-tyreRadius
+          const liner=Math.min(1,Math.max(0,(.071-diff)/.095))
+          x-=Math.sign(x)*side*(.296*liner-.018*Math.exp(-((diff-.094)**2)/.004))
+        }
         pos.push(...contour(x,yy,z,roof))
       }
       for (let j=0;j<4;j++){
@@ -265,7 +285,13 @@ function coach61(color, env, kind = 'sedan', live = false) {
       [e - 0.09, w - 0.025, flat?2.192:sport?1.96:kind==='hatch'?1.83:high?2.071:1.962, flatbed?-.31:-2.185, 0.239],
       [e - 0.046, w - 0.05, flat?2.14:kind==='hatch'?1.461:high?1.82:1.548, flatbed?-.302:-2.141, 0.272],
       [e, w - 0.083, nose, tail, 0.213],
-    ])
+    ],false)
+    // Leave the cabin open below the glazing. Close the painted deck only
+    // behind the rear bench; the dashboard is below the windscreen.
+    box(black,0,.336,-.125,w*1.65,.064,flatbed?1.03:2.36)
+    if(!flatbed)box(cabin,0,e-.064,(tail-1.01)*.5,w*1.62,.051,Math.max(.13,-tail-1.02))
+    for(const s of [-1,1])box(black,s*(w-.147),.641,-.047,.082,Math.max(.265,e-.43),flatbed?.65:1.99)
+    box(black,0,e-.073,(nose+.52)*.5,w*1.65,.092,Math.max(.19,nose-.462))
     const rb = rear - (flat?.033:sport?.245:.19),
       rf = front + 0.18
     skin(
@@ -674,7 +700,7 @@ function coach61(color, env, kind = 'sedan', live = false) {
     box(black, s * 0.91, 0.23, 0, 0.112, 0.102, 2.28)
     box(chrome, s * 0.923, 0.184, 0, 0.094, 0.051, 2.18)
     for (const z of [-wheelbase, wheelbase]) {
-      const r = flat?.307:high?.371:kind==='hatch'?.314:.344
+      const r=tyreRadius
       const arch = mesh(
         new T.TorusGeometry(
           r + 0.034,
@@ -684,11 +710,11 @@ function coach61(color, env, kind = 'sedan', live = false) {
           Math.PI * 1.18,
         ),
         high || flat ? black : body,
-        s*(width+.019),
-        0.332,
+        s*(width+.043),
+        r,
         z,
       )
-      arch.rotation.order = 'YXZ'
+      arch.scale.x=1/root.scale.z;arch.rotation.order = 'YXZ'
       arch.rotation.y = Math.PI / 2
       arch.rotation.z = -0.28
       // Wheels rotate independently and remain outside the skin even on the wide GT.
@@ -696,7 +722,7 @@ function coach61(color, env, kind = 'sedan', live = false) {
       wheel.name = 'wheel'
       wheel.userData.restY = r
       root.add(wheel)
-      wheel.position.set((width-.045) * s, r, z)
+      wheel.position.set((width-.062) * s, r, z)
       wheel.scale.z = 1 / root.scale.z
       function disk(m, x, rad, d) {
         mesh(
@@ -709,27 +735,33 @@ function coach61(color, env, kind = 'sedan', live = false) {
         ).rotation.z = Math.PI / 2
       }
       if(live){
-        // Rounded tyre shoulders and machined lip, centred on the spinning hub.
-        const ring=(mat,rr,tube,ax)=>mesh(new T.TorusGeometry(rr,tube,10,44),mat,s*ax,0,0,wheel).rotation.y=Math.PI/2
-        ring(black,r-.062,.062,.041)
-        ring(black,r-.062,.062,-.041)
-        ring(metal,r*.685,.012,.111)
-        ring(chrome,r*.492,.011,.125)
-        ring(black,r*.806,.005,.102)
-        disk(metal,.129,r*.489,.006)
-        for(let j=0;j<18;j++){
-          const k=j*Math.PI/9
-          mesh(new T.CylinderGeometry(.007,.007,.006,6),chrome,s*.133,Math.sin(k)*.142,Math.cos(k)*.142,wheel).rotation.z=Math.PI/2
+        // A single turned tyre replaces overlapping hoops, with a shoulder,
+        // sidewall bead, rain channels and a recessed alloy rim.
+        const p=[],tri=[],N=36
+        const profile=[[-.106,.60],[-.107,.82],[-.096,.956],[-.074,.994],
+         [-.032,1.],[-.026,.982],[-.021,1.],[.022,1.],[.027,.982],[.032,1.],
+         [.073,.994],[.097,.956],[.108,.866],[.113,.778],[.111,.684],[.101,.629]]
+        for(const [j,[offset,fr]] of profile.entries())for(let u=0;u<N;u++){
+          const angle=u*2*Math.PI/N
+          p.push(offset,Math.sin(angle)*r*fr,Math.cos(angle)*r*fr)
+          if(j){
+            const a=j*N+u,b=j*N+(u+1)%N
+            tri.push(a-N,a,b-N,b-N,a,b)
+          }
         }
-        box(sport?red:chrome,s*1.041,r+.008,z-.134,.025,.126,.062)
+        const rubber=new T.BufferGeometry()
+        rubber.setAttribute('position',new T.Float32BufferAttribute(p,3))
+        rubber.setIndex(tri);rubber.computeVertexNormals()
+        mesh(rubber,black,0,0,0,wheel)
+        mesh(new T.TorusGeometry(r*.674,.009,5,34),metal,s*.119,0,0,wheel).rotation.y=Math.PI/2
+        disk(chrome,.109,r*.565,.015)
         for(let j=0;j<5;j++){
           const k=j*Math.PI*.4
-          mesh(new T.CylinderGeometry(.009,.01,.013,7),chrome,s*.149,Math.sin(k)*.044,Math.cos(k)*.044,wheel).rotation.z=Math.PI/2
+          mesh(new T.CylinderGeometry(.011,.011,.013,6),chrome,s*.149,Math.sin(k)*.044,Math.cos(k)*.044,wheel).rotation.z=Math.PI/2
         }
-      }
-      disk(black, 0, r-(live?.025:0), 0.201)
-      disk(metal, 0.111, r * 0.71, 0.014)
-      disk(chrome, 0.121, r * 0.633, 0.011)
+      }else disk(black,0,r,.2)
+      disk(metal, 0.111, r * 0.672, 0.014)
+      disk(black, 0.121, r * 0.632, 0.011)
       disk(metal, 0.132, 0.061, 0.023)
       for (let i = 0; i < spokes; i++) {
         const p = box(
@@ -738,8 +770,8 @@ function coach61(color, env, kind = 'sedan', live = false) {
           0,
           0,
           0.019,
-          luxury ? 0.019 : 0.033,
-          r * 1.32,
+          luxury ? 0.016 : 0.028,
+          r * 1.29,
           wheel,
         )
         p.rotation.x = (Math.PI * i) / spokes
