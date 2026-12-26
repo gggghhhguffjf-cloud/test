@@ -28,6 +28,15 @@ async function verify(){
  }
  assert.deepEqual(render(),[120])
  assert.deepEqual(render(),[120])
+ const batch=scene.children.find(m=>m.name==='street batch')
+ const version=batch.instanceMatrix.version
+ cam.position.x=.01;cam.updateMatrixWorld()
+ assert.deepEqual(render(),[120])
+ assert.equal(batch.instanceMatrix.version,version,'camera jitter must not reupload identical batches')
+ cam.position.x=6;cam.updateMatrixWorld()
+ assert(render()[0]<120)
+ assert(batch.instanceMatrix.version>version)
+ cam.position.x=0;cam.updateMatrixWorld();assert.deepEqual(render(),[120])
  sources[5].visible=false
  assert.deepEqual(render(),[114])
  stats.detach(sources[7]);scene.remove(sources[7])

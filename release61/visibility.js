@@ -141,13 +141,19 @@ function cityVisibility(T,scene,camera,sun=null) {
     hidden.length=0
     for(const pool of pools.values())if(pool.mesh)pool.mesh.visible=false
   }
-  function submit(changed){
+  function submit(){
     for(const pool of pools.values()){
       if(pool.members.size<2)continue
-      let total=0,n=0,rebuild=changed||pool.version!==pool.cached
+      let total=0,n=0,rebuild=pool.version!==pool.cached
       for(const m of pool.members){
         const e=batches.get(m)
         if(m.visible!==e.visible){e.visible=m.visible;rebuild=true}
+        // A moving camera does not imply a different set of instances.
+        // Detect prefix changes even if instanceCount remains the same.
+        if(e.packed!==m.count||e.mv!==m.instanceMatrix.version||e.cv!==m.instanceColor.version){
+          e.packed=m.count;e.mv=m.instanceMatrix.version;e.cv=m.instanceColor.version
+          rebuild=true
+        }
         if(m.visible&&m.count){total+=m.count;n++}
       }
       if(n<2){pool.cached=-1;continue}
@@ -212,7 +218,7 @@ function cityVisibility(T,scene,camera,sun=null) {
     if(!dirty&&all&&full)return
     if(!all){
       vp.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)
-      if(!dirty&&!full&&vp.equals(last)){stats.updated=0;submit(false);return}
+      if(!dirty&&!full&&vp.equals(last)){stats.updated=0;submit();return}
       last.copy(vp)
       frustum.setFromProjectionMatrix(vp)
       planes(c)
@@ -277,7 +283,7 @@ function cityVisibility(T,scene,camera,sun=null) {
         stats.updated+=end-first
       }
     }
-    if(!all)submit(true)
+    if(!all)submit()
     full=all;dirty=false
   }
   return stats
