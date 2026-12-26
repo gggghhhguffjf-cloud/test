@@ -20,3 +20,11 @@ for (const n of [1,24,1111]){
  for(let i=0;i<idx.length;i++) assert.equal(Math.floor(idx[i]/20),Math.floor(i/36))
 }
 console.log('Ring seams, triangle winding, ear, face and hair topology passed')
+
+const reduced=Function(fs.readFileSync(__dirname+'/mesh.js','utf8')+';return tailoring09')( )
+for(const count of [1,2,17]){
+ const a=reduced(count)
+ assert.equal(a.length,36*3*count)
+ for(let i=0;i<a.length;i++)assert.equal(Math.floor(a[i]/117),Math.floor(i/108))
+}
+console.log('Tailoring: 168 to 36 triangles per sphere without joining neighbouring fingers')

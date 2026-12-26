@@ -2093,3 +2093,8 @@ sub('float mask07=smoothstep(.49,.69,st05.y)*(1.-smoothstep(.014,.075,pigment05.
      float mask07=edge08*(1.-smoothstep(.024,.089,pigment05.r-pigment05.b));''')
 sub('vec3(.48,.223,.161),mask07','vec3(.356,.157,.108),mask07')
 p.write_text(s)
+
+# Preserve grip morphs and all source vertices for close-ups.
+sub('        const hand=parts.find(v=>v.fore===node)', '''        if(pieces.every(g=>g.attributes.position.count===117))joined.userData.stitches09=pieces.length
+        const hand=parts.find(v=>v.fore===node)''')
+p.write_text(s)
