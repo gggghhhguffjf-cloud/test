@@ -1,6 +1,7 @@
 // Cull fixed meshes in their original instance order. Never trim a shadow or
 // secondary camera pass using the player frustum. Dynamic meshes opt out.
-function cityVisibility(T,scene,camera) {
+function cityVisibility(T,scene,camera,sun=null) {
+  let combined=false
   const frustum=new T.Frustum(),vp=new T.Matrix4(),last=new T.Matrix4()
   const matrix=new T.Matrix4(),sphere=new T.Sphere()
   const batches=new Map(),cache=new WeakMap(),extent=new T.Box3()
@@ -195,7 +196,17 @@ function cityVisibility(T,scene,camera) {
   scene.onBeforeRender=function(r,s,c,...tail){
     old?.call(this,r,s,c,...tail)
     if(hidden.length)restore()
-    const all=c!==camera||r.shadowMap.enabled&&(r.shadowMap.autoUpdate||r.shadowMap.needsUpdate)
+    const shadow=r.shadowMap.enabled&&(r.shadowMap.autoUpdate||r.shadowMap.needsUpdate)
+    // The town has one directional shadow. Include its casters even if they
+    // are behind the camera. Unrelated cameras keep the complete source set.
+    let light=null
+    if(c===camera&&shadow&&sun?.isDirectionalLight&&sun.castShadow&&sun.shadow?.getFrustum){
+      sun.shadow.updateMatrices(sun)
+      light=sun.shadow.getFrustum()
+    }
+    const all=c!==camera||(shadow&&!light)
+    if(combined||light)dirty=true
+    combined=!!light
     if(!dirty&&all&&full)return
     if(!all){
       vp.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)
@@ -211,16 +222,19 @@ function cityVisibility(T,scene,camera) {
       let dst=0,first=n,end=0
       for(const group of groups){
         const state=all?1:classify(group.box)
-        if(state===-1){stats.skippedGroups++;continue}
+        const caster=light&&m.castShadow&&light.intersectsBox(group.box)
+        if(state===-1&&!caster){stats.skippedGroups++;continue}
         if(state===1)stats.acceptedGroups++
         for(let i=group.start;i<group.end;i++){
-          if(!state){
+          let inShadow=false
+          if(state!==1||caster){
             stats.sphereTests++
             sphere.center.fromArray(bounds,i*4)
             sphere.radius=bounds[i*4+3]
-            if(!frustum.intersectsSphere(sphere))continue
+            inShadow=caster&&light.intersectsSphere(sphere)
+            if(!inShadow&&(state===-1||!frustum.intersectsSphere(sphere)))continue
           }
-          if(!all){
+          if(!all&&!inShadow){
             const a=i*4,x=bounds[a],y=bounds[a+1],z=bounds[a+2],radius=bounds[a+3]
             if(candidates.length&&blocked(x,y,z,radius))continue
             if(span[i]&&Number.isFinite(projection)){

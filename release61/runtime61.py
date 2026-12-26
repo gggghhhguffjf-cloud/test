@@ -220,7 +220,7 @@ p.write_text(s)
 sub('        if (!sectionId && geo === cube && arr.length > 56) {',"""        m.userData.static61 = !sectionId
         if (!sectionId && geo === cube && arr.length > 56) {""")
 sub('    const places60=globalThis.__aysuPlaces60.create',(src/'visibility.js').read_text()+"""
-    globalThis.__aysuVisibility61=cityVisibility(skin61,scene,cam)
+    globalThis.__aysuVisibility61=cityVisibility(skin61,scene,cam,sun)
     const places60=globalThis.__aysuPlaces60.create""")
 p.write_text(s)
 
