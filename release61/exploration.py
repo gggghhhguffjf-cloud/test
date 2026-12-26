@@ -67,8 +67,8 @@ def run(p,url):
           const {g,state}=__qa,held=new Set(),trace=[]
           const marks=[[-75,193],[-49,178],[-49,209],[-23,193],[-49,193]]
           const started=performance.now()
-          let last=0,course=[],step=-1,lastUpdate=0,via=false,anchor=null
-          function plan(tx,tz){
+          let last=0,course=[],step=-1,lastUpdate=0,via=false,anchor=null,waiting=0
+          function plan(tx,tz,radius=.52){
             const open=[{x:g.x,z:g.z,path:[]}],seen=new Set()
             for(let i=0;i<open.length&&i<12000;i++){
               const {x,z,path}=open[i]
@@ -77,11 +77,20 @@ def run(p,url):
                 const l=x+a*.72,r=z+b*.72
                 const key=(Math.round((l+50)/.72)*1000+Math.round((r-194)/.72))
                 if(seen.has(key)||l< -80||l> -18||r<172||r>216)continue
-                if(state.world.collisionTest(l,r,.52)||state.world.collisionTest((l+x)*.5,(r+z)*.5,.45))continue
+                if(state.world.collisionTest(l,r,radius)||state.world.collisionTest((l+x)*.5,(r+z)*.5,Math.min(radius,.45)))continue
                 seen.add(key);open.push({x:l,z:r,path:path.concat([[l,r]])})
               }
             }
-            throw Error('No footpath from '+[g.x,g.z]+' to '+[tx,tz])
+            // A pedestrian can occupy a grid cell, including the finish.
+            // Record the blockage and replan at pedestrian clearance before
+            // waiting. Never move the avatar or alter collision flags.
+            trace.push({t:performance.now()-started,x:g.x,z:g.z,i:step,radius,
+              target:[tx,tz],reason:'no route',occupied:state.world.collisionTest(tx,tz,radius),
+              nearby:state.citizens.filter(p=>p.a.root.visible&&Math.min(
+               Math.hypot(g.x-p.x,g.z-p.z),Math.hypot(tx-p.x,tz-p.z))<3)
+               .map(p=>[p.x,p.z])})
+            if(radius>.31)return plan(tx,tz,.31)
+            return null
           }
           function input(code,on){
             if(held.has(code)===on)return
@@ -106,9 +115,18 @@ def run(p,url):
               const detour=i===2&&g.z<195
               const stalled=anchor&&now-anchor.t>1450&&Math.hypot(g.x-anchor.x,g.z-anchor.z)<.22
               if(!anchor||now-anchor.t>1450)anchor={x:g.x,z:g.z,t:now}
-              if(stalled||i!==step||now-lastUpdate>4200||via!==detour){
+              if(waiting&&now-lastUpdate<475)return
+              if(waiting||stalled||i!==step||now-lastUpdate>4200||via!==detour){
                 via=detour
                 course=plan(...(detour?[-46.5,196]:marks[i]));step=i;lastUpdate=now
+                if(!course){
+                  course=[]
+                  for(const key of held)input(key,false)
+                  if(!waiting)waiting=now
+                  if(now-waiting>8500)throw Error('Persistent obstruction '+[g.x,g.z]+' to '+marks[i])
+                  return
+                }
+                waiting=0
               }
               const s=state.world.walker.state
               const x=g.x+s.vx*.1,z=g.z+s.vz*.1
