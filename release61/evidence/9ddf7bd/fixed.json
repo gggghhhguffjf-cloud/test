@@ -1,0 +1,150 @@
+{
+  "revision": "9ddf7bd5bd5dd236c17287f2385f4f858a9b4da1",
+  "width": 480,
+  "height": 270,
+  "views": [
+    {
+      "view": "spawn",
+      "position": [
+        1.8835482405050856,
+        1.5444014061187739,
+        12.325834413599758
+      ],
+      "quaternion": [
+        -0.057459520729688296,
+        -0.017470186543054086,
+        -0.001005644274385248,
+        0.9981944623865926
+      ],
+      "counts": {
+        "instances": {
+          "calls": 89,
+          "triangles": 76411
+        },
+        "other": {
+          "calls": 90,
+          "triangles": 62364
+        },
+        "cars": {
+          "calls": 51,
+          "triangles": 37528
+        },
+        "regional": {
+          "calls": 13,
+          "triangles": 180
+        },
+        "hero": {
+          "calls": 31,
+          "triangles": 52906
+        },
+        "npc": {
+          "calls": 7,
+          "triangles": 8544
+        }
+      },
+      "calls": 281,
+      "triangles": 237933,
+      "timings": [
+        237.10000000000582,
+        240.89999999999418,
+        250.89999999999418,
+        240.89999999999418,
+        244.39999999999418
+      ]
+    },
+    {
+      "view": "shops",
+      "position": [
+        14,
+        2.2,
+        16
+      ],
+      "quaternion": [
+        -0.012079922565206269,
+        -0.7274591942648642,
+        -0.012811387717563325,
+        0.6859249700186482
+      ],
+      "counts": {
+        "instances": {
+          "calls": 91,
+          "triangles": 180175
+        },
+        "other": {
+          "calls": 68,
+          "triangles": 170048
+        },
+        "regional": {
+          "calls": 24,
+          "triangles": 152
+        },
+        "npc": {
+          "calls": 11,
+          "triangles": 12168
+        },
+        "cars": {
+          "calls": 27,
+          "triangles": 30324
+        }
+      },
+      "calls": 221,
+      "triangles": 392867,
+      "timings": [
+        275,
+        264.19999999998254,
+        265.30000000001746,
+        275,
+        262
+      ]
+    },
+    {
+      "view": "water",
+      "position": [
+        12,
+        1.7,
+        14
+      ],
+      "quaternion": [
+        -0.021377723606731926,
+        0.4717192016092432,
+        0.01144101046776836,
+        0.8814153907471827
+      ],
+      "counts": {
+        "instances": {
+          "calls": 110,
+          "triangles": 230891
+        },
+        "other": {
+          "calls": 136,
+          "triangles": 159393
+        },
+        "cars": {
+          "calls": 67,
+          "triangles": 85432
+        },
+        "regional": {
+          "calls": 11,
+          "triangles": 136
+        },
+        "hero": {
+          "calls": 31,
+          "triangles": 55652
+        },
+        "npc": {
+          "calls": 26,
+          "triangles": 28480
+        }
+      },
+      "calls": 381,
+      "triangles": 559984,
+      "timings": [
+        401.1000000000058,
+        393.3999999999942,
+        326.5,
+        312.5,
+        313.6000000000058
+      ]
+    }
+  ]
+}

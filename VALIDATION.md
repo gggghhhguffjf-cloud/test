@@ -264,3 +264,31 @@ Chromium, SwiftShader, WebGL 2, 480 × 270, неподвижная камера 
 | [Локально 91e90a4](release61/evidence/91e90a4/to.json) | 1,121 | 0,472 | 1466,6 | 300,52 | 307 |
 
 Проверка воспроизводится командой `python release61/report.py release61/evidence/91e90a4/{from,to}.json`. Оба локальных прогона используют `release61/frames.py` и по 120 кадров. Сначала запускали новую сборку, затем старую. Предыдущие и новые результаты CI собраны на разных исполнителях. В CI число вызовов выросло примерно на 4%, а 1% Low ухудшился. Изменились геометрия автомобилей и дорог, место стартовой парковки и распределение машин по полосам. Отдельный вклад каждого фактора эти измерения не изолируют. Тесты не подтверждают целевые 60 FPS на физическом устройстве.
+
+## Цикл 08 · сборка 9ddf7bd
+
+[Отчёт и исходные данные](release61/evidence/9ddf7bd/README.md) · [Повторные проверки](https://github.com/gggghhhguffjf-cloud/test/actions/runs/52002096494) · [Тестовый сервер](https://github.com/gggghhhguffjf-cloud/test/actions/runs/51823675849)
+
+Сравнивали с 91e90a4, которая работала на основном сайте до цикла 08. В первой попытке 4a8318a число вызовов снизилось, но независимый запуск показал худший p95. Её не публиковали на основном сайте. Для 9ddf7bd и 2a30e0a прежняя версия собиралась и измерялась между двумя запусками обновления на одном раннере. На 9ddf7bd p95 снизилось с 816,6 до 333,2–333,3 мс и среднее число вызовов с 312,45 до 242,03–242,13. На маршруте длиной 1 км p95 сократилось с 1133,4 до 1033,2 мс. Это измерения SwiftShader без аппаратной видеокарты. Целевые 60 FPS и работа на физических телефонах не подтверждены.
+
+В первом прогоне 9ddf7bd дважды возникла ошибка поиска пути у тестового игрока в парке. На том же игровом коде с обновлённым сценарием 2a30e0a прошли 23 обязательных задания. Локально на 9ddf7bd также проверены финиш и восстановление прогресса. Оба успешных прохода обошлись без повторного планирования. См. [журнал](release61/evidence/9ddf7bd/exploration.json) и [вторую запись](release61/evidence/9ddf7bd/park-ci.json).
+
+Для повторения в чистой сборке с установленными зависимостями выполните команды ниже. Две внешние папки результатов должны располагаться в существующем родительском каталоге.
+
+```sh
+node release61/pace/fence.test.js
+node release61/pace/mesh.test.js
+node release61/pace/pool.test.js
+node release61/pace/auto.test.mjs
+node release61/pace/occlusion.test.js
+node release61/pace/leaves.test.mjs
+node release61/pace/wheel.test.mjs
+node release61/pace/north.test.js
+RESULTS_DIR=../frames08 python3 release61/frames.py
+python3 release61/report.py ../frames08/stationary.json
+RESULTS_DIR=../drive08 python3 release61/evidence/9ddf7bd/drive.py
+python3 release61/report.py ../drive08/drive.json
+python3 release61/exploration.py
+```
+
+26 декабря 2026 года на основном сайте опубликован [пакет 8c05c76](https://github.com/gggghhhguffjf-cloud/test/commit/8c05c76) с игровой ревизией 9ddf7bd. [Проверка публичного сайта](https://github.com/gggghhhguffjf-cloud/test/actions/runs/52003012319) подтвердила контрольные суммы 20 ресурсов. В Chromium тест запустил новую игру, обнаружил трафик Chevrolet, 15 моделей набережной, 453 экземпляра 26 объектов, 25 целей и оба зала, отправил ввод W, включил F3 и проверил версию скачанной диагностики. Загрузка целей не доказывает прохождение всех заданий. [Играть](https://tihiy-bereg-aysu.onrender.com/?v=9ddf7bd).

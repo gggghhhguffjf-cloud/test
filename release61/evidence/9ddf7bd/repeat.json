@@ -1,0 +1,44 @@
+[
+  {
+    "file": "world61-results/stationary.json",
+    "revision": "2a30e0a4dc48419def64812dbd16916ac353b826",
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "n": 120,
+    "fps": 3.924,
+    "low1": 2.857,
+    "low01": null,
+    "p95": 283.3,
+    "p99": 333.4,
+    "calls": 243.85,
+    "peak": 268,
+    "lost": 0
+  },
+  {
+    "file": "world61-results/baseline/stationary.json",
+    "revision": "91e90a4d19b777720f64c3e222fd148bf1d3792b",
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "n": 120,
+    "fps": 3.445,
+    "low1": 0.938,
+    "low01": null,
+    "p95": 750,
+    "p99": 1033.3,
+    "calls": 312.41,
+    "peak": 338,
+    "lost": 5.367899999999996
+  },
+  {
+    "file": "world61-results/repeat/stationary.json",
+    "revision": "2a30e0a4dc48419def64812dbd16916ac353b826",
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "n": 120,
+    "fps": 3.994,
+    "low1": 2.264,
+    "low01": null,
+    "p95": 266.7,
+    "p99": 350,
+    "calls": 244.49,
+    "peak": 268,
+    "lost": 0
+  }
+]

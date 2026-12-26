@@ -1,5 +1,24 @@
 # Журнал обновлений «Тихого берега»
 
+## Цикл 08 · Плавность кадра, автомобили и северные дороги · 25–26 декабря 2026 года
+
+[Играть](https://tihiy-bereg-aysu.onrender.com/?v=9ddf7bd) · [Измерения и кадры из игры](release61/evidence/9ddf7bd/README.md) · [Сборка](https://github.com/gggghhhguffjf-cloud/test/actions/runs/51823453589) · [Повторная проверка](https://github.com/gggghhhguffjf-cloud/test/actions/runs/52002096494)
+
+После десяти этапов первая сборка прошла функциональные проверки, но показала худшее время длинных кадров в сравнении двух отдельных запусков. Она осталась на тестовом сервере. В [исправлении перед публикацией](https://github.com/gggghhhguffjf-cloud/test/commit/9ddf7bd) добавлены контроль очереди WebGL, сравнение с прошлым циклом на том же сервере и исправление текстуры щеки. Прежние слоты машин сохранены. В парке автоматический игрок дважды прервал поиск пути. [Перепроверка](https://github.com/gggghhhguffjf-cloud/test/commit/2a30e0a) меняет только тест. Игровая механика, коллизии и условия награды сохранены.
+
+| № | Этап | Коммит |
+|---|---|---|
+| 1 | Замеры трёх ракурсов с раздельным учётом героя, города, транспорта и жителей | [7a2072f](https://github.com/gggghhhguffjf-cloud/test/commit/7a2072f) |
+| 2 | Выбор сетки Отабека по размеру в кадре с исходными нормалями и мимикой | [62517a1](https://github.com/gggghhhguffjf-cloud/test/commit/62517a1) |
+| 3 | Вращение кабинок вокруг оси колеса и два пакета вместо 36 отдельных объектов | [3d5808e](https://github.com/gggghhhguffjf-cloud/test/commit/3d5808e) |
+| 4 | Объединение видимых объектов разных кварталов по геометрии и материалу | [3cf3e04](https://github.com/gggghhhguffjf-cloud/test/commit/3cf3e04) |
+| 5 | Кузова без повторного копирования вершин, объединённые модели автосалона и мастерской | [6763c3d](https://github.com/gggghhhguffjf-cloud/test/commit/6763c3d) |
+| 6 | Совместимость колеса с игровым движком и проверка запуска в браузере | [6bb273f](https://github.com/gggghhhguffjf-cloud/test/commit/6bb273f) |
+| 7 | Индивидуальные формы капота, боковых панелей и оптики Chevrolet, детализация на расстоянии | [113535c](https://github.com/gggghhhguffjf-cloud/test/commit/113535c) |
+| 8 | Отсечение объектов за закрытыми фасадами и индексация всей листвы | [ff84923](https://github.com/gggghhhguffjf-cloud/test/commit/ff84923) |
+| 9 | Четыре полосы через северный парк, перенос бордюров и согласование с GPS и физикой | [21fe13e](https://github.com/gggghhhguffjf-cloud/test/commit/21fe13e) |
+| 10 | Тон шеи и подбородок Отабека, уровни детализации жителей и проверки в Chromium | [4a8318a](https://github.com/gggghhhguffjf-cloud/test/commit/4a8318a) |
+
 ## Цикл 07 · Автомобили Chevrolet, дороги и Отабек · 25 декабря 2026 года
 
 [Играть](https://tihiy-bereg-aysu.onrender.com/?v=91e90a4) · [Код](https://github.com/gggghhhguffjf-cloud/test/tree/91e90a4) · [Проверки](https://github.com/gggghhhguffjf-cloud/test/actions/runs/51747290539)
