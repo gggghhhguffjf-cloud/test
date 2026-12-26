@@ -214,6 +214,29 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
    }
    return groundM.get(key)
  }
+ // One tiled quad for each apron. Metric coordinates keep tile sizes constant.
+ const apron=new T.PlaneGeometry(1,1)
+ apron.rotateX(-Math.PI/2)
+ const court=ground('concrete_pavers_02').clone()
+ court.vertexColors=false
+ court.customProgramCacheKey=()=>'apron09'
+ court.onBeforeCompile=shader=>{
+   const varying='varying vec2 offset09; varying vec2 span09;\n'
+   shader.vertexShader=varying+shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+     span09=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz));
+     offset09=position.xz*span09;
+     vMapUv=(instanceMatrix*vec4(position,1.)).xz*.29;
+     vNormalMapUv=vMapUv;`)
+   shader.fragmentShader=varying+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+     vec2 edge09=span09*.5-abs(offset09);
+     float edgeMin09=min(edge09.x,edge09.y);
+     float ring09=max(edge09.x<5.?5.-edge09.x:0.,edge09.y<5.?5.-edge09.y:0.);
+     float shade09=mix(.34,1.,smoothstep(.02,1.95,ring09));
+     if(min(span09.x,span09.y)<15.)shade09=1.;
+     float stone09=1.-.23*(1.-smoothstep(.06,.28,edgeMin09));
+     diffuseColor.rgb*=shade09*stone09;
+     diffuseColor.rgb*=mix(vec3(1.),vec3(.47,.53,.59),1.-smoothstep(.13,.17,abs(edgeMin09-.5)));`)
+ }
  const matrix=new T.Matrix4(),pos=new T.Vector3(),scale=new T.Vector3(),quat=new T.Quaternion(),axis=new T.Vector3(0,1,0),color=new T.Color();
  const spatial=new Map(),active=new Map(),cache=new Map(),stats={colliders:0,loaded:0,peak:0,queued:0,activeNPCs:0,logicalNPCs:0,revision:0,maxBuildMs:0};
  // Permanent contiguous roadway and underlying terrain: collision availability never depends on chunk mesh timing.
@@ -294,6 +317,66 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
     block(bx,bz,vertical?.66:2,vertical?2:.66,1.1)
    }
   }
+  const furniture09=new Set()
+  function asset09(name,x,z,w,h,d,yaw=0){
+    return globalThis.Harbour61?.place((geo,m,X,Y,Z,W,H,D,c,angle)=>{
+      furniture09.add(geo);put(geo,m,c,X,Y,Z,W,H,D,angle)
+    },name,x,.048,z,w,h,d,yaw)
+  }
+  function paved(x,z,w,d,level=.038,c=0xc2bfb4){put(apron,court,c,x,level,z,w,1,d)}
+  function precinct({x,z,w,d,h,kind}){
+   const factory=kind==='industry',urban=['retail','business','leisure'].includes(kind)
+   const dwelling=['residential','villas','suburb','village'].includes(kind)
+   const side=x-s.x<150?-1:1,front=z-d/2
+   const paving=factory?0x909290:urban?0xc6cacc:0xd1c3ab
+   paved(x,z,w+10,d+10,.045,paving)
+   const width=urban?7:factory?10:2.8
+   const along=front-4.8,reach=Math.max(1,along-Math.max(s.z+grid.roadWidth(s.z,false)*.5+2.5,z-49))
+   paved(x,along-reach*.5,width,reach,.033,paving)
+   const toEdge=side===1?s.x+STEP-grid.roadWidth(s.x+STEP,true)/2-2.65:s.x+grid.roadWidth(s.x,true)/2+2.65
+   // Axis-aligned frontage walks avoid the interior of the other lots.
+   const dx=Math.abs(toEdge-x)
+   if(dx<70)paved((x+toEdge)*.5,front-5.6,dx,2.26,.041,paving)
+   const post=(x,z,w,h,d,c=0x373e44)=>{put(box,neutral,c,x,h*.5+.046,z,w,h,d);block(x,z,w,d,h)}
+   const lintel=(c,X,y,Z,W,H,D)=>put(box,neutral,c,X,y,Z,W,H,D)
+   if(factory){
+    const start=x+w*.32
+    // Insulated gates, warning stripes and condenser stacks on the loading side.
+    for(const k of [-1,1]){
+      const a=start+k*2.25
+      post(a,front-3.8,.19,1.04,.19)
+      for(let i=0;i<3;i++)lintel(0xd99632,a,.38+.25*i,front-3.8,.203,.12,.2)
+    }
+    for(let k=0;k<4;k++){
+      const a=x-w*.39+k*1.87
+      lintel(0x44525a,a,h+.65,z,1.54,1.13,2.15)
+      lintel(0xa7a299,a,h+1.26,z,1.65,.13,2.26)
+      for(const sign of [-1,1])lintel(0x59636c,a+sign*.59,h+.6,z-1.09,.08,.98,.14)
+    }
+    for(let k=0;k<3;k++){
+      const a=x-w*.29+k*1.48,Z=front-2.22
+      if(asset09('wooden_crate_01',a,Z,1.26,1.18,1.16,k*.03))block(a,Z,1.26,1.16,1.18)
+    }
+   }else if(urban||dwelling){
+     const trim=urban?0x304348:0x644938,beam=urban?0x989a90:0xb79372
+     const porch=urban?4.2:2.23
+     lintel(trim,x,3,front-1.44,porch*2+.52,.26,3.24)
+     lintel(beam,x,3.154,front-1.46,porch*2+.57,.061,3.27)
+     for(const k of [-1,1]){
+       const a=x+porch*k
+       post(a,front-2.59,.18,2.92,.18,trim)
+       lintel(beam,a,.215,front-2.59,.265,.33,.27)
+       const px=x+k*(w*.34),pz=front-1.9
+       if(asset09('planter_box_01',px,pz,2.05,.65,.87)){
+        block(px,pz,2.05,.87,.65)
+        for(let u=0;u<3;u++)put(crown,neutral,[0x4c6429,0x364f27,0x657e32][u],px+(u-1)*.57,.74,pz,.49,.38,.42)
+       }
+       if(urban)for(let j=1;j<6;j++)lintel(trim,x+k*(.83+j*.42),2.87,front-1.41,.07,.18,2.9)
+     }
+     const sx=x+side*(w/2+2.6)
+     if(asset09('painted_wooden_bench',sx,z,1.93,.97,.71,side*Math.PI*.5))block(sx,z,.72,1.96,1.02)
+   }
+  }
   if(gardens.has(s.i))ornament(gardens.get(s.i),put,block)
   for(const line of grid.transitLines){
    if(line.z!==s.z&&line.z!==s.z+STEP)continue
@@ -330,6 +413,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
   }
   for(const b of s.buildings){
     block(b.x,b.z,b.w,b.d,b.h)
+    precinct(b)
     elevation(b,(style,c,x,y,z,w,h,d,yaw=0)=>{
       if(style===1&&h>1){
         // Inset glazing on an opaque backing. One outward face is sufficient.
@@ -363,7 +447,10 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
   for(const f of s.fields)for(let x=f.x-f.w/2;x<f.x+f.w/2;x+=5)put(box,neutral,0x9a864d,x,.015,f.z,2.6,.03,f.d);
   for(const f of s.features){if(f.kind==='lake'){owned.push(surface(group,'leafy_grass',f.x,f.z,f.w,f.d,.03,0x397c90).geometry);block(f.x,f.z,f.w,f.d,.3)}else{put(crown,neutral,0x777e70,f.x,17,f.z,35,22,35);block(f.x,f.z,70,70,37)}}
   joinSurfaces(group,owned)
-  for(const b of batch.values()){const mesh=new T.InstancedMesh(b.geo,b.m,b.items.length);b.items.forEach((v,i)=>{mesh.setMatrixAt(i,v);mesh.setColorAt(i,color.setHex(b.colors[i]))});mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();mesh.userData.pool08=true;mesh.receiveShadow=true;group.add(mesh)}
+  for(const b of batch.values()){const mesh=new T.InstancedMesh(b.geo,b.m,b.items.length);b.items.forEach((v,i)=>{mesh.setMatrixAt(i,v);mesh.setColorAt(i,color.setHex(b.colors[i]))});mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();mesh.userData.pool08=true
+    if(furniture09.has(b.geo))mesh.userData.near09=76
+    mesh.castShadow=(b.m===finish[0]||b.m===finish[1]||b.geo===roof||b.m===neutral)
+    mesh.receiveShadow=true;group.add(mesh)}
   root.add(group);group.updateMatrixWorld(true);group.traverse(o=>{o.matrixAutoUpdate=false;o.matrixWorldAutoUpdate=false});group.visible=false;
   stats.maxBuildMs=Math.max(stats.maxBuildMs,performance.now()-start);
   return {group,colliders,owned,s,rooms};
@@ -397,8 +484,14 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
   }
   stats.colliders+=a.colliders.length*(adding?1:-1)
  }
- function activate(i){let a=cache.get(i);if(!a){a=build(layouts[i]);cache.set(i,a)}if(active.has(i))return;a.group.visible=true;for(const m of a.group.children)if(m.isInstancedMesh)globalThis.__aysuVisibility61?.attach(m);index(a,true);solids.push(...a.colliders);active.set(i,a);stats.revision++}
- function deactivate(i,a){a.group.visible=false;for(const m of a.group.children)if(m.isInstancedMesh)globalThis.__aysuVisibility61?.detach(m);index(a,false);active.delete(i);stats.revision++}
+ function activate(i){let a=cache.get(i);if(!a){a=build(layouts[i]);cache.set(i,a)}if(active.has(i))return;a.group.visible=true;scene.userData.facades08?.push(...a.s.buildings);for(const m of a.group.children)if(m.isInstancedMesh)globalThis.__aysuVisibility61?.attach(m);index(a,true);solids.push(...a.colliders);active.set(i,a);stats.revision++}
+ function deactivate(i,a){
+   const facades=scene.userData.facades08
+   if(facades)for(const b of a.s.buildings){
+     const idx=facades.indexOf(b)
+     if(idx>=0)facades.splice(idx,1)
+   }
+   a.group.visible=false;for(const m of a.group.children)if(m.isInstancedMesh)globalThis.__aysuVisibility61?.detach(m);index(a,false);active.delete(i);stats.revision++}
  function evict(i,a){root.remove(a.group);for(const o of a.group.children)if(o.isInstancedMesh)o.dispose();for(const resource of a.owned)resource.dispose();if(cache.get(i)===a)cache.delete(i)}
  const pool=Array.from({length:24},(_,i)=>{const a=makeActor(i%4,(i*3)%8);a.root.visible=false;scene.add(a.root);return {a,id:null,clock:0}});
  // Traffic uses the existing vehicle factory, with a bounded pool and deterministic lane circuits.

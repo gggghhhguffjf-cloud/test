@@ -236,6 +236,8 @@ function cityVisibility(T,scene,camera,sun=null) {
           }
           if(!all&&!inShadow){
             const a=i*4,x=bounds[a],y=bounds[a+1],z=bounds[a+2],radius=bounds[a+3]
+            const limit=m.userData.near09
+            if(limit&&(x-eye.x)**2+(z-eye.z)**2>(limit+radius)**2)continue
             if(candidates.length&&blocked(x,y,z,radius))continue
             if(span[i]&&Number.isFinite(projection)){
               const clipW=x*vp.elements[3]+y*vp.elements[7]+z*vp.elements[11]+vp.elements[15]
