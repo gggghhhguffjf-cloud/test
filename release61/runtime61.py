@@ -2098,3 +2098,12 @@ p.write_text(s)
 sub('        const hand=parts.find(v=>v.fore===node)', '''        if(pieces.every(g=>g.attributes.position.count===117))joined.userData.stitches09=pieces.length
         const hand=parts.find(v=>v.fore===node)''')
 p.write_text(s)
+
+look09=src/'look'
+sub('exports.presets = [',(look09/'surface.js').read_text()+'\nexports.presets = [')
+sub('        put(plane, mats[key], x, y, z, w, d, 1, c, 0, -Math.PI / 2, false);','''        if(!mats[key].userData.street09){
+            Coast09.surface(mats[key],texture)
+            mats[key].userData.street09=true
+        }
+        put(plane, mats[key], x, y, z, w, d, 1, c, 0, -Math.PI / 2, false);''')
+p.write_text(s)

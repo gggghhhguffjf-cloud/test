@@ -209,6 +209,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
        color:0xffffff,map:localMap(key),normalMap:localMap(key+'-n'),
        normalScale:new T.Vector2(.72,.72),roughness:road?.72:stone?.83:.94,vertexColors:true
      }))
+     Coast09.surface(groundM.get(key),key,true)
    }
    return groundM.get(key)
  }
