@@ -1,7 +1,7 @@
 // Cull fixed meshes in their original instance order. Never trim a shadow or
 // secondary camera pass using the player frustum. Dynamic meshes opt out.
 function cityVisibility(T,scene,camera,sun=null) {
-  let combined=false
+  let combined=false,lastFog=Infinity
   const frustum=new T.Frustum(),vp=new T.Matrix4(),last=new T.Matrix4()
   const matrix=new T.Matrix4(),sphere=new T.Sphere()
   const batches=new Map(),cache=new WeakMap(),extent=new T.Box3()
@@ -99,7 +99,7 @@ function cityVisibility(T,scene,camera,sun=null) {
   // Dense street furniture has short instance lists but thousands of triangles per object.
   const harbour=m=>m.material.name?.startsWith('harbour/')
   function add(m){
-    if(batches.has(m)||!m.instanceColor||(m.material.transparent&&!harbour(m)))return
+    if(batches.has(m)||!m.instanceColor||(m.material.transparent&&!harbour(m)&&!m.userData.district09))return
     let entry=cache.get(m)
     if(!entry){
       if(m.count<(m.userData.pool08?1:harbour(m)?2:8))return
@@ -205,7 +205,9 @@ function cityVisibility(T,scene,camera,sun=null) {
       light=sun.shadow.getFrustum()
     }
     const all=c!==camera||(shadow&&!light)
-    if(combined||light)dirty=true
+    if(combined||light||Math.abs((scene.fog?.far||Infinity)-lastFog)>.75){
+      dirty=true;lastFog=scene.fog?.far||Infinity
+    }
     combined=!!light
     if(!dirty&&all&&full)return
     if(!all){
@@ -216,6 +218,7 @@ function cityVisibility(T,scene,camera,sun=null) {
       planes(c)
     }
     stats.submitted=stats.updated=stats.skippedGroups=stats.acceptedGroups=stats.sphereTests=0
+    const fogDistance=scene.fog?.far||Infinity
     const projection=c.isPerspectiveCamera&&r.domElement?.height?c.projectionMatrix.elements[5]*r.domElement.height*.5:Infinity
     for(const {m,n,bounds,sources,groups,span,matrices,colors} of batches.values()){
       const mm=m.instanceMatrix,mc=m.instanceColor
@@ -236,6 +239,7 @@ function cityVisibility(T,scene,camera,sun=null) {
           }
           if(!all&&!inShadow){
             const a=i*4,x=bounds[a],y=bounds[a+1],z=bounds[a+2],radius=bounds[a+3]
+            if(m.userData.district09&&x*vp.elements[3]+y*vp.elements[7]+z*vp.elements[11]+vp.elements[15]>fogDistance+radius)continue
             const limit=m.userData.near09
             if(limit&&(x-eye.x)**2+(z-eye.z)**2>(limit+radius)**2)continue
             if(candidates.length&&blocked(x,y,z,radius))continue
