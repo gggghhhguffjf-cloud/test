@@ -2107,3 +2107,7 @@ sub('        put(plane, mats[key], x, y, z, w, d, 1, c, 0, -Math.PI / 2, false);
         }
         put(plane, mats[key], x, y, z, w, d, 1, c, 0, -Math.PI / 2, false);''')
 p.write_text(s)
+
+span('    const windows = new T.MeshStandardMaterial({\n        map: tex.lake.clone(),','    const facadeMat = new T.MeshStandardMaterial({','    const windows = Coast09.glazing(T,tex);\n')
+sub('        let day = weather.light;','        let day = weather.light;Coast09.light(day);')
+p.write_text(s)

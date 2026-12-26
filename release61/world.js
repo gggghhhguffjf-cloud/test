@@ -191,6 +191,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
    shape.computeVertexNormals()
    return shape
  })
+ const pane09=new T.PlaneGeometry(1,1),glazing09=Coast09.glazing(T,tex)
  const groundM=new Map()
  const localMap=key=>{
    const t=tex[key]?.clone()
@@ -329,7 +330,14 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
   }
   for(const b of s.buildings){
     block(b.x,b.z,b.w,b.d,b.h)
-    elevation(b,(style,c,...args)=>put(style===4?roof:box,[neutral,glass,...finish,neutral][style],c,...args))
+    elevation(b,(style,c,x,y,z,w,h,d,yaw=0)=>{
+      if(style===1&&h>1){
+        // Inset glazing on an opaque backing. One outward face is sufficient.
+        const across=w<d,sign=Math.sign(across?x-b.x:z-b.z)
+        put(pane09,glazing09,c,x+(across?sign*w*.5:0),y,z+(across?0:sign*d*.5),
+          Math.max(w,d),h,1,across?sign*Math.PI/2:sign===1?0:Math.PI)
+      }else put(style===4?roof:box,[neutral,glass,...finish,neutral][style],c,x,y,z,w,h,d,yaw)
+    })
   }
   for(const v of s.venues){
    const {x,z,w,d}=v,wall=0xe3d9c4,trim=0x435456,wood=0x98734b,front=z-d/2;

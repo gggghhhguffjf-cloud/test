@@ -67,3 +67,62 @@
   return m
  }
 })(globalThis.Coast09={})
+
+;(function(A){
+ const daylight={value:1}
+ A.light=value=>{daylight.value=value}
+ // View-dependent glazing. All panes share a material, occupancy is a stable
+ // hash of each window's location. No separate lights or scene copies.
+ A.glazing=function(T,tex){
+  const pane=new T.MeshBasicMaterial({color:0xffffff})
+  pane.customProgramCacheKey=()=>'recessed-windows-09'
+  const attr='varying vec4 bay09; varying vec3 view09;\n'
+  pane.onBeforeCompile=shader=>{
+    shader.uniforms.sky09={value:tex.lake}
+    shader.uniforms.sun09=daylight
+    shader.vertexShader=attr+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+    #ifdef USE_INSTANCING
+      vec3 a09=instanceMatrix[3].xyz;
+      vec3 w09=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
+      vec3 v09=cameraPosition-w09;
+      vec3 n09=normalize(mat3(instanceMatrix)*normal);
+      vec3 rand09=fract(a09*vec3(.1031,.11369,.13787));
+      rand09+=dot(rand09,rand09.yzx+19.19);
+      float id09=fract((rand09.x+rand09.y)*rand09.z);
+      view09=vec3(dot(v09,vec3(n09.z,0.,-n09.x)),v09.y,abs(dot(v09,n09)));
+      bay09=vec4(uv,id09,a09.y);
+    #else
+      bay09=vec4(uv,0.,1.);view09=vec3(0.,0.,1.);
+    #endif`)
+    shader.fragmentShader=attr+'uniform float sun09; uniform sampler2D sky09;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      vec2 uv09=bay09.xy;
+      float seed09=bay09.z;
+      vec3 look09=normalize(view09);
+      vec2 behind09=uv09-.20*look09.xy/max(.2,look09.z);
+      vec2 border09=min(uv09,1.-uv09);
+      float borderWidth09=min(border09.x,border09.y);
+      float aa09=clamp(fwidth(uv09.x)+fwidth(uv09.y),.003,.08);
+      float near09=1.-smoothstep(.016,.064,aa09);
+      float frame09=min(borderWidth09,min(abs(uv09.x-.5)+.018,abs(uv09.y-.78)+.023));
+      vec2 room09=min(behind09,1.-behind09);
+      float reveal09=smoothstep(-.03,.035,min(room09.x,room09.y));
+      float blind09=step(.33+seed09*.85,uv09.y);
+      float slat09=.72+.24*cos(uv09.y*136.)*near09;
+      vec3 skyColor09=texture2D(sky09,vec2(.52+look09.x*.33,clamp(.48-look09.y*.51,.23,.81))).rgb;
+      vec3 shade09=mix(vec3(.026,.044,.049),vec3(.103,.123,.124),seed09);
+      shade09*=mix(.34,1.,reveal09)*(.74+.26*uv09.y);
+      shade09=mix(shade09,vec3(.18,.175,.14)*slat09,blind09*.7);
+      float fresnel09=.13+.49*pow(1.-look09.z,3.);
+      vec3 pane09=mix(shade09,skyColor09*vec3(.71,.84,.98),fresnel09);
+      pane09*=.1+.9*sun09;
+      float lamp09=smoothstep(.43,.61,seed09)*(1.-smoothstep(.16,.62,sun09));
+      pane09+=vec3(1.,.55,.22)*lamp09*(.19+.7*reveal09)*(.95-.51*blind09);
+      float rim09=smoothstep(.031-aa09*.38,.034+aa09*.38,frame09);
+      vec3 trim09=vec3(.045,.054,.059)*(.24+.76*sun09);
+      trim09+=vec3(.12)*sun09*near09*(1.-smoothstep(.001,.009,abs(frame09-.024)));
+      outgoingLight=mix(trim09,pane09,rim09)*(.90+.1*diffuseColor.rgb);
+      #include <opaque_fragment>`)
+  }
+  return pane
+ }
+})(globalThis.Coast09)
