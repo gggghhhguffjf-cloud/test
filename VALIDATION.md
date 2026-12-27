@@ -317,3 +317,31 @@ python3 release61/evidence/770d277/measure.py ../start-*/stationary.json ../driv
 ```
 
 На основную ветку выгружены только две части архива. Заход на сайт и запуск новой игры проверены в отдельном браузере. Для проверки не использовались сохранения пользователя.
+
+## Сравнение 45a52ef с 770d277
+
+[Отчёт с кадрами и интервалами F3](release61/evidence/45a52ef/README.md) · [Сборка и тесты · 23](https://github.com/gggghhhguffjf-cloud/test/actions/runs/52177874352) · [Тестовый сайт · 1](https://github.com/gggghhhguffjf-cloud/test/actions/runs/52178177691) · [Игра по основной ссылке · 1](https://github.com/gggghhhguffjf-cloud/test/actions/runs/52178963344)
+
+Запустить из исходников 45a52ef с Playwright и Chromium. В BASE_GAME указать путь до каталога release ранее опубликованной сборки 770d277. Для объективного сравнения использовать на обеих версиях обновлённый сценарий замера районов. Он обновляет растительность в момент перемещения камеры. Первоначальная локальная проверка обнаружила устаревшее состояние деревьев при переходе из леса в центр в пределах 0,3 секунды. Её результаты не включены в сравнительные таблицы.
+
+```bash
+set -e
+python3 release61/build.py
+node release61/look/shadows.mjs
+node release61/pace/pool.test.js
+node release61/pace/leaves.test.mjs
+node release61/look/precinct.mjs
+node release61/batch.test.js
+RESULTS_DIR=../touch10 python3 release61/evidence/45a52ef/touch.py
+for label in new old; do
+  export GAME_ROOT=release
+  if [ "$label" = old ]; then export GAME_ROOT="$BASE_GAME"; fi
+  SCENE_SPLIT=1 RESULTS_DIR=../split10-$label python3 release61/look/districts.py
+  RESULTS_DIR=../views10-$label python3 release61/look/districts.py
+  RESULTS_DIR=../drive10-$label python3 release61/evidence/9ddf7bd/drive.py
+  RESULTS_DIR=../frames10-$label python3 release61/frames.py
+  RESULTS_DIR=../film10-$label python3 release61/evidence/770d277/film.py
+done
+python3 release61/look/draws.py ../split10-*/look.json
+env -u GITHUB_SHA python3 release61/report.py ../drive10-*/drive.json ../frames10-*/stationary.json ../film10-*/stationary.json
+```

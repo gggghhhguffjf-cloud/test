@@ -1,5 +1,24 @@
 # Журнал обновлений «Тихого берега»
 
+## Цикл 10 · Тени, видимость и детализация · 27 декабря 2026 года
+
+[Играть](https://tihiy-bereg-aysu.onrender.com/?v=45a52ef) · [Кадры и сравнение времени кадра](release61/evidence/45a52ef/README.md) · [Публичная сборка](https://github.com/gggghhhguffjf-cloud/test/commit/46409d3fdfcc5a9b13b2ac3df8aae673701e62b0)
+
+В центре при одинаковом числе крон количество треугольников с обновлением теней снизилось на 20%. В режиме с тенями 1% Low вырос с 0,870 до 1,091 FPS. При езде тот же показатель снизился с 3,637 до 3,000 FPS. Измерения выполнены на программном рендерере SwiftShader.
+
+| № | Этап | Коммит |
+|---|---|---|
+| 1 | Раздельный подсчёт вызовов и геометрии для солнца и основной камеры | [3d92cf5](https://github.com/gggghhhguffjf-cloud/test/commit/3d92cf53c224be599f743a55edb52a5ad73a506b) |
+| 2 | Пустые группы исключены до подготовки материалов, счётчик учитывает диапазон индексов | [0609dd8](https://github.com/gggghhhguffjf-cloud/test/commit/0609dd880b07362e00108397140195b7390e21e4) |
+| 3 | Точность теней прохожих по размеру пикселя карты глубины с сохранением суставов | [d1d932a](https://github.com/gggghhhguffjf-cloud/test/commit/d1d932a8079574eb3d530b6a31dec83122d8b596) |
+| 4 | Контуры листвы в проходе солнца без сокращения числа листьев | [f187052](https://github.com/gggghhhguffjf-cloud/test/commit/f187052d2c06ff918ada34938c81aab39ff219a9) |
+| 5 | Раздельные буферы для теней и изображения, выгрузка секторов и восстановление после ошибки | [29db062](https://github.com/gggghhhguffjf-cloud/test/commit/29db06231cf0796f6120d4bf0c1792b014924a64) |
+| 6 | Цельная оптика Chevrolet с отражателями, световодами и стеклом вдоль крыла | [30392db](https://github.com/gggghhhguffjf-cloud/test/commit/30392db9ddc6cd94c868d2ce9652d3bce866f549) |
+| 7 | Пересчёт видимости деревьев сразу после перемещения и контроль заполнения кронами | [9342121](https://github.com/gggghhhguffjf-cloud/test/commit/9342121113a71979fbc97bdfc2e131b2d07d0dc9) |
+| 8 | Общий проход теней для секторов с проверкой порядка матриц при смене района | [2dc58ba](https://github.com/gggghhhguffjf-cloud/test/commit/2dc58baf7a4801e830dd5aefc5f2f07b3d19f7a1) |
+| 9 | Отдельные балконы с ограждениями и навесами, следы дождя и тени карнизов | [1ea83ee](https://github.com/gggghhhguffjf-cloud/test/commit/1ea83eeaeb11b51ae38180c40bce1b52b7083ce9) |
+| 10 | Парные заезды, отдельные тесты с тенями и проверка районов на версии 770d277 и текущей сборке | [45a52ef](https://github.com/gggghhhguffjf-cloud/test/commit/45a52ef73fa58cfd5c491c26f833b740849e586c) |
+
 ## Цикл 09 · Детализация районов и производительность · 26 декабря 2026 года
 
 [Играть](https://tihiy-bereg-aysu.onrender.com/?v=770d277) · [Изображения до и после, измерения и проверка](release61/evidence/770d277/README.md) · [Публичный пакет](https://github.com/gggghhhguffjf-cloud/test/commit/29ef4454468e0732edc53c04001fe6cc2f019615)
