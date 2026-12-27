@@ -292,3 +292,28 @@ python3 release61/exploration.py
 ```
 
 26 декабря 2026 года на основном сайте опубликован [пакет 8c05c76](https://github.com/gggghhhguffjf-cloud/test/commit/8c05c76) с игровой ревизией 9ddf7bd. [Проверка публичного сайта](https://github.com/gggghhhguffjf-cloud/test/actions/runs/52003012319) подтвердила контрольные суммы 20 ресурсов. В Chromium тест запустил новую игру, обнаружил трафик Chevrolet, 15 моделей набережной, 453 экземпляра 26 объектов, 25 целей и оба зала, отправил ввод W, включил F3 и проверил версию скачанной диагностики. Загрузка целей не доказывает прохождение всех заданий. [Играть](https://tihiy-bereg-aysu.onrender.com/?v=9ddf7bd).
+
+## Сравнение цикла 09 с 9ddf7bd
+
+[Сводка, исходные кадры и замеры](release61/evidence/770d277/README.md) · [Сборка](https://github.com/gggghhhguffjf-cloud/test/tree/770d2777c157a587fc3dba719b7d08f4a5ccce85) · [ci · 23](https://github.com/gggghhhguffjf-cloud/test/actions/runs/52018667332) · [staging · 1](https://github.com/gggghhhguffjf-cloud/test/actions/runs/52018909793) · [public · 1](https://github.com/gggghhhguffjf-cloud/test/actions/runs/52019918808)
+
+Выполнять из корня исходников на 770d277 с установленным Playwright и Chromium. В переменной BASE_GAME указать путь к каталогу release отдельно собранного 9ddf7bd. Тесты выполняются последовательно. Окно и разрешение задаются в самих сценариях.
+
+```bash
+set -e
+python3 release61/build.py
+node release61/look/precinct.mjs
+node release61/look/shadows.mjs
+node release61/pace/pool.test.js
+for label in new old; do
+  export GAME_ROOT=release
+  if [ "$label" = old ]; then export GAME_ROOT="$BASE_GAME"; fi
+  RESULTS_DIR=../look-$label python3 release61/look/districts.py
+  RESULTS_DIR=../drive-$label python3 release61/evidence/9ddf7bd/drive.py
+  RESULTS_DIR=../start-$label python3 release61/frames.py
+  STEADY=0 RESULTS_DIR=../film-$label python3 release61/evidence/770d277/film.py
+done
+python3 release61/evidence/770d277/measure.py ../start-*/stationary.json ../drive-*/drive.json ../film-*/stationary.json
+```
+
+На основную ветку выгружены только две части архива. Заход на сайт и запуск новой игры проверены в отдельном браузере. Для проверки не использовались сохранения пользователя.

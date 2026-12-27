@@ -1,5 +1,24 @@
 # Журнал обновлений «Тихого берега»
 
+## Цикл 09 · Детализация районов и производительность · 26 декабря 2026 года
+
+[Играть](https://tihiy-bereg-aysu.onrender.com/?v=770d277) · [Изображения до и после, измерения и проверка](release61/evidence/770d277/README.md) · [Публичный пакет](https://github.com/gggghhhguffjf-cloud/test/commit/29ef4454468e0732edc53c04001fe6cc2f019615)
+
+На шести ракурсах с тенями сократились вызовы отрисовки и количество треугольников. В стартовой сцене 1% Low вырос в двух прогонах. На километровом заезде 1% Low снизился. Данные получены на SwiftShader. Проверка на физических устройствах остаётся открытой.
+
+| № | Этап | Коммит |
+|---|---|---|
+| 1 | Проверка шести ракурсов и геометрии от набережной до окраин | [b5f3b87](https://github.com/gggghhhguffjf-cloud/test/commit/b5f3b87d875fe8043f43f04c81c6d5efa22c3ce5) |
+| 2 | Уровни детализации пальцев, швов и портрета по размеру в кадре | [a88ecf0](https://github.com/gggghhhguffjf-cloud/test/commit/a88ecf05f111affccdefaaa1543c5a0b6973454f) |
+| 3 | Проверка видимости в объёме солнца без полной перезагрузки города на каждом теневом кадре | [7baae29](https://github.com/gggghhhguffjf-cloud/test/commit/7baae29d845bc162c68323337e1b6e9bcae398e7) |
+| 4 | Асфальт и камень с привязкой следов движения к полосам центра и сети дорог | [0de4f06](https://github.com/gggghhhguffjf-cloud/test/commit/0de4f0620e52760e80dd3c8bc13b06a5ff163e22) |
+| 5 | Углублённые окна с отражениями и ночным светом, одна наружная поверхность вместо шести | [8e274b7](https://github.com/gggghhhguffjf-cloud/test/commit/8e274b78d34f2ff15a15766db54bf9d9af7a2f34) |
+| 6 | Дворы, площадки, входные группы и разгрузочные зоны на участках расширения | [ec7b7a5](https://github.com/gggghhhguffjf-cloud/test/commit/ec7b7a5e16d452d28557dc2322fecc72807d30c0) |
+| 7 | Лесополосы, фактурный рельеф и озёра с движущейся водой, проверка доступа к заведениям | [dafd0ac](https://github.com/gggghhhguffjf-cloud/test/commit/dafd0ac1a3fc5ce4b89c285d5efa9b3f580904b9) |
+| 8 | Открытые салоны, профиль крыла и колёс Chevrolet | [f12285c](https://github.com/gggghhhguffjf-cloud/test/commit/f12285c156e9acaecfd81d0f0c6781dda1a60ae7) |
+| 9 | Кэш неизменных групп при движении камеры, освещение, рельеф портрета и привязка парусов к воде | [8fed22e](https://github.com/gggghhhguffjf-cloud/test/commit/8fed22e3b6090f2a59f937d50ff5c70031671bb0) |
+| 10 | Парное сравнение шести районов с постобработкой и километрового заезда с опубликованным циклом 08 | [770d277](https://github.com/gggghhhguffjf-cloud/test/commit/770d2777c157a587fc3dba719b7d08f4a5ccce85) |
+
 ## Цикл 08 · Плавность кадра, автомобили и северные дороги · 25–26 декабря 2026 года
 
 [Играть](https://tihiy-bereg-aysu.onrender.com/?v=9ddf7bd) · [Измерения и кадры из игры](release61/evidence/9ddf7bd/README.md) · [Сборка](https://github.com/gggghhhguffjf-cloud/test/actions/runs/51823453589) · [Повторная проверка](https://github.com/gggghhhguffjf-cloud/test/actions/runs/52002096494)
