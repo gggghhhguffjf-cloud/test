@@ -568,55 +568,67 @@ function coach61(color, env, kind = 'sedan', live = false) {
     }[kind] || 5
   for (const s of [-1, 1]) {
     const a=flat?.696:kind==='touring'?.789:high?.757:sport?.681:.699
-    const span=flat?.364:high?.334:sport?.472:.397
     const lamp = (m, x, y, z, w, h, d, r = 0) => {
       const o = box(m, s * x, y, z, w, h, d)
       o.rotation.y = s * (flat?.195:.426)
       o.rotation.z = s * r
       return o
     }
-    if(live){
-      for(let j=0;j<2;j++){
-        const x=.636+j*.116
-        oval(black,s*x,a-.012,2.252-j*.037,.061,.055,.046)
-        oval(metal,s*x,a-.009,2.269-j*.037,.052,.04,.033)
-        oval(glass,s*x,a-.008,2.284-j*.037,.047,.034,.029)
-      }
-      for(let i=0;i<4;i++)lamp(chrome,.729,.312+i*.036,2.273,.189,.012,.02)
-
-    }
-    // Swept lamp housings follow the front corner, including the Spark's
-    // rising vertical housing, Tracker's split light and Malibu's slim wing.
+    // All lens layers share the same curved footprint on the front wing.
+    // u follows the plan view and v follows the taper of each light.
     const tall=kind==='hatch',wide=kind==='taxi'||kind==='patrol'
-    const angle=tall?.26:flat?0:wide?.077:high?.13:.17
-    const housing=tall?.213:wide?.169:flat?.151:sport?.079:luxury?.082:.125
-    lamp(chrome,.676,a,2.171,span+.032,housing,.146,angle)
-    const out=width-.034
-    if(!flat){
-      const inner=[s*.755,a+.008,2.182]
-      const tip=[s*(out-.011),a+(tall?.127:wide?.064:.048),tall?1.717:wide?1.97:1.90]
-      trim(body,[s*.762,a-.034,2.131],[s*(out-.065),tip[1]-.059,tip[2]],.149,housing*1.42)
-      trim(chrome,inner,tip,.072,housing*.81)
-      trim(white,[s*.784,a+.041,2.211],[s*(out+.016),tip[1]+.021,tip[2]],.024,tall?.033:.019)
-      trim(indicator[(s+1)/2],[s*(out+.023),tip[1],tip[2]],[s*(out+.018),tip[1]-.01,tip[2]+.092],.042,.06)
-
+    const housing=tall?.195:flat?.173:wide?.163:sport?.093:luxury?.108:tracker?.089:.141
+    const left=flat?.505:Math.min(.635,Math.max(.411,grilleW*.47-.031))
+    const reach=width-left-(flat?.032:.008)
+    const lift=tall?.189:flat?.008:wide?.082:high?.098:sport?.047:.075
+    const sweep=tall?.376:flat?.093:high?.273:sport?.306:.228
+    function lensPoint(u,v,offset){
+      const corner=u*u*u,round=Math.min(1,Math.min(u,1-u)*14)
+      const thickness=housing*(flat?1:.84+.23*Math.sin(Math.PI*u)-.16*u)*(.65+.35*round)
+      return [s*(left+reach*(u+.44*u*(1-u))+offset*u),
+        a+lift*u*u+thickness*v,
+        2.299-.058*u-sweep*corner+offset*(1.-.55*u)-.016*v*v]
     }
-    lamp(white, 0.694, a + 0.016, 2.248, span, 0.032, 0.021, 0.113)
-    lamp(
-      white,
-      0.541 + (tracker ? 0.076 : 0),
-      a - 0.024,
-      2.287,
-      0.086,
-      0.06,
-      0.036,
-    )
+    function ribbon(mat,u0,u1,low,high,offset,segments=live?10:5){
+      const geo=new T.BufferGeometry(),pos=[],idx=[]
+      for(let j=0;j<=segments;j++){
+        const u=u0+(u1-u0)*j/segments
+        pos.push(...lensPoint(u,low,offset),...lensPoint(u,high,offset))
+        if(!j)continue
+        const i=2*j
+        if(s>0)idx.push(i-2,i,i-1,i-1,i,i+1)
+        else idx.push(i-2,i-1,i,i-1,i+1,i)
+      }
+      geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+      geo.setIndex(idx);geo.computeVertexNormals()
+      mesh(geo,mat)
+    }
+    ribbon(metal,0,1,-.55,.54,0)
+    ribbon(black,.024,.986,-.46,.46,.003)
+    ribbon(chrome,.055,.897,-.39,.297,.006)
+    ribbon(white,.065,.932,.275,.404,.012)
+    ribbon(indicator[(s+1)/2],.878,.969,-.338,.245,.011,2)
+    if(live){
+      for(const u of [.25,.568]){
+        const [x,y,z]=lensPoint(u,-.055,.012)
+        const r=Math.min(.054,housing*.285)*(u<.5?1:.85)
+        oval(metal,x,y,z,r*1.26,r,.016)
+        oval(black,x+s*.002,y,z+.006,r*1.08,r*.87,.015)
+        oval(white,x+s*.005,y,z+.013,r*.76,r*.64,.011)
+        oval(glass,x+s*.009,y,z+.018,r*.91,r*.78,.015)
+      }
+      ribbon(glass,.035,.975,-.41,.44,.033)
+    }else ribbon(white,.104,.586,-.23,.11,.013,3)
+    if(tall||sport||luxury)ribbon(white,.793,.833,-.265,.327,.014,2)
+    if(!flat){
+      const tip=lensPoint(.97,0,0)
+      trim(body,[s*(width-.158),a-.035,2.153],[tip[0]*.945,tip[1]-.047,tip[2]],.126,housing*1.16)
+    }
     lamp(black, 0.726, 0.377, 2.186, 0.262, 0.17, 0.14)
     lamp(white, 0.724, 0.335, 2.264, 0.187, 0.024, 0.025)
     if (tracker) {
       lamp(chrome, 0.746, 0.49, 2.228, 0.224, 0.184, 0.066)
       lamp(white, 0.747, 0.526, 2.267, 0.153, 0.036, 0.033)
-      lamp(white, 0.67, 0.765, 2.256, 0.368, 0.017, 0.024, 0.127)
       trim(
         red,
         [s * 0.781, 0.793, -2.288],
@@ -628,18 +640,9 @@ function coach61(color, env, kind = 'sedan', live = false) {
     }
     if (kind === 'gt' || kind === 'wagon')
       box(red, s * 0.377, 0.747, -2.31, 0.757, 0.019, 0.025)
-    if(flat||kind==='classic'||kind==='taxi'||kind==='patrol'){
-      lamp(metal,.714,a,2.224,span+.022,flat?.177:.128,.043)
-      lamp(white,.714,a,2.261,span-.034,flat?.123:.078,.012)
-      lamp(indicator[(s+1)/2],.863,a,2.22,.049,.113,.035)
-    }
     if(high||kind==='hatch') {
       trim(rear,[s*.802,.759,-2.286],[s*(width-.126),edge-.047,tail-.038],.085,.092)
       trim(red,[s*.811,.72,-2.328],[s*(width-.11),edge-.053,tail-.072],.035,.048)
-    }
-    if(luxury||sport){
-      lamp(white,.737,a+.047,2.249,.369,.014,.026,.03)
-      lamp(white,.894,a+.019,2.184,.013,.083,.026)
     }
     box(rear, s * 0.648, 0.716, -2.246, 0.459, 0.151, 0.101).rotation.y =
       -s * 0.17
