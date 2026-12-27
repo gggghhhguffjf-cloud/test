@@ -75,7 +75,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
       let q=m,keys=[]
       while(q&&q.parent){keys.push(q.name||q.type);q=q.parent}
       draw.push([camera===c?'eye':'sun',keys.reverse().join('/'),n,
-       Math.floor(n*(geometry.index?.count??geometry.attributes.position.count)/3),
+       Math.floor(n*Math.min(geometry.index?.count??geometry.attributes.position.count,geometry.drawRange.count,group?.count??Infinity)/3),
        m.material?.name||m.material.type,geometry.type,!!m.userData.static61])
       return old.apply(this,arguments)
     }

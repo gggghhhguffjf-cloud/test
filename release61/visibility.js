@@ -142,6 +142,11 @@ function cityVisibility(T,scene,camera,sun=null) {
     for(const pool of pools.values())if(pool.mesh)pool.mesh.visible=false
   }
   function submit(){
+    // WebGL skips a zero instance draw, but Three would still sort it,
+    // bind its material, compute normal matrices and prepare buffers.
+    for(const m of batches.keys())if(m.visible&&m.count===0){
+      m.visible=false;hidden.push(m)
+    }
     for(const pool of pools.values()){
       if(pool.members.size<2)continue
       let total=0,n=0,rebuild=pool.version!==pool.cached

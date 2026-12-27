@@ -37,6 +37,13 @@ async function verify(){
  assert(render()[0]<120)
  assert(batch.instanceMatrix.version>version)
  cam.position.x=0;cam.updateMatrixWorld();assert.deepEqual(render(),[120])
+ cam.rotation.y=Math.PI/2;cam.updateMatrixWorld()
+ scene.onBeforeRender(r,scene,cam)
+ assert(sources.every(m=>!m.visible),'no empty submissions')
+ scene.onAfterRender(r,scene,cam)
+ assert(sources.every(m=>m.visible),'restore sources for secondary cameras')
+ cam.rotation.y=0;cam.updateMatrixWorld()
+ assert.deepEqual(render(),[120])
  sources[5].visible=false
  assert.deepEqual(render(),[114])
  stats.detach(sources[7]);scene.remove(sources[7])
