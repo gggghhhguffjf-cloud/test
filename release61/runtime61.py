@@ -2155,3 +2155,45 @@ sub('let x = 634 + s * (304 + 29*h*Math.cos(a)-23*v+19*h);','''const outer09=Mat
             let x = 634 + s * (304 + 29*h*Math.cos(a)-23*v+19*h+h*outer09*(helix09+inner09-concha09));''')
 sub('3 * Math.sin(a * 3);','3 * h * Math.sin(a * 3);')
 p.write_text(s)
+
+# A triangulated leaf outline for the shadow buffer only. Reuse all original
+# perimeter UVs. Keep a distinct reduced index shared by each tree template.
+sub('function createVegetation(T, scene, foliage, opt, g, asset) {','''function prepareLeafShadow10(T,geo){
+ const stride=geo.userData.leafStride08
+ const points=stride/3
+ const count=geo.index.count/stride
+ const shadowStride=3*(points-2)
+ const indices=new geo.index.array.constructor(count*shadowStride)
+ const src=geo.index.array
+ let dst=0
+ for(let k=0;k<count;k++){
+   const offset=k*stride+1
+   for(let q=1;q<points-1;q++){
+      indices[dst++]=src[offset]
+      indices[dst++]=src[offset+q*3]
+      indices[dst++]=src[offset+(q+1)*3]
+   }
+ }
+ return {color:geo.index,shadow:new T.BufferAttribute(indices,1),stride,shadowStride,count}
+}
+function createVegetation(T, scene, foliage, opt, g, asset) {
+    const edges10=new WeakMap()
+    function shadowLeaves10(renderer,mesh,camera,shadowCamera,g){
+        if(!shadowCamera.isOrthographicCamera||renderer.getRenderTarget()?.height>2048)return
+        const e=edges10.get(g)
+        e.before=g.drawRange.count
+        const n=Math.min(e.count,Math.floor(e.before/e.stride))
+        g.setIndex(e.shadow);g.setDrawRange(0,n*e.shadowStride)
+    }
+    function restoreLeaves10(renderer,mesh,camera,shadowCamera,g){
+        const e=edges10.get(g)
+        if(g.index===e.shadow){g.setIndex(e.color);g.setDrawRange(0,e.before)}
+    }''')
+sub('    for (let k = 0; k < foliage.length; k++)\n        for (const f of foliage[k]) {','''    for(const family of templates)for(const tpl of family)for(const g of tpl.levels)
+       edges10.set(g,prepareLeafShadow10(T,g))
+    for (let k = 0; k < foliage.length; k++)
+        for (const f of foliage[k]) {''')
+sub('            trunk.receiveShadow = crown.receiveShadow = true;','''            trunk.receiveShadow = crown.receiveShadow = true;
+            crown.onBeforeShadow=shadowLeaves10
+            crown.onAfterShadow=restoreLeaves10''')
+p.write_text(s)
