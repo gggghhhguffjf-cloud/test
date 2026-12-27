@@ -23,3 +23,15 @@ for(const type of [0,1,2]){
  }
 }
 console.log('All tree variants retain 420, 1350 and 3600 leaves and complete seasonal ranges')
+
+const veg=Function(src.slice(p,src.indexOf('module.exports = { leafGeometry',p))+';return createVegetation')()
+const focus={x:0,z:0},opts={trees:1,far:120}
+const scene=new T.Scene()
+const foliage=veg(T,scene,[[{x:2,z:3,h:5,rot:0,type:1}]],opts,focus)
+const climate={rain:0,leaf:0,dormant:0,wind:0,snow:0}
+for(const x of [0,1300,1,1500,0]){
+ focus.x=x
+ foliage.update(1,climate)
+ assert.equal(foliage.trees[0].root.visible,x<50)
+}
+console.log('Trees at arrival refreshed even when world time is unchanged')

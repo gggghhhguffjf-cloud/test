@@ -2197,3 +2197,10 @@ sub('            trunk.receiveShadow = crown.receiveShadow = true;','''         
             crown.onBeforeShadow=shadowLeaves10
             crown.onAfterShadow=restoreLeaves10''')
 p.write_text(s)
+
+# Tree levels are normally reconsidered at ~3 Hz. Invalidate immediately
+# if a spawn, restore, fast car or a camera test crosses a block.
+sub("    let last = -Infinity, signature = '';","    let last = -Infinity, signature = '',treeX10=Infinity,treeZ10=Infinity;")
+sub("if (t >= last && t - last < .3 && key === signature)","if (t >= last && t - last < .3 && key === signature && (treeX10-g.x)**2+(treeZ10-g.z)**2 < 49)")
+sub("return; last = t; signature = key; for (const list of templates)","return; last = t; signature = key;treeX10=g.x;treeZ10=g.z; for (const list of templates)")
+p.write_text(s)

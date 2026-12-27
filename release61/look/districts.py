@@ -57,7 +57,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
     state.world.walker.reset()
     for(let i=0;i<10;i++)world61.stream()
     world61.present(.02,1)
-    cityUpdate(1,1)
+    // Previous versions refresh vegetation every .3 simulation seconds.
+    // Advance that clock explicitly between long jumps on both builds.
+    cityUpdate(performance.now()/1000+1,1)
+    let crowns=0
+    scene.traverseVisible(o=>{if(o.geometry?.userData?.leafStride08)crowns++})
+    if(area==='centre'&&!crowns)throw Error('City vegetation did not refresh')
     const c=cam
     c.position.set(...eye);c.lookAt(...look);c.fov=62;c.updateProjectionMatrix();c.updateMatrixWorld()
     sun.position.set(g.x-42,47,g.z-36);sun.target.position.set(g.x,0,g.z);sun.intensity=2.3
@@ -81,7 +86,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
     }
     r.info.reset()
     try{r.render(scene,c)}finally{r.renderBufferDirect=old}
-    return {eye,look,calls:r.info.render.calls,triangles:r.info.render.triangles,draw,photo:r.domElement.toDataURL().split(',')[1]}
+    return {eye,look,crowns,calls:r.info.render.calls,triangles:r.info.render.triangles,draw,photo:r.domElement.toDataURL().split(',')[1]}
     }
     r.shadowMap.needsUpdate=true
     r.info.reset()
@@ -91,7 +96,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
     const {calls,triangles}=r.info.render
     r.setRenderTarget(null)
     r.render(screen,ortho)
-    return {eye,look,calls,triangles,photo:r.domElement.toDataURL().split(',')[1]}
+    return {eye,look,crowns,calls,triangles,photo:r.domElement.toDataURL().split(',')[1]}
    }''',[area,split])
    (out/(area+'.png')).write_bytes(base64.b64decode(row.pop('photo')))
    report['views'][area]=row
