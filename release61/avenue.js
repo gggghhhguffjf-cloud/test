@@ -325,7 +325,7 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
  // Project at a constant metres-per-repeat density on all six faces.
  A.masonry=(material,brick=false)=>{
     const old=material.onBeforeCompile
-    material.customProgramCacheKey=()=>brick?'masonry-brick-v3':'masonry-lime-v3'
+    material.customProgramCacheKey=()=>brick?'masonry-brick-v4':'masonry-lime-v4'
     material.onBeforeCompile=function(shader,renderer){
       old.call(this,shader,renderer)
       shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
@@ -341,12 +341,22 @@ if(typeof module!=='undefined')module.exports=globalThis.Avenue61
           vNormalMapUv=detail61;
         #endif
         vSoil61=point61.y;
+        edge10=vec3(uv*surface61,surface61.y*(1.-uv.y));
       #else
-        vSoil61=2.;
+        vSoil61=2.;edge10=vec3(1.);
       #endif`)
-      shader.vertexShader='varying float vSoil61;\n'+shader.vertexShader
-      shader.fragmentShader='varying float vSoil61;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-        diffuseColor.rgb*=mix(vec3(1.18),vec3(.71,.72,.68),1.-smoothstep(.05,1.5,vSoil61));`)
+      shader.vertexShader='varying float vSoil61;varying vec3 edge10;\n'+shader.vertexShader
+      shader.fragmentShader='varying float vSoil61;varying vec3 edge10;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        diffuseColor.rgb*=mix(vec3(1.18),vec3(.71,.72,.68),1.-smoothstep(.05,1.5,vSoil61));
+        #ifdef USE_MAP
+          vec3 wash10=texture2D(map,vMapUv*vec2(.87,.12)+.24).rgb;
+          float rain10=1.-smoothstep(.09,.62,wash10.r);
+          float fromRoof10=1.-smoothstep(.0,1.7,edge10.z);
+          float fromStreet10=1.-smoothstep(.2,2.4,vSoil61);
+          float drip10=rain10*(fromRoof10*.24+fromStreet10*.18);
+          float eave10=1.-smoothstep(.012,.245,edge10.z);
+          diffuseColor.rgb*=vec3(1.)-vec3(.99,.92,.86)*drip10-.215*eave10;
+        #endif`)
     }
     return material
  }
