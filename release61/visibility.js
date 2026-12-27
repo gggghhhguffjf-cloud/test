@@ -119,6 +119,10 @@ function cityVisibility(T,scene,camera,sun=null) {
           pools.delete(p.key)
         }
       }
+      if(entry.depth){
+        depthGroup.remove(entry.depth);entry.depth.dispose()
+        entry.depth=entry.ids10=null
+      }
       batches.delete(m);stats.batches=batches.size;stats.total-=entry.n
       dirty=true
     }
@@ -144,6 +148,7 @@ function cityVisibility(T,scene,camera,sun=null) {
   function submit(){
     // WebGL skips a zero instance draw, but Three would still sort it,
     // bind its material, compute normal matrices and prepare buffers.
+    if(depthVolume)for(const e of batches.values())e.active10=e.m.visible
     for(const m of batches.keys())if(m.visible&&m.count===0){
       m.visible=false;hidden.push(m)
     }
@@ -197,6 +202,80 @@ function cityVisibility(T,scene,camera,sun=null) {
       pool.cached=pool.version
     }
   }
+  // Three builds the colour list before WebGLShadowMap.render. Keep independent
+  // instance buffers for the sun. Otherwise offscreen casters get shaded in both
+  // passes and the street batches are rebuilt twice for every shadow refresh.
+  const depthGroup=new T.Group(),muted=[]
+  depthGroup.visible=false
+  depthGroup.name='sun batches'
+  depthGroup.matrixAutoUpdate=false
+  scene.add(depthGroup)
+  function depthList(e,volume){
+    const {m,n,groups,bounds,matrices}=e
+    if(!e.active10||!m.castShadow)return
+    for(let parent=m.parent;parent;parent=parent.parent)if(!parent.visible)return
+    let count=0,changed=false
+    for(const block of groups){
+      if(volume&&!volume.intersectsBox(block.box))continue
+      for(let i=block.start;i<block.end;i++){
+        sphere.center.fromArray(bounds,4*i);sphere.radius=bounds[4*i+3]
+        if(volume&&!volume.intersectsSphere(sphere))continue
+        if(!e.depth){
+          const d=e.depth=new T.InstancedMesh(m.geometry,m.material,n)
+          d.castShadow=true;d.frustumCulled=false
+          d.matrixAutoUpdate=d.matrixWorldAutoUpdate=false
+          d.customDepthMaterial=m.customDepthMaterial
+          e.ids10=new Int32Array(n).fill(-1)
+          depthGroup.add(d)
+        }
+        if(e.ids10[count]!==i){
+          e.ids10[count]=i
+          const target=e.depth.instanceMatrix.array
+          for(let k=0;k<16;k++)target[count*16+k]=matrices[i*16+k]
+          changed=true
+        }
+        count++
+      }
+    }
+    if(count){
+      const d=e.depth
+      d.count=count;d.visible=true;d.layers.mask=m.layers.mask
+      d.matrixWorld.copy(m.matrixWorld)
+      if(changed)d.instanceMatrix.needsUpdate=true
+    }
+  }
+  const hooked=new WeakSet()
+  let depthVolume=null
+  function separate(map){
+    if(typeof map.render!=='function'||map.type===T.VSMShadowMap)return false
+    if(hooked.has(map))return true
+    const original=map.render
+    map.render=function(lights,world,view,...args){
+      if(!depthVolume||world!==scene||view!==camera||!lights.length)
+        return original.call(this,lights,world,view,...args)
+      // An additional shadow light has a different frustum. In that case
+      // provide the full caster set, leaving clipping to Three.
+      const volume=lights.length===1&&lights[0]===sun?depthVolume:null
+      try{
+        for(const e of batches.values())if(e.m.castShadow){
+          depthList(e,volume)
+          muted.push(e.m);e.m.castShadow=false
+        }
+        for(const p of pools.values())if(p.mesh?.castShadow){
+          muted.push(p.mesh);p.mesh.castShadow=false
+        }
+        depthGroup.visible=true
+        return original.call(this,lights,world,view,...args)
+      }finally{
+        for(const m of muted)m.castShadow=true
+        muted.length=0
+        depthGroup.visible=false
+        for(const d of depthGroup.children)d.visible=false
+      }
+    }
+    hooked.add(map)
+    return true
+  }
   const after=scene.onAfterRender
   scene.onAfterRender=function(...args){restore();after?.apply(this,args)}
   for(const m of scene.children)if(m.userData.static61&&(m.count>=32||harbour(m)||m.userData.pool08))add(m)
@@ -215,7 +294,9 @@ function cityVisibility(T,scene,camera,sun=null) {
       sun.shadow.updateMatrices(sun)
       light=sun.shadow.getFrustum()
     }
+    depthVolume=light&&separate(r.shadowMap)?light:null
     const all=c!==camera||(shadow&&!light)
+    if(depthVolume)light=null
     if(combined||light||Math.abs((scene.fog?.far||Infinity)-lastFog)>.75){
       dirty=true;lastFog=scene.fog?.far||Infinity
     }
