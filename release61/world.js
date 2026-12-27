@@ -168,9 +168,32 @@ function elevation({x,z,w,d,h,color,kind},emit){
    }
    if(tower)for(let j=1;j<n;j+=4)face(0,edge,0,j*step,.18,L,.44,.51)
    else if(!factory&&n>1)for(let j=1;j<n;j+=2){
-     face(0,stone,0,j*step,.38,L-.21,.16,1.02)
-     face(1,0x9dbeaf,0,j*step+.58,.83,L-.24,.91,.085)
-     face(0,iron,0,j*step+1.06,.83,L-.2,.06,.11)
+     // Individual recessed bays leave some windows uncovered. Old solid
+     // ribbons hid the ground-floor glazing and wrapped every corner.
+     const run=j*step,variant=seed%3
+     for(let i=0;i<count;i++){
+       if(dir>1&&i%2!==0||count>2&&i===mid&&variant!==1)continue
+       const u=(i-mid)*pitch,span=Math.min(4.84,pitch-.25)
+       const lip=variant===1?.98:1.29
+       face(0,stone,u,run,lip*.5,span,.18,lip+.09)
+       face(0,edge,u,run+.12,lip,span,.14,.13)
+       face(0,iron,u,run+1.09,lip,span,.061,.085)
+       if(variant===1)face(1,0x79949e,u,run+.607,lip-.042,span-.097,.89,.064)
+       else for(const y of [.42,.76])face(5,iron,u,run+y,lip,span-.09,.037,.046)
+       for(const side of [-1,1]){
+         const v=u+side*(span*.5-.045)
+         face(0,iron,v,run+.598,lip,.069,.96,.074)
+         face(0,iron,v,run+1.09,lip*.5,.064,.061,lip)
+         face(5,iron,v,run+.59,lip*.5,.04,.04,lip)
+         if(variant!==1)face(5,iron,u+side*span*.155,run+.598,lip,.048,.96,.044)
+       }
+       if(dir===0&&(seed+j+i)%4===1){
+         const shade=[0x7f3f32,0x285c59,0x97723e][variant]
+         face(0,shade,u,run+2.776,.713,span,.071,1.44)
+         face(5,shade,u,run+2.662,1.423,span,.177,.042)
+         for(const q of [-1,0,1])face(5,stone,u+q*span*.3,run+2.819,.713,.163,.023,1.44)
+       }
+     }
    }
  }
 }
@@ -191,6 +214,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
    shape.computeVertexNormals()
    return shape
  })
+ const ironwork10=box.clone()
  const pane09=new T.PlaneGeometry(1,1),glazing09=Coast09.glazing(T,tex)
  const groundM=new Map()
  const localMap=key=>{
@@ -472,7 +496,8 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
         const across=w<d,sign=Math.sign(across?x-b.x:z-b.z)
         put(pane09,glazing09,c,x+(across?sign*w*.5:0),y,z+(across?0:sign*d*.5),
           Math.max(w,d),h,1,across?sign*Math.PI/2:sign===1?0:Math.PI)
-      }else put(style===4?roof:box,[neutral,glass,...finish,neutral][style],c,x,y,z,w,h,d,yaw)
+      }else if(style===5)put(ironwork10,neutral,c,x,y,z,w,h,d,yaw)
+      else put(style===4?roof:box,[neutral,glass,...finish,neutral][style],c,x,y,z,w,h,d,yaw)
     })
   }
   for(const v of s.venues){
@@ -547,9 +572,10 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
   joinSurfaces(group,owned)
   for(const b of batch.values()){const mesh=new T.InstancedMesh(b.geo,b.m,b.items.length);b.items.forEach((v,i)=>{mesh.setMatrixAt(i,v);mesh.setColorAt(i,color.setHex(b.colors[i]))});mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();mesh.userData.pool08=true
     mesh.userData.district09=true
+    if(b.geo===ironwork10)mesh.userData.near09=106
     if(furniture09.has(b.geo))mesh.userData.near09=76
     if(b.m===floorShade09)mesh.userData.near09=104
-    mesh.castShadow=(b.m===finish[0]||b.m===finish[1]||b.geo===roof||b.m===neutral)
+    mesh.castShadow=b.geo!==ironwork10&&(b.m===finish[0]||b.m===finish[1]||b.geo===roof||b.m===neutral)
     mesh.receiveShadow=true;group.add(mesh)}
   root.add(group);group.updateMatrixWorld(true);group.traverse(o=>{o.matrixAutoUpdate=false;o.matrixWorldAutoUpdate=false});group.visible=false;
   stats.maxBuildMs=Math.max(stats.maxBuildMs,performance.now()-start);

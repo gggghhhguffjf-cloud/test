@@ -113,12 +113,14 @@ function cityVisibility(T,scene,camera,sun=null) {
     if(entry){
       if(entry.pool){
         const p=entry.pool
-        p.members.delete(m);p.version++;entry.pool=null
+        p.members.delete(m);p.instances10-=entry.n;p.version++;entry.pool=null
         if(!p.members.size){
           if(p.mesh){scene.remove(p.mesh);p.mesh.dispose()}
+          discardDepth(p)
           pools.delete(p.key)
         }
       }
+      discardDepth(entry)
       batches.delete(m);stats.batches=batches.size;stats.total-=entry.n
       dirty=true
     }
@@ -126,13 +128,21 @@ function cityVisibility(T,scene,camera,sun=null) {
   // Only opaque instances whose matrices are already in world space may
   // share a submission. Secondary cameras and shadows keep source objects.
   const pools=new Map(),hidden=[]
+  let depthId=0
+  function discardDepth(b){
+    if(!b.depth)return
+    depthGroup.remove(b.depth)
+    b.depth.dispose()
+    b.depth=b.ids10=null
+  }
   function associate(entry){
     const m=entry.m
+    if(entry.base10==null){entry.base10=depthId;depthId+=entry.n}
     if(!m.userData.pool08||m.material.transparent)return
     const key=m.geometry.uuid+'|'+m.material.uuid+'|'+Number(m.castShadow)+Number(m.receiveShadow)
     let pool=pools.get(key)
-    if(!pool)pools.set(key,pool={key,members:new Set(),version:0})
-    pool.members.add(m)
+    if(!pool)pools.set(key,pool={key,members:new Set(),version:0,instances10:0})
+    pool.members.add(m);pool.instances10+=entry.n
     entry.pool=pool
     pool.version++
   }
@@ -142,6 +152,12 @@ function cityVisibility(T,scene,camera,sun=null) {
     for(const pool of pools.values())if(pool.mesh)pool.mesh.visible=false
   }
   function submit(){
+    // WebGL skips a zero instance draw, but Three would still sort it,
+    // bind its material, compute normal matrices and prepare buffers.
+    if(depthVolume)for(const e of batches.values())e.active10=e.m.visible
+    for(const m of batches.keys())if(m.visible&&m.count===0){
+      m.visible=false;hidden.push(m)
+    }
     for(const pool of pools.values()){
       if(pool.members.size<2)continue
       let total=0,n=0,rebuild=pool.version!==pool.cached
@@ -192,6 +208,85 @@ function cityVisibility(T,scene,camera,sun=null) {
       pool.cached=pool.version
     }
   }
+  // Three builds the colour list before WebGLShadowMap.render. Keep independent
+  // instance buffers for the sun. Otherwise offscreen casters get shaded in both
+  // passes and the street batches are rebuilt twice for every shadow refresh.
+  const depthGroup=new T.Group(),muted=[]
+  depthGroup.visible=false
+  depthGroup.name='sun batches'
+  depthGroup.matrixAutoUpdate=false
+  scene.add(depthGroup)
+  function depthList(e,volume){
+    const {m,n,groups,bounds,matrices}=e
+    if(!e.active10||!m.castShadow)return
+    for(let parent=m.parent;parent;parent=parent.parent)if(!parent.visible)return
+    const b=e.pool||e,capacity=e.pool?b.instances10:n
+    let count=e.pool?b.used10:0,changed=false
+    for(const block of groups){
+      if(volume&&!volume.intersectsBox(block.box))continue
+      for(let i=block.start;i<block.end;i++){
+        sphere.center.fromArray(bounds,4*i);sphere.radius=bounds[4*i+3]
+        if(volume&&!volume.intersectsSphere(sphere))continue
+        if(!b.depth||b.ids10.length<capacity){
+          discardDepth(b)
+          const size=2**Math.ceil(Math.log2(capacity))
+          const d=b.depth=new T.InstancedMesh(m.geometry,m.material,size)
+          d.castShadow=true;d.frustumCulled=false
+          d.matrixAutoUpdate=d.matrixWorldAutoUpdate=false
+          d.customDepthMaterial=m.customDepthMaterial
+          b.ids10=new Float64Array(size).fill(-1)
+          depthGroup.add(d)
+        }
+        if(b.ids10[count]!==e.base10+i){
+          b.ids10[count]=e.base10+i
+          const target=b.depth.instanceMatrix.array
+          for(let k=0;k<16;k++)target[count*16+k]=matrices[i*16+k]
+          changed=true
+        }
+        count++
+      }
+    }
+    if(e.pool)b.used10=count
+    if(count){
+      const d=b.depth
+      d.count=count;d.visible=true;d.layers.mask=m.layers.mask
+      d.matrixWorld.copy(m.matrixWorld)
+      if(changed)d.instanceMatrix.needsUpdate=true
+    }
+  }
+  const hooked=new WeakSet()
+  let depthVolume=null
+  function separate(map){
+    if(typeof map.render!=='function'||map.type===T.VSMShadowMap)return false
+    if(hooked.has(map))return true
+    const original=map.render
+    map.render=function(lights,world,view,...args){
+      if(!depthVolume||world!==scene||view!==camera||!lights.length)
+        return original.call(this,lights,world,view,...args)
+      // An additional shadow light has a different frustum. In that case
+      // provide the full caster set, leaving clipping to Three.
+      const volume=lights.length===1&&lights[0]===sun?depthVolume:null
+      try{
+        for(const p of pools.values())p.used10=0
+        for(const e of batches.values())if(e.m.castShadow){
+          depthList(e,volume)
+          muted.push(e.m);e.m.castShadow=false
+        }
+        for(const p of pools.values())if(p.mesh?.castShadow){
+          muted.push(p.mesh);p.mesh.castShadow=false
+        }
+        depthGroup.visible=true
+        return original.call(this,lights,world,view,...args)
+      }finally{
+        for(const m of muted)m.castShadow=true
+        muted.length=0
+        depthGroup.visible=false
+        for(const d of depthGroup.children)d.visible=false
+      }
+    }
+    hooked.add(map)
+    return true
+  }
   const after=scene.onAfterRender
   scene.onAfterRender=function(...args){restore();after?.apply(this,args)}
   for(const m of scene.children)if(m.userData.static61&&(m.count>=32||harbour(m)||m.userData.pool08))add(m)
@@ -210,7 +305,9 @@ function cityVisibility(T,scene,camera,sun=null) {
       sun.shadow.updateMatrices(sun)
       light=sun.shadow.getFrustum()
     }
+    depthVolume=light&&separate(r.shadowMap)?light:null
     const all=c!==camera||(shadow&&!light)
+    if(depthVolume)light=null
     if(combined||light||Math.abs((scene.fog?.far||Infinity)-lastFog)>.75){
       dirty=true;lastFog=scene.fog?.far||Infinity
     }
