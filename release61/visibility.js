@@ -113,16 +113,14 @@ function cityVisibility(T,scene,camera,sun=null) {
     if(entry){
       if(entry.pool){
         const p=entry.pool
-        p.members.delete(m);p.version++;entry.pool=null
+        p.members.delete(m);p.instances10-=entry.n;p.version++;entry.pool=null
         if(!p.members.size){
           if(p.mesh){scene.remove(p.mesh);p.mesh.dispose()}
+          discardDepth(p)
           pools.delete(p.key)
         }
       }
-      if(entry.depth){
-        depthGroup.remove(entry.depth);entry.depth.dispose()
-        entry.depth=entry.ids10=null
-      }
+      discardDepth(entry)
       batches.delete(m);stats.batches=batches.size;stats.total-=entry.n
       dirty=true
     }
@@ -130,13 +128,21 @@ function cityVisibility(T,scene,camera,sun=null) {
   // Only opaque instances whose matrices are already in world space may
   // share a submission. Secondary cameras and shadows keep source objects.
   const pools=new Map(),hidden=[]
+  let depthId=0
+  function discardDepth(b){
+    if(!b.depth)return
+    depthGroup.remove(b.depth)
+    b.depth.dispose()
+    b.depth=b.ids10=null
+  }
   function associate(entry){
     const m=entry.m
+    if(entry.base10==null){entry.base10=depthId;depthId+=entry.n}
     if(!m.userData.pool08||m.material.transparent)return
     const key=m.geometry.uuid+'|'+m.material.uuid+'|'+Number(m.castShadow)+Number(m.receiveShadow)
     let pool=pools.get(key)
-    if(!pool)pools.set(key,pool={key,members:new Set(),version:0})
-    pool.members.add(m)
+    if(!pool)pools.set(key,pool={key,members:new Set(),version:0,instances10:0})
+    pool.members.add(m);pool.instances10+=entry.n
     entry.pool=pool
     pool.version++
   }
@@ -214,31 +220,35 @@ function cityVisibility(T,scene,camera,sun=null) {
     const {m,n,groups,bounds,matrices}=e
     if(!e.active10||!m.castShadow)return
     for(let parent=m.parent;parent;parent=parent.parent)if(!parent.visible)return
-    let count=0,changed=false
+    const b=e.pool||e,capacity=e.pool?b.instances10:n
+    let count=e.pool?b.used10:0,changed=false
     for(const block of groups){
       if(volume&&!volume.intersectsBox(block.box))continue
       for(let i=block.start;i<block.end;i++){
         sphere.center.fromArray(bounds,4*i);sphere.radius=bounds[4*i+3]
         if(volume&&!volume.intersectsSphere(sphere))continue
-        if(!e.depth){
-          const d=e.depth=new T.InstancedMesh(m.geometry,m.material,n)
+        if(!b.depth||b.ids10.length<capacity){
+          discardDepth(b)
+          const size=2**Math.ceil(Math.log2(capacity))
+          const d=b.depth=new T.InstancedMesh(m.geometry,m.material,size)
           d.castShadow=true;d.frustumCulled=false
           d.matrixAutoUpdate=d.matrixWorldAutoUpdate=false
           d.customDepthMaterial=m.customDepthMaterial
-          e.ids10=new Int32Array(n).fill(-1)
+          b.ids10=new Float64Array(size).fill(-1)
           depthGroup.add(d)
         }
-        if(e.ids10[count]!==i){
-          e.ids10[count]=i
-          const target=e.depth.instanceMatrix.array
+        if(b.ids10[count]!==e.base10+i){
+          b.ids10[count]=e.base10+i
+          const target=b.depth.instanceMatrix.array
           for(let k=0;k<16;k++)target[count*16+k]=matrices[i*16+k]
           changed=true
         }
         count++
       }
     }
+    if(e.pool)b.used10=count
     if(count){
-      const d=e.depth
+      const d=b.depth
       d.count=count;d.visible=true;d.layers.mask=m.layers.mask
       d.matrixWorld.copy(m.matrixWorld)
       if(changed)d.instanceMatrix.needsUpdate=true
@@ -257,6 +267,7 @@ function cityVisibility(T,scene,camera,sun=null) {
       // provide the full caster set, leaving clipping to Three.
       const volume=lights.length===1&&lights[0]===sun?depthVolume:null
       try{
+        for(const p of pools.values())p.used10=0
         for(const e of batches.values())if(e.m.castShadow){
           depthList(e,volume)
           muted.push(e.m);e.m.castShadow=false

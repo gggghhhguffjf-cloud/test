@@ -61,3 +61,38 @@ assert.equal(calls,6)
 stats.detach(mesh)
 assert.equal(scene.getObjectByName('sun batches').children.length,0)
 console.log('Independent camera and sun lists, multiple lights, recovery and eviction')
+
+scene.remove(mesh)
+const parts=[]
+let expected=0
+r.shadowMap.render=(lights,world)=>{
+ const seen=[]
+ world.traverseVisible(m=>{if(m.castShadow&&m.isInstancedMesh)seen.push(m)})
+ assert.equal(seen.length,1)
+ assert.equal(seen[0].count,expected)
+ const arr=seen[0].instanceMatrix.array
+ assert.deepEqual(Array.from({length:expected},(_,i)=>arr[16*i+12]),parts.map(m=>m.base))
+}
+// Fresh map for pooled batches. Grow past the original capacity, then
+// evict from the middle and verify the same source index in another cell.
+r.shadowMap={...r.shadowMap}
+const pass=()=>{
+ expected=parts.length
+ scene.updateMatrixWorld(true)
+ scene.onBeforeRender(r,scene,cam)
+ r.shadowMap.render([sun,new T.PointLight()],scene,cam)
+ scene.onAfterRender(r,scene,cam)
+}
+for(let i=0;i<9;i++){
+ const m=new T.InstancedMesh(mesh.geometry,mesh.material,1)
+ m.castShadow=true;m.userData.pool08=true;m.base=i
+ m.setMatrixAt(0,new T.Matrix4().makeTranslation(i,0,-6))
+ m.setColorAt(0,new T.Color())
+ parts.push(m);scene.add(m);stats.attach(m)
+ pass()
+}
+for(const m of parts.splice(3,2)){stats.detach(m);scene.remove(m)}
+pass()
+for(const m of parts){stats.detach(m);scene.remove(m)}
+assert.equal(scene.getObjectByName('sun batches').children.length,0)
+console.log('Single caster batch, stable matrix order after growth and removals')
