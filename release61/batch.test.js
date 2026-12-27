@@ -8,7 +8,21 @@ const run=async()=>{
  const T=await import(core)
  const {mergeGeometries}=await import(moduleText(source('examples/jsm/utils/BufferGeometryUtils.js').replace("from 'three'","from '"+core+"'")))
  const read=(name,fn)=>vm.runInThisContext(fs.readFileSync(__dirname+'/'+name+'.js','utf8')+'\n'+fn)
- const batch=read('batch','batchPerson')
+ const batch=Function(fs.readFileSync(__dirname+'/pace/mesh.js','utf8')+fs.readFileSync(__dirname+'/batch.js','utf8')+';return batchPerson')()
+ const body=new T.Group(),arm=new T.Group(),panel=new T.PlaneGeometry(1,1,30,10)
+ panel.userData.grid08=[30,10,1]
+ body.add(arm)
+ arm.add(new T.Mesh(panel,new T.MeshStandardMaterial({map:new T.Texture()})))
+ batch({root:body},T,mergeGeometries)
+ const testSkin=body.children.find(m=>m.isSkinnedMesh)
+ const depthCam=new T.OrthographicCamera(-30,30,30,-30,.5,145)
+ const geo=testSkin.geometry
+ for(const height of [1024,2048,4096,8192,1024]){
+    testSkin.onBeforeShadow({getRenderTarget:()=>({height})},testSkin,null,depthCam,geo)
+    assert.equal(geo.drawRange.count,height<4096?600:1800)
+    testSkin.onAfterShadow()
+    assert.deepEqual(geo.drawRange,{start:0,count:1800})
+ }
  const rig=new T.Group(),bones=new T.Group()
  bones.scale.setScalar(.001365);rig.add(bones)
  const shirt=new T.MeshStandardMaterial({map:new T.Texture()})

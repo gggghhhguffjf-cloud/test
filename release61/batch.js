@@ -58,6 +58,15 @@ function batchPerson(a,T,mergeGeometries) {
         if(distant)g.setDrawRange(full,reduced.length)
       }
       m.onAfterRender=()=>g.setDrawRange(0,full)
+      // At 1024 px over 60 metres a whole pedestrian is ~30 shadow texels.
+      // Use the existing joint-preserving LOD only for those depth passes.
+      m.onBeforeShadow=(renderer,object,cam,depthCam,geometry)=>{
+        if(!depthCam.isOrthographicCamera)return
+        const map=renderer.getRenderTarget?.()
+        if(map?.height && .5*map.height*depthCam.projectionMatrix.elements[5]<48)
+          geometry.setDrawRange(full,reduced.length)
+      }
+      m.onAfterShadow=()=>g.setDrawRange(0,full)
     }
     m.bind(skeleton, root.matrixWorld)
     m.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 1.76)
