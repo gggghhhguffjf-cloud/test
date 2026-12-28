@@ -9,7 +9,7 @@ function trough11(T,near){
    const c=Math.cos(tau*u),s=Math.sin(tau*u)
    return [w*Math.sign(c)*Math.pow(Math.abs(c),.32),h,d*Math.sign(s)*Math.pow(Math.abs(s),.32),a]
  }
- const steps=near?32:16
+ const steps=near?32:10
  surface([[.024,.515,.176,.43],[.128,.521,.19,.45],[.17,.586,.21,.96],[.58,.668,.252,.8]],steps,clay,edge)
  surface([[.58,.668,.252,.68],[.622,.681,.257,1],[.775,.693,.262,.92],[.805,.69,.26,.47]],steps,jade,edge)
  surface([[.805,.69,.26,.6],[.82,.717,.283,.86],[.9,.717,.283,1],[.92,.696,.267,.91],[.92,.616,.214,.75],[.85,.616,.214,.52]],steps,cream,edge)
@@ -27,7 +27,7 @@ function trough11(T,near){
    }
  }
  const palette=[0x53782c,0x3d672d,0x7b913b,0x30582b,0x739843]
- for(let i=0;i<(near?91:28);i++){
+ for(let i=0;i<(near?91:18);i++){
    const x=(rand()-.5)*1.11,z=(rand()-.5)*.32,angle=i*2.399
    const h=.204+rand()*.27,len=.081+rand()*.164,w=.042+rand()*.049
    const dx=Math.cos(angle),dz=Math.sin(angle)
@@ -37,12 +37,12 @@ function trough11(T,near){
        .17+v*.82+.15*u]
    })
  }
- for(let i=0;i<(near?23:10);i++){
+ for(let i=0;i<(near?23:6);i++){
    const x=(rand()-.5)*1.095,z=(rand()-.5)*.36,y=1.083+.203*rand()
    const color=[0xb81438,0xdf4b26,0xffd499,0xe33056,0xff8a47][i%5]
    const r=.042+.035*rand(),a=i*1.571+.37
    if(near)patch(1,1,0x476832,(u,v)=>[x+.012*u,.863+v*(y-.872),z+.009*u])
-   patch(near?10:6,near?2:1,color,(u,v)=>{
+   patch(near?10:4,near?2:1,color,(u,v)=>{
      const b=tau*u,rad=r*v*(.84+.16*Math.cos(5*b)),d=rad*Math.cos(b),e=rad*Math.sin(b)
      return [x+d,y+.029*v+(.51*e*Math.sin(a)+.55*d*Math.cos(a)),z+e,.33+.92*v]
    })

@@ -2,7 +2,7 @@
 // Every coloured strake follows the same sheer as the hull and deck.
 function cutter11(T,paint,rig,close){
  const {patch,surface,rod,finish}=loft11(T)
- const cream=0xfff4d9,brass=0xdaa96a,steel=0x90a7a8,slate=0x162d3a
+ const cream=0xfff4d9,brass=0xdaa96a,steel=0x90a7a8,slate=0x34516a
  const n=close?24:10
  function hull(u,v,s){
    const bow=u*u*u, lift=.155*bow+.08*(1-u)**4
@@ -45,7 +45,7 @@ function cutter11(T,paint,rig,close){
  }
  for(const end of [0,1]){
    patch(1,7,paint,(u,v)=>hull(end,v,2*u-1))
-   patch(1,2,slate,(u,v)=>[-2.04+3.8*end+.62*v*(.37-1.15*end),.732+v*.62,(2*u-1)*(.72-.21*end)*(1-.2*v)])
+   patch(1,2,slate,(u,v)=>[-2.04+3.8*end+.62*v*(.37-1.15*end),.732+v*.62,(2*u-1)*(.72-.21*end)*(1-.2*v),.42+1.18*v])
  }
  patch(n,2,0xbd8151,(u,v)=>hull(u,1,v*2-1))
  if(close)for(let i=-8;i<=8;i++){

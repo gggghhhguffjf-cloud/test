@@ -33,7 +33,7 @@ function fleet11(T,scene,random){
  function update(t){
    for(let i=0;i<15;i++){
      let [x,z,yaw]=far[i]
-     if(x>-75&&x<12&&z>-66)z=-67-i*.72
+     if(x>-75&&x<12&&z>-65)z=-65-(i%3)*.81
      if(x>12&&x<46)z=Math.min(z,-40)
      const m=fleet[Math.floor(i/5)]
      matrix.position.set(x,-.69+.066*Math.sin(t*2+i),z)
@@ -49,7 +49,15 @@ function fleet11(T,scene,random){
    for(let i=0;i<hulls.length;i++){
      const {m,x,z,yaw}=hulls[i],phase=1.41*t+i*2
      m.position.set(x,-.69+.038*Math.sin(phase),z)
-     m.rotation.set(.033*Math.cos(phase),yaw+.025*Math.sin(.52*phase),.019*Math.sin(phase+.24))
+     // The second boat sails a slow oval west of the fishing pier.
+     // Use the trajectory tangent for its heading, including both turns.
+     const course=t*.049-.57
+     if(i===1){
+       m.position.x=-19+16.4*Math.cos(course)
+       m.position.z=-12+4.85*Math.sin(course)
+     }
+     const heading=i===1?Math.atan2(-4.85*Math.cos(course),-16.4*Math.sin(course)):yaw
+     m.rotation.set(.033*Math.cos(phase),heading+.025*Math.sin(.52*phase),.019*Math.sin(phase+.24))
    }
  }
  update(0)
