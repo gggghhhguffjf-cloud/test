@@ -1,5 +1,24 @@
 # Журнал обновлений «Тихого берега»
 
+## Цикл 11 · Причал и улицы · 28 декабря 2026 года
+
+[Играть](https://tihiy-bereg-aysu.onrender.com/?v=420ba2f) · [Снимки до и после, тесты](release61/evidence/420ba2f/README.md)
+
+На озере обновлены 20 парусников и добавлены две яхты. На набережной 11 спасательных кругов, у дорог 48 разрушаемых вазонов.
+
+| № | Этап | Коммит |
+|---|---|---|
+| 1 | Общая индексированная геометрия для корпуса, такелажа и уличных деталей | [124b739](https://github.com/gggghhhguffjf-cloud/test/commit/124b739617aca0227916fca5332b85da5ecd1d0a) |
+| 2 | Катера под парусом и на стоянке с наборным настилом, рубкой и кранцами | [9f2ee0e](https://github.com/gggghhhguffjf-cloud/test/commit/9f2ee0e332a39667324db38ca3da1477e825b0a2) |
+| 3 | Три группы дальних парусников и две детальные лодки у пирса | [c0adbb9](https://github.com/gggghhhguffjf-cloud/test/commit/c0adbb97ab567e1c3133135ad3028c8c177c25cf) |
+| 4 | Спасательные круги с отражателями и провисающим леером на набережной | [51da926](https://github.com/gggghhhguffjf-cloud/test/commit/51da926011820d9cc5f21b15dc1059c27a831df9) |
+| 5 | Поливная керамика с орнаментом и изогнутыми листьями в двух уровнях детализации | [25fd79d](https://github.com/gggghhhguffjf-cloud/test/commit/25fd79d9ed8164d384b91099248352603813dc07) |
+| 6 | Общие буферы для целых вазонов, обновление при перемещении и разрушении | [da0b926](https://github.com/gggghhhguffjf-cloud/test/commit/da0b9260fdce1bc107f21dc47699d724c92479e8) |
+| 7 | Интеграция в основную сцену и физику осколков без изменения сохранений | [6f6c859](https://github.com/gggghhhguffjf-cloud/test/commit/6f6c8597bb6d6dc28b22c87742edea4b33c165b3) |
+| 8 | Проход яхты вдоль берега, коррекция рубки и облегчённая геометрия вдали | [03b235c](https://github.com/gggghhhguffjf-cloud/test/commit/03b235c654f2b4e5478a0fdbc030dbca94b68d59) |
+| 9 | Тесты мешей, столкновения, восстановления и пяти ракурсов набережной | [3014ab0](https://github.com/gggghhhguffjf-cloud/test/commit/3014ab0857162d68e707da8e9f5a4a182c1b6ad1) |
+| 10 | Проверка новых моделей в Chromium и парное сравнение с публичным 45a52ef | [420ba2f](https://github.com/gggghhhguffjf-cloud/test/commit/420ba2f3b1aecd3543033ea064c1b7635e861370) |
+
 ## Цикл 10 · Тени, видимость и детализация · 27 декабря 2026 года
 
 [Играть](https://tihiy-bereg-aysu.onrender.com/?v=45a52ef) · [Кадры и сравнение времени кадра](release61/evidence/45a52ef/README.md) · [Публичная сборка](https://github.com/gggghhhguffjf-cloud/test/commit/46409d3fdfcc5a9b13b2ac3df8aae673701e62b0)

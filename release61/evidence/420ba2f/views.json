@@ -1,0 +1,26 @@
+{
+  "errors": [],
+  "revision": "420ba2f3b1aecd3543033ea064c1b7635e861370",
+  "counts": {
+    "Aysu • regatta": 20,
+    "Aysu • Bodom": 1,
+    "Aysu • Tuman": 1,
+    "Aysu • lifering": 11,
+    "Aysu • garden": 3,
+    "Aysu • garden far": 45
+  },
+  "x": 20,
+  "z": 11.3,
+  "total": 48,
+  "impact": {
+    "before": 48,
+    "broken": 47,
+    "shards": 20,
+    "result": 4.96,
+    "hit": true,
+    "next": 48,
+    "reports": [
+      "damage"
+    ]
+  }
+}
