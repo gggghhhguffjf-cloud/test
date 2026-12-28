@@ -2204,3 +2204,46 @@ sub("    let last = -Infinity, signature = '';","    let last = -Infinity, signa
 sub("if (t >= last && t - last < .3 && key === signature)","if (t >= last && t - last < .3 && key === signature && (treeX10-g.x)**2+(treeZ10-g.z)**2 < 49)")
 sub("return; last = t; signature = key; for (const list of templates)","return; last = t; signature = key;treeX10=g.x;treeZ10=g.z; for (const list of templates)")
 p.write_text(s)
+
+# Cycle 11. The small procedural mesh sources travel with the revisioned
+# harbour library. No runtime fetch, file format or player save changes.
+marina=Path('release61/marina')
+parts=['loft','cutter','fleet','quay','garden','street']
+hf=Path('release/assets/harbour.js')
+hf.write_text(hf.read_text()+'\n;globalThis.Seafront11=(()=>{\n'+
+    '\n'.join((marina/(n+'.js')).read_text() for n in parts)+
+    '\nreturn {quay11,fleet11,street11,cutter11,enamel11}\n})()\n')
+sub('foliage = [[], [], []], animated = [], upgrades =','foliage = [[], [], []], upgrades =')
+span('    for (let i = 0; i < 15; i++) {\n        let a = new T.Group();\n        scene.add(a);\n        animated.push(a);',
+     '    function kiosk(x, z, name, tint) {','''    const sailing11=Seafront11.fleet11(T,scene,rand)
+    Seafront11.quay11(T,put)
+''')
+span('            animated.forEach((a, i) => {','        },\n    };\n}', '            sailing11(t)\n')
+span('    const boats = [];\n    for (let j = 0; j < 5; j++) {',
+     '    const streets = group(scene), f = batch(streets);','''    const boats = [], sailFinish11=Seafront11.enamel11(T)
+    for(let j=0;j<5;j++){
+        const obj=group(scene)
+        obj.scale.setScalar(.78+(j%3)*.19)
+        obj.add(new T.Mesh(Seafront11.cutter11(T,colors[j],true,false),sailFinish11))
+        boats.push(obj)
+    }
+''')
+sub('-47 - (i % 3) * 14','[-72,-76,-70,-47,-61][i]')
+sub('    function active(p) {\n        return base_1.g.wreckage', '''    const street11=Seafront11.street11(T,scene,obstacles)
+    street11(base_1.g,active,true)
+    function active(p) {
+        return base_1.g.wreckage''')
+sub('        if (!debris.length && stamp === token)', '''        street11(base_1.g,active,stamp!==token)
+        if (!debris.length && stamp === token)''')
+sub('            if (active(p))\n                for (const [x, y, z, a, b, d, c] of types[p.type])',
+    '            if (p.type!==1 && active(p))\n                for (const [x, y, z, a, b, d, c] of types[p.type])')
+# Fragments only. Remove the old intact rectangular canopy and trunk blocks.
+span('            [0, 0.15, 0, 1.21, 0.22, 0.47, 0x322923],','        ],\n        [\n            [-0.58,','''            ...[-.49,-.17,.17,.49].flatMap((x,i)=>[
+                [x,.21,-.16,.27,.18,.067,0x9d5234],
+                [x,.5,.17,.28,.27,.072,0x9d5234],
+                [x,.69,-.215,.295,.163,.055,0x286367],
+                [x,.85,.207,.29,.086,.073,0xffdba6],
+                [x,1.014,.071,.12,.063,.11,i%2?0x53782c:0xd74133],
+            ]),
+''')
+p.write_text(s)
