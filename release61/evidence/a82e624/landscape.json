@@ -1,0 +1,246 @@
+{
+  "split": false,
+  "errors": [],
+  "revision": "a82e6241c658385b395c89ffdc306691acb862cb",
+  "textures": [
+    [
+      1024,
+      1024,
+      "srgb"
+    ],
+    [
+      1024,
+      1024,
+      ""
+    ]
+  ],
+  "views": {
+    "bay": {
+      "eye": [
+        10.9,
+        1.54,
+        -12.5
+      ],
+      "look": [
+        -2,
+        0.2,
+        -40
+      ],
+      "calls": 118,
+      "triangles": 175072,
+      "mode": 0,
+      "rain": false,
+      "seedVersion": 0,
+      "jets": false,
+      "matrices": 0
+    },
+    "dusk": {
+      "eye": [
+        10.9,
+        1.54,
+        -12.5
+      ],
+      "look": [
+        -2,
+        0.2,
+        -40
+      ],
+      "calls": 130,
+      "triangles": 181696,
+      "mode": 0,
+      "rain": false,
+      "seedVersion": 0,
+      "jets": false,
+      "matrices": 0
+    },
+    "gale": {
+      "eye": [
+        10.9,
+        1.54,
+        -12.5
+      ],
+      "look": [
+        -2,
+        0.2,
+        -40
+      ],
+      "calls": 130,
+      "triangles": 181696,
+      "mode": 10,
+      "rain": false,
+      "seedVersion": 0,
+      "jets": false,
+      "matrices": 0
+    },
+    "hills": {
+      "eye": [
+        1637,
+        12,
+        -1501
+      ],
+      "look": [
+        1650,
+        10,
+        -1440
+      ],
+      "calls": 28,
+      "triangles": 45702,
+      "mode": 0,
+      "rain": false,
+      "seedVersion": 0,
+      "jets": false,
+      "matrices": 0
+    },
+    "stone": {
+      "eye": [
+        1656,
+        7.8,
+        -1474
+      ],
+      "look": [
+        1657,
+        9,
+        -1457
+      ],
+      "calls": 29,
+      "triangles": 79070,
+      "mode": 0,
+      "rain": false,
+      "seedVersion": 0,
+      "jets": false,
+      "matrices": 0
+    },
+    "lake": {
+      "eye": [
+        137,
+        3.7,
+        -1501
+      ],
+      "look": [
+        150,
+        1,
+        -1440
+      ],
+      "calls": 27,
+      "triangles": 80152,
+      "mode": 0,
+      "rain": false,
+      "seedVersion": 0,
+      "jets": false,
+      "matrices": 0
+    },
+    "storm": {
+      "eye": [
+        1.55,
+        2.56,
+        8.38
+      ],
+      "look": [
+        1.7,
+        1.13,
+        -1.5
+      ],
+      "calls": 141,
+      "triangles": 230707,
+      "mode": 7,
+      "rain": true,
+      "seedVersion": 0,
+      "jets": false,
+      "matrices": 0
+    },
+    "snow": {
+      "eye": [
+        1.55,
+        2.56,
+        8.38
+      ],
+      "look": [
+        1.7,
+        1.13,
+        -1.5
+      ],
+      "calls": 142,
+      "triangles": 223539,
+      "mode": 9,
+      "rain": true,
+      "seedVersion": 0,
+      "jets": false,
+      "matrices": 0
+    },
+    "fog": {
+      "eye": [
+        1.55,
+        2.56,
+        8.38
+      ],
+      "look": [
+        1.7,
+        1.13,
+        -1.5
+      ],
+      "calls": 152,
+      "triangles": 204879,
+      "mode": 8,
+      "rain": false,
+      "seedVersion": 0,
+      "jets": false,
+      "matrices": 0
+    },
+    "fountain": {
+      "eye": [
+        -38.8,
+        2.3,
+        206.6
+      ],
+      "look": [
+        -37,
+        1.41,
+        202
+      ],
+      "calls": 886,
+      "triangles": 1483885,
+      "mode": 0,
+      "rain": false,
+      "seedVersion": 0,
+      "jets": true,
+      "matrices": 0
+    }
+  },
+  "walk": [
+    {
+      "alt": 0,
+      "player": 0.027,
+      "eye": 1.5444014061187739,
+      "clearance": 1.1038258123026363,
+      "mode": 0
+    },
+    {
+      "alt": 11.650144239153178,
+      "player": 11.677144239153177,
+      "eye": 13.071766688690731,
+      "clearance": 0.21759037958920757,
+      "mode": 0
+    },
+    {
+      "alt": 21.224000047956196,
+      "player": 21.251000047956197,
+      "eye": 22.864000047956196,
+      "clearance": 1.6400000000000006,
+      "mode": 1
+    },
+    {
+      "alt": 23.170208184378488,
+      "player": 23.19720818437849,
+      "eye": 24.71460959049726,
+      "clearance": 0.98449507990901,
+      "mode": 0
+    },
+    {
+      "alt": 13.311986176627027,
+      "player": 13.338986176627026,
+      "eye": 14.951986176627027,
+      "clearance": 1.6400000000000006,
+      "mode": 1
+    }
+  ]
+}

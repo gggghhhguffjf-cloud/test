@@ -1,0 +1,167 @@
+{
+  "ci": {
+    "id": 52513554434,
+    "jobs": [
+      {
+        "name": "build",
+        "id": 162465014207,
+        "conclusion": "success"
+      },
+      {
+        "name": "performance",
+        "id": 162465393395,
+        "conclusion": "success"
+      },
+      {
+        "name": "unit",
+        "id": 162465393482,
+        "conclusion": "success"
+      },
+      {
+        "name": "test (studio-test)",
+        "id": 162465393674,
+        "conclusion": "success"
+      },
+      {
+        "name": "test (landscape-browser)",
+        "id": 162465393691,
+        "conclusion": "success"
+      },
+      {
+        "name": "test (weather-browser)",
+        "id": 162465393706,
+        "conclusion": "success"
+      },
+      {
+        "name": "test (playtest)",
+        "id": 162465393720,
+        "conclusion": "success"
+      },
+      {
+        "name": "test (kit-browser)",
+        "id": 162465393762,
+        "conclusion": "success"
+      },
+      {
+        "name": "test (bulletin-browser)",
+        "id": 162465393887,
+        "conclusion": "success"
+      },
+      {
+        "name": "story (avenue-browser)",
+        "id": 162465394017,
+        "conclusion": "success"
+      },
+      {
+        "name": "story (apartment-test)",
+        "id": 162465394022,
+        "conclusion": "success"
+      },
+      {
+        "name": "story (exploration)",
+        "id": 162465394025,
+        "conclusion": "success"
+      },
+      {
+        "name": "story (deliveries)",
+        "id": 162465394058,
+        "conclusion": "success"
+      },
+      {
+        "name": "story (pub-browser)",
+        "id": 162465394064,
+        "conclusion": "success"
+      },
+      {
+        "name": "story (legacy-browser)",
+        "id": 162465394079,
+        "conclusion": "success"
+      },
+      {
+        "name": "story (harbour-browser)",
+        "id": 162465394100,
+        "conclusion": "success"
+      },
+      {
+        "name": "story (shift)",
+        "id": 162465394125,
+        "conclusion": null
+      },
+      {
+        "name": "story (campaign)",
+        "id": 162465394139,
+        "conclusion": "success"
+      },
+      {
+        "name": "story (coach-browser)",
+        "id": 162465394141,
+        "conclusion": "success"
+      },
+      {
+        "name": "story (craft-browser)",
+        "id": 162465394162,
+        "conclusion": "success"
+      },
+      {
+        "name": "story (garden-browser)",
+        "id": 162465394180,
+        "conclusion": "success"
+      },
+      {
+        "name": "story (lights-browser)",
+        "id": 162465394197,
+        "conclusion": "success"
+      },
+      {
+        "name": "story (uz-views)",
+        "id": 162465394245,
+        "conclusion": "success"
+      },
+      {
+        "name": "story (factions)",
+        "id": 162465394252,
+        "conclusion": "success"
+      },
+      {
+        "name": "factions",
+        "id": 162465396762,
+        "conclusion": "skipped"
+      },
+      {
+        "name": "soak",
+        "id": 162467898816,
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "staging": {
+    "id": 52513941926,
+    "jobs": [
+      {
+        "name": "smoke",
+        "id": 162466312352,
+        "conclusion": "success"
+      }
+    ]
+  },
+  "public": {
+    "id": 52515707238,
+    "jobs": [
+      {
+        "name": "smoke",
+        "id": 162472291337,
+        "conclusion": "success"
+      }
+    ]
+  },
+  "retry": {
+    "id": 52516170774,
+    "jobs": [
+      {
+        "name": "smoke",
+        "id": 162473812550,
+        "conclusion": "success"
+      }
+    ]
+  }
+}

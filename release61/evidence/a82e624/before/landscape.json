@@ -1,0 +1,197 @@
+{
+  "split": false,
+  "errors": [],
+  "revision": "420ba2f3b1aecd3543033ea064c1b7635e861370",
+  "views": {
+    "bay": {
+      "eye": [
+        10.9,
+        1.54,
+        -12.5
+      ],
+      "look": [
+        -2,
+        0.2,
+        -40
+      ],
+      "calls": 118,
+      "triangles": 143058,
+      "mode": 0,
+      "rain": null,
+      "seedVersion": null,
+      "jets": null,
+      "matrices": null
+    },
+    "dusk": {
+      "eye": [
+        10.9,
+        1.54,
+        -12.5
+      ],
+      "look": [
+        -2,
+        0.2,
+        -40
+      ],
+      "calls": 130,
+      "triangles": 149682,
+      "mode": 0,
+      "rain": null,
+      "seedVersion": null,
+      "jets": null,
+      "matrices": null
+    },
+    "gale": {
+      "eye": [
+        10.9,
+        1.54,
+        -12.5
+      ],
+      "look": [
+        -2,
+        0.2,
+        -40
+      ],
+      "calls": 130,
+      "triangles": 149682,
+      "mode": 10,
+      "rain": null,
+      "seedVersion": null,
+      "jets": null,
+      "matrices": null
+    },
+    "hills": {
+      "eye": [
+        1637,
+        12,
+        -1501
+      ],
+      "look": [
+        1650,
+        10,
+        -1440
+      ],
+      "calls": 26,
+      "triangles": 34688,
+      "mode": 0,
+      "rain": null,
+      "seedVersion": null,
+      "jets": null,
+      "matrices": null
+    },
+    "stone": {
+      "eye": [
+        1656,
+        7.8,
+        -1474
+      ],
+      "look": [
+        1657,
+        9,
+        -1457
+      ],
+      "calls": 50,
+      "triangles": 47426,
+      "mode": 0,
+      "rain": null,
+      "seedVersion": null,
+      "jets": null,
+      "matrices": null
+    },
+    "lake": {
+      "eye": [
+        137,
+        3.7,
+        -1501
+      ],
+      "look": [
+        150,
+        1,
+        -1440
+      ],
+      "calls": 27,
+      "triangles": 40368,
+      "mode": 0,
+      "rain": null,
+      "seedVersion": null,
+      "jets": null,
+      "matrices": null
+    },
+    "storm": {
+      "eye": [
+        1.55,
+        2.56,
+        8.38
+      ],
+      "look": [
+        1.7,
+        1.13,
+        -1.5
+      ],
+      "calls": 105,
+      "triangles": 180961,
+      "mode": 7,
+      "rain": null,
+      "seedVersion": null,
+      "jets": null,
+      "matrices": null
+    },
+    "snow": {
+      "eye": [
+        1.55,
+        2.56,
+        8.38
+      ],
+      "look": [
+        1.7,
+        1.13,
+        -1.5
+      ],
+      "calls": 123,
+      "triangles": 203645,
+      "mode": 9,
+      "rain": null,
+      "seedVersion": null,
+      "jets": null,
+      "matrices": null
+    },
+    "fog": {
+      "eye": [
+        1.55,
+        2.56,
+        8.38
+      ],
+      "look": [
+        1.7,
+        1.13,
+        -1.5
+      ],
+      "calls": 173,
+      "triangles": 199545,
+      "mode": 8,
+      "rain": null,
+      "seedVersion": null,
+      "jets": null,
+      "matrices": null
+    },
+    "fountain": {
+      "eye": [
+        -38.8,
+        2.3,
+        206.6
+      ],
+      "look": [
+        -37,
+        1.41,
+        202
+      ],
+      "calls": 886,
+      "triangles": 1451719,
+      "mode": 0,
+      "rain": null,
+      "seedVersion": null,
+      "jets": null,
+      "matrices": null
+    }
+  }
+}

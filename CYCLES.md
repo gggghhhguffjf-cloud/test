@@ -1,5 +1,26 @@
 # Журнал обновлений «Тихого берега»
 
+## Цикл 12 · Рельеф, вода и атмосфера · 29 декабря 2026 года
+
+[Играть](https://tihiy-bereg-aysu.onrender.com/?v=a82e624) · [Кадры и сравнение](release61/evidence/a82e624/README.md)
+
+Горные участки стали проходимыми для пешеходов. Ветер меняет волны на озёрах и качку ближних лодок. Дождь, снег и струи фонтанов рассчитываются в шейдерах. Дороги, расположение зданий и формат сохранений сохранены.
+
+| № | Этап | Коммит |
+|---|---|---|
+| 1 | Горные профили по координатам сектора и высота на треугольнике поверхности | [bf32ad0](https://github.com/gggghhhguffjf-cloud/test/commit/bf32ad0e8657b0be83e3cde7b669051bbc1f1849) |
+| 2 | Трипланарная проекция камня, травы и рельефных карт с намоканием и снегом | [c0342be](https://github.com/gggghhhguffjf-cloud/test/commit/c0342bea212007d7d17d69459da75718cc6f9b51) |
+| 3 | Четыре волны Герстнера, локальная сетка залива и расчёт уклона для лодок | [ee45ed6](https://github.com/gggghhhguffjf-cloud/test/commit/ee45ed607748cada9500576d8fc490f2b31a63cb) |
+| 4 | Рассеяние Рэлея и Ми с учётом направления солнца, высоты взгляда и тумана | [e7fd1b6](https://github.com/gggghhhguffjf-cloud/test/commit/e7fd1b61615384924fbca3ea0a9ac549276e3187) |
+| 5 | Отражение Френеля на центральном озере и водоёмах районов, блики и прибрежная пена | [b259080](https://github.com/gggghhhguffjf-cloud/test/commit/b259080010d5c33fac315612fae29d457cacf47a) |
+| 6 | Дождь и снег в вершинном шейдере, баллистика 456 капель у музыкальных фонтанов | [04ad9a4](https://github.com/gggghhhguffjf-cloud/test/commit/04ad9a4dfc214a5f4e80257f79550b197529f1bc) |
+| 7 | Потоковая загрузка рельефа и водоёмов с прогревом обеих программ | [c27e334](https://github.com/gggghhhguffjf-cloud/test/commit/c27e334bc6cc88a9263de8f48d3e6477fd72380e) |
+| 8 | Общее небо и вода, осадки и высота шага для обеих камер | [c569bd8](https://github.com/gggghhhguffjf-cloud/test/commit/c569bd8d7b4f832bc4af76ed0cc4b9567f070449) |
+| 9 | Проверка всех треугольников гор, границ воды и статичного буфера осадков | [03d3ee1](https://github.com/gggghhhguffjf-cloud/test/commit/03d3ee146e54bcf7f2bfabc44f83289df137dafc) |
+| 10 | Сравнение десяти ракурсов в Chromium и проверка высоты камеры на склоне | [0507a45](https://github.com/gggghhhguffjf-cloud/test/commit/0507a45ab467f395e310619f9ff111427ea3f429) |
+| 10.1 | Широкий профиль гребня до октав шума и проверка рельефа во всех секторах | [c223da0](https://github.com/gggghhhguffjf-cloud/test/commit/c223da0f7b77ff5144de3762759224abef09a910) |
+| 10.2 | Скальная порода Rock Face 03, проверка разрешения и пространства цвета обеих карт | [a82e624](https://github.com/gggghhhguffjf-cloud/test/commit/a82e6241c658385b395c89ffdc306691acb862cb) |
+
 ## Цикл 11 · Причал и улицы · 28 декабря 2026 года
 
 [Играть](https://tihiy-bereg-aysu.onrender.com/?v=420ba2f) · [Снимки до и после, тесты](release61/evidence/420ba2f/README.md)
