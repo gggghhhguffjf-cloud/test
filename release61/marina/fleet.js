@@ -30,7 +30,7 @@ function fleet11(T,scene,random){
    scene.add(m)
    hulls.push({m,x,z,yaw})
  }
- function update(t){
+ function update(t,weather,quality){
    for(let i=0;i<15;i++){
      let [x,z,yaw]=far[i]
      if(x>-75&&x<12&&z>-65)z=-65-(i%3)*.81
@@ -58,6 +58,7 @@ function fleet11(T,scene,random){
      }
      const heading=i===1?Math.atan2(-4.85*Math.cos(course),-16.4*Math.sin(course)):yaw
      m.rotation.set(.033*Math.cos(phase),heading+.025*Math.sin(.52*phase),.019*Math.sin(phase+.24))
+     if(weather)Landscape12.float12(m,t,weather,quality)
    }
  }
  update(0)

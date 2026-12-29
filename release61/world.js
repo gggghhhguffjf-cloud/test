@@ -1,4 +1,4 @@
-/* 6.1 stage B: deterministic, streamed 2D world; existing city remains intact.
+/* 6.1 stage B: deterministic, streamed world; existing city remains intact.
    Metres, stable district identities, shared mesh/material resources. */
 (()=>{
 const grid=globalThis.__aysuGrid61;if(!grid||!Array.isArray(grid.layouts)||!Array.isArray(grid.districts))throw new Error('world61 requires grid61 before initialization');
@@ -309,50 +309,21 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
  }
  // The lake's footprint still owns the original collision. A gravel edge
  // and outcrops make its boundary readable from the road.
- const lakeTime={value:0},lakeDay={value:1}
- const lake09=new T.MeshBasicMaterial()
- lake09.customProgramCacheKey=()=>'lake-shore-09'
- lake09.onBeforeCompile=shader=>{
-   Object.assign(shader.uniforms,{lakeT09:lakeTime,lakeD09:lakeDay,
-    bank09:{value:tex.asphalt_02},ripple09:{value:tex['asphalt_02-n']},sky09:{value:tex.lake}})
-   const varying='varying vec3 lakeP09;varying vec2 lakeUv09;\n'
-   shader.vertexShader=varying+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
-      lakeP09=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;lakeUv09=uv;`)
-   shader.fragmentShader=varying+'uniform float lakeT09,lakeD09;uniform sampler2D bank09,ripple09,sky09;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-    vec2 p=lakeP09.xz;
-    vec2 st=abs(lakeUv09-.5)*2.;
-    float time09=lakeT09*.022;
-    vec2 wave=texture2D(ripple09,p*vec2(.14,.41)+time09).xy+texture2D(ripple09,p.yx*vec2(.27,.09)-time09*1.37).xy-1.;
-    vec3 normal09=normalize(vec3(wave.x*.29,1.,wave.y*.46));
-    vec3 d=normalize(cameraPosition-lakeP09);
-    vec3 r=reflect(-d,normal09);
-    float rim09=1.-pow(pow(st.x,7.)+pow(st.y,7.),.142857);
-    float depth09=rim09-.04+.018*sin(p.x*.68+p.y*.39)+.009*wave.y+.005*sin(1.7*p.x);
-    float fresnel=pow(1.-clamp(dot(d,normal09),0.,1.),3.);
-    vec3 skyColor09=texture2D(sky09,vec2(.5+r.x*.37,.45+r.y*.52)).rgb;
-    vec3 water=mix(vec3(.043,.205,.186),vec3(.008,.064,.079),smoothstep(-.005,.13,depth09));
-    vec3 gravel=texture2D(bank09,p*.37).rgb*vec3(1.03,.907,.698);
-    vec3 surface09=mix(water,skyColor09*.83,.15+.68*fresnel);
-    surface09+=vec3(.18,.19,.17)*(1.-smoothstep(.0,.014,abs(depth09)))*(.5+wave.x);
-    outgoingLight=mix(gravel,surface09,smoothstep(-.016,.008,depth09))*(.075+.925*lakeD09);
-    #include <opaque_fragment>`)
+ const terrain12=globalThis.Landscape12
+ const wet12={value:new T.Vector2()}
+ const crag12=terrain12.stone12(T,localMap,wet12)
+ const lake12=terrain12.reservoir12(T,scene.userData.hydro12,tex.asphalt_02)
+ const basin12=new T.PlaneGeometry(1,1,36,36)
+ basin12.rotateX(-Math.PI/2)
+ basin12.name='AySu / Gerstner basin'
+ // The streaming cache owns the mesh and the samples together. The
+ // camera and player query exactly the triangle the renderer rasterises.
+ function altitude(x,z){
+    const tile=grid.cell(x,z)
+    if(!tile||tile.theme[0]!=='hills')return 0
+    const relief=active.get(tile.i)?.relief
+    return relief?Math.max(0,relief.at(x-tile.x-150,z-tile.z-150)-.14):0
  }
- // Continuous height field; skirt sits below the existing grass surface.
- const hill09=new T.PlaneGeometry(1,1,30,30)
- hill09.rotateX(-Math.PI/2)
- const hp=hill09.attributes.position,hu=hill09.attributes.uv,colors09=[]
- for(let i=0;i<hp.count;i++){
-   const x=hp.getX(i)*2,z=hp.getZ(i)*2
-   const shelf=Math.max(0,1-Math.max(x*x,z*z))
-   const ridge=Math.sin(8*x+z)*Math.cos(z*7-x)*.116+Math.sin(27*x+17*z)*.038
-   const y=shelf*(.67+ridge+.18*Math.sin(4*x-2*z))-.015
-   hp.setY(i,y);hu.setXY(i,x*6+y*2,z*6+y*3)
-   const c=new T.Color().setHex(y<.31?0x626644:y<.47?0x787564:0x85847d)
-   colors09.push(c.r,c.g,c.b)
- }
- hill09.setAttribute('color',new T.BufferAttribute(new Float32Array(colors09),3))
- hill09.computeVertexNormals()
- const crag09=new T.MeshStandardMaterial({map:localMap('plastered_wall_02'),normalMap:localMap('asphalt_02-n'),roughness:.93,vertexColors:true})
  const floorShade09=new T.MeshBasicMaterial({color:0x16190b,transparent:true,depthWrite:false})
  floorShade09.customProgramCacheKey=()=>'canopy-shadow09'
  floorShade09.onBeforeCompile=shader=>{
@@ -556,8 +527,9 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
      for(const j of [-1,0,1])put(box,neutral,j?0x828139:0x978445,x+j*.79,.065,f.z,.52,.158,f.d-.78)
     }
   }
+  let relief=null
   for(const f of s.features)if(f.kind==='lake'){
-    put(apron,lake09,0xffffff,f.x,.008,f.z,f.w,1,f.d)
+    put(basin12,lake12,0xffffff,f.x,.008,f.z,f.w,1,f.d)
     block(f.x,f.z,f.w,f.d,.3)
     for(let i=0;i<22;i++){
       const theta=rand09()*2*Math.PI
@@ -566,8 +538,13 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
       asset09('rock_09',f.x+x*r,f.z+z*r,span,span*.34,span*.83,theta)
     }
   }else{
-    put(hill09,crag09,0xffffff,f.x,-.02,f.z,70,39,70,0)
-    block(f.x,f.z,70,70,37)
+    relief=terrain12.relief12(s.i)
+    const geo=terrain12.ridge12(T,relief)
+    const hill=new T.Mesh(geo,crag12)
+    hill.position.set(f.x,0,f.z)
+    hill.receiveShadow=hill.castShadow=true
+    group.add(hill)
+    owned.push(geo)
   }
   joinSurfaces(group,owned)
   for(const b of batch.values()){const mesh=new T.InstancedMesh(b.geo,b.m,b.items.length);b.items.forEach((v,i)=>{mesh.setMatrixAt(i,v);mesh.setColorAt(i,color.setHex(b.colors[i]))});mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();mesh.userData.pool08=true
@@ -579,7 +556,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
     mesh.receiveShadow=true;group.add(mesh)}
   root.add(group);group.updateMatrixWorld(true);group.traverse(o=>{o.matrixAutoUpdate=false;o.matrixWorldAutoUpdate=false});group.visible=false;
   stats.maxBuildMs=Math.max(stats.maxBuildMs,performance.now()-start);
-  return {group,colliders,owned,s,rooms};
+  return {group,colliders,owned,s,rooms,relief};
  }
  // The original town is not streamed. Its structures share four draws, with
  // the same frustum test and collision buckets as other fixed town furniture.
@@ -717,6 +694,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
  let light=1
  function advance(dt,t,weather){
   light=weather?.light??1
+  wet12.value.set(weather?.wet??0,weather?.snow??0)
   ambient.crowd=opt.crowd
   ambient.rain=weather?.sky??opt.rain
   scan+=dt
@@ -728,7 +706,8 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
  const drops=new T.InstancedMesh(new T.SphereGeometry(1,5,4),
    new T.MeshStandardMaterial({color:0x9bdbe2,roughness:.13,envMap:tex.env,metalness:.29}),24*19)
  drops.visible=false;drops.frustumCulled=false;root.add(drops)
- const bead=new T.Object3D()
+ const flow12=terrain12.fountain12(drops.material)
+ drops.name="AySu / GPU jets"
  function jets(t){
    const site=fountains.find(o=>Math.abs(o.x-g.x)<59&&Math.abs(o.z-g.z)<59)
    drops.visible=!!site
@@ -736,21 +715,9 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
    drops.position.set(site.x,0,site.z)
    const loud=beat>0&&Math.abs(site.x-pulse.position.x)<1&&Math.abs(site.z-pulse.position.z)<1
    const lift=.19+(loud?.69*Math.sin(Math.PI*beat/1.34):0)
-   let index=0
-   for(let j=0;j<24;j++){
-     const a=j*Math.PI/6,X=Math.sin(a),Z=Math.cos(a)
-     for(let k=0;k<19;k++){
-       const u=((t*1.28+j*.247+k/19)%1),r=(j<12?.45:.86)+(j<12?.32:.47)*u
-       bead.position.set(r*X,(j<12?2.04:1.28)+lift*u-(lift+.8)*u*u,r*Z)
-       bead.rotation.set(0,a,0);bead.rotateX(Math.atan2(j<12?.32:.47,lift-2*(lift+.8)*u))
-       bead.scale.set(.017,.026+u*.029,.017);bead.updateMatrix()
-       drops.setMatrixAt(index++,bead.matrix)
-     }
-   }
-   drops.instanceMatrix.needsUpdate=true
+   flow12(t,lift)
  }
  function present(dt,t){
-  lakeTime.value=t;lakeDay.value=light
   jets(t)
   if(beat>0){
     beat=Math.max(0,beat-dt)
@@ -774,8 +741,16 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
    const samples=[layouts.find(s=>s.venues[0]?.kind==='cafe'),layouts.find(s=>s.venues[0]?.kind==='grocery'),layouts.find(s=>s.features[0]?.kind==='lake'),layouts.find(s=>s.features[0]?.kind==='hills')]
    for(const sample of samples){
     const i=sample.i,a=build(sample),z=sample.z+45
-    a.group.visible=true;
-    c.position.set(a.s.x+35,20,z-46);c.lookAt(a.s.x+60,5,z);c.updateMatrixWorld(true);
+    a.group.visible=true
+    const marker=sample.features[0]
+    if(marker){
+      c.position.set(marker.x-14,22,marker.z-56)
+      c.lookAt(marker.x,5,marker.z)
+    }else{
+      c.position.set(a.s.x+35,20,z-46)
+      c.lookAt(a.s.x+60,5,z)
+    }
+    c.updateMatrixWorld(true)
     for(let j=0;j<4;j++){const slot=pool[j];changed.push(slot);slot.a.root.position.set(a.s.x+12+j%4*2,0,z-8+j*3);slot.a.root.visible=true}
     try{if(renderer.compileAsync)await renderer.compileAsync(scene,c);else renderer.compile(scene,c);renderer.render(scene,c);passes++;}
     finally{for(const slot of changed)slot.a.root.visible=false;changed.length=0;evict(i,a)}
@@ -786,7 +761,7 @@ function create(T,scene,tex,solids,g,opt,makeActor,makeCar,toast,save,cue){
   return passes;
  }
  function update(dt,t){stream();advance(dt,t);present(dt,t)}
- return {spatial,stream,advance,present,update,stats,active,cache,pool,traffic,warm,trafficBlocked,roomAt,interact,gardenHint,playGarden};
+ return {altitude,spatial,stream,advance,present,update,stats,active,cache,pool,traffic,warm,trafficBlocked,roomAt,interact,gardenHint,playGarden};
 }
 const old=globalThis.__aysuRegion;
 if(old){const insideOld=old.inside,mapOld=old.map;old.inside=(x,z)=>insideOld(x,z)||inside(x,z);old.map=(...args)=>{mapOld(...args);map(...args)};for(const v of grid.stops61)old.publicRows.push([v.id,v.name,v.sym,v.x,v.z]);for(const s of districts){old.points.push(s.point);old.publicRows.push([s.point.id,s.point.name,s.point.sym,s.point.x,s.point.z])}for(const s of layouts)for(const v of s.venues){old.publicRows.push([v.id,v.name,v.kind==='cafe'?'Coffee':'Store',v.x,v.z]);}}

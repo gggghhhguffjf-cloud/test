@@ -2247,3 +2247,79 @@ span('            [0, 0.15, 0, 1.21, 0.22, 0.47, 0x322923],','        ],\n      
             ]),
 ''')
 p.write_text(s)
+
+# Cycle 12. Package the renderer with the world script that owns its lifetime.
+scenery=Path('release61/landscape')
+world12=Path('release/assets/world61.js')
+sources12=['terrain','stone','waves','air','water','particles']
+world12.write_text(';globalThis.Landscape12=(()=>{\n'+
+    '\n'.join((scenery/(f+'.js')).read_text() for f in sources12)+
+    '\nreturn {relief12,ridge12,stone12,sample12,float12,wavesVS12,bay12,air12,solar12,surface12,reservoir12,precipitation12,fountain12}\n})();\n'+
+    world12.read_text())
+# Keep the photographed horizon, night lights and cloud cover. Compute
+# scattering in linear space, also for rays reflected from both lake types.
+sub('const skyGL = ' + chr(96),'const skyGL = Landscape12.air12+'+chr(96))
+sub(' if(daylight==1.)return c;\n vec3 midnight=mix(c*vec3(.024,.061,.116)', ' vec3 midnight=mix(c*vec3(.024,.061,.116)')
+k=s.index('function atmosphere(scene, tex, hidden, reflect)')
+h=s.rindex(' return mix(midnight,c,daylight);',0,k)
+s=s[:h]+s[h:].replace(' return mix(midnight,c,daylight);',' return scatter12(mix(midnight,c,daylight),d,daylight,clouds);',1)
+sub('        ripples: { value: tex.asphalt_02 },','''        ripples: { value: tex['asphalt_02-n'] },
+        solar12:{value:new T.Vector3(.3,.32,-.9).normalize()},
+        wind12:{value:.21},haze12:{value:0},''')
+span('    const lake = add(new T.PlaneGeometry(1150, 610),','    lake.renderOrder=998','''    const hydro12={uniforms,sky:skyGL}
+    scene.userData.hydro12=hydro12
+    const lake=add(Landscape12.bay12(T,base_2.opt.res<80||navigator.deviceMemory<=2),Landscape12.surface12);
+    lake.material.vertexShader=Landscape12.wavesVS12
+    lake.name='AySu / bay'
+    dome.name='AySu / scattering'
+''')
+sub('        dome.position.copy(cam.position);','''        dome.position.copy(cam.position);
+        const w12=(0,climate_1.climate)(base_2.g.day,base_2.g.time,base_2.opt.rain)
+        Landscape12.solar12(uniforms.solar12.value,base_2.g.time,w12)
+        uniforms.wind12.value=w12.wind
+        uniforms.haze12.value=w12.veil''')
+# Follow the same wave field rather than two unrelated sine oscillators.
+span('        root.position.y += Math.sin(t * 2.5) * 0.044;', '        if (!riding)\n            return;',"""        root.rotation.y=Math.atan2(heading.x,heading.z)
+        Landscape12.float12(root,t,require('./climate').climate(base_1.g.day,base_1.g.time,base_1.opt.rain),base_1.opt.water)
+""")
+sub('            sailing11(t)','            sailing11(t,climateNow,base_2.opt.water)')
+sub('            a.rotation.set(0.053 * Math.sin(i + t * 1.4), 0.33 * Math.cos(t * 0.017 + i), 0.034 * Math.sin(t * 1.67 + i));',"""            a.rotation.y=.33*Math.cos(t*.017+i)
+            Landscape12.float12(a,t,require('./climate').climate(base_1.g.day,base_1.g.time,base_1.opt.rain),base_1.opt.water)""")
+# The old CPU particle implementation remains in weather.js as a test
+# reference. It is excluded from the shipped game.
+span('// Reuse the typed array. A uniform crosswind displaces both vertices','function climate(day = 1, minute = 0, override = 3) {','')
+span('    const rainGeo = new T.BufferGeometry(), data = new Float32Array(6 * 1450);','    scene.add(drops);','''    const storm12=Landscape12.precipitation12(T)
+    const drops=storm12.drops
+''')
+span('        drops.material.color.set(snowy ?', '        head.intensity = base_1.g.drive','''        if(drops.visible)storm12.update(t,weatherNow,snowy,globalThis.__aysuWorld61Active?.altitude(base_1.g.x,base_1.g.z)??0)
+''')
+# A raised surface is walkable. Slow climbing, keep wheels on existing
+# roads and stop the chase camera at the actual slope, not an invisible box.
+sub('        if(!checkCamera&&(transit61.blocked(x,z,r)||world61.trafficBlocked(x,z,r)))return true;', '''        if(drive||checkCamera){
+          const ground12=world61.altitude(x,z)
+          if(ground12>0&&(checkCamera?ground12+.17>feet:ground12>.09))return true
+        }
+        if(!checkCamera&&(transit61.blocked(x,z,r)||world61.trafficBlocked(x,z,r)))return true;''')
+sub('            const braking06=a.vx*Math.sin(wanted)', '''            const walk12=globalThis.__aysuWorld61Active
+            if(walk12&&pace>0&&!a.air){
+              const x=base_1.g.x,z=base_1.g.z
+              const change=walk12.altitude(x+Math.sin(wanted),z-Math.cos(wanted))-walk12.altitude(x,z)
+              pace/=Math.sqrt(1+change*change)+Math.max(0,change)*.59
+            }
+            const braking06=a.vx*Math.sin(wanted)''')
+sub('        player.root.position.set(view61.x,0.027+walkState.height,view61.z);','''        const ground12=world61.altitude(view61.x,view61.z)
+        player.root.position.set(view61.x,ground12+.027+walkState.height,view61.z);''')
+sub('sh.position.set(player.root.position.x, walkState.air ? 0.07 : 0.07 + walkState.height, player.root.position.z);','''sh.position.set(player.root.position.x,ground12+.07+(walkState.air?0:walkState.height),player.root.position.z);
+        if(ground12>0){
+          const dx=(world61.altitude(view61.x+.15,view61.z)-world61.altitude(view61.x-.15,view61.z))/.3
+          const dz=(world61.altitude(view61.x,view61.z+.15)-world61.altitude(view61.x,view61.z-.15))/.3
+          sh.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(-dx,1,-dz).normalize())
+        }else sh.rotation.set(-Math.PI/2,0,0)''')
+sub('        const desired = radius;\n        target.set(view61.x,height,view61.z);','''        height+=ground12
+        const desired = radius;
+        target.set(view61.x,height,view61.z);''')
+sub('            cam.position.y = 1.65 + walkState.height;', '            cam.position.y = ground12+1.65 + walkState.height;')
+sub('            target.y = 1.65 + walkState.height - radius', '            target.y = ground12+1.65 + walkState.height - radius')
+sub('            if(transit61.riding()){eye.y+=.28;eye.ty+=.28}', '''            eye.y+=ground12;eye.ty+=ground12
+            if(transit61.riding()){eye.y+=.28;eye.ty+=.28}''')
+p.write_text(s)
