@@ -22,6 +22,9 @@ function relief12(seed,span=84,n=48,peak=19+12*lattice12(4,6,seed)){
    let u=x*cs-z*sn,v=z*cs+x*sn
    u+=.26*(noise12(x*2,z*2,seed+1)-.5)
    v+=.24*(noise12(z*2,x*2,seed+2)-.5)
+   // The envelope uses metre-scale coordinates, before the octave loop
+   // increases frequency. Evaluating it afterwards collapses the summit.
+   const spine=Math.exp(-2.4*u*u-4.4*v*v)
    let ridges=0,fall=.46
    for(let k=0;k<4;k++){
      const q=noise12(1.44*u,2.29*v,seed+k*19)
@@ -31,9 +34,14 @@ function relief12(seed,span=84,n=48,peak=19+12*lattice12(4,6,seed)){
      v=1.72*v-1.23*old
      fall*=.46
    }
-   const foot=ease12(sat12((1-r)*2.4))
-   const spine=Math.exp(-2.4*u*u-4.4*v*v)
-   heights[j*(n+1)+i]=peak*foot*(.065+(.26+.77*spine)*(.46+ridges*.91))
+   const foot=ease12(sat12((1-r)*1.82))
+   heights[j*(n+1)+i]=peak*foot*(.035+(.17+.83*spine)*(.48+ridges*.83))
+ }
+ // Suppress one-vertex pinnacles while preserving the irregular crest.
+ const raw=heights.slice()
+ for(let j=1;j<n;j++)for(let i=1;i<n;i++){
+   const k=j*(n+1)+i
+   heights[k]=raw[k]*.46+.135*(raw[k-1]+raw[k+1]+raw[k-n-1]+raw[k+n+1])
  }
  function at(x,z){
    const a=(x/span+.5)*n,b=(z/span+.5)*n

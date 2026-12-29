@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import '../grid.js'
-import '../world.js'
+// Use the same packaged terrain and streaming modules as the browser.
+import '../../release/assets/world61.js'
 import '../avenue.js'
 import './surface.js'
 const T=await import('data:text/javascript;base64,'+fs.readFileSync('release/assets/vendor/three/build/three.core.js').toString('base64'))
@@ -10,6 +11,9 @@ const empty=()=>new T.Group()
 const g={x:0,z:0}
 const scene=new T.Scene()
 scene.userData.facades08=[]
+// This headless geometry test has no renderer. The atmosphere supplies
+// these uniforms in-game, which the browser suite compiles and draws.
+scene.userData.hydro12={uniforms:{},sky:''}
 const tex=new Proxy({}, {get:()=>new T.Texture()})
 // All model placements succeed; the colliders must leave a pedestrian path.
 globalThis.Harbour61={place:()=>true}
@@ -23,6 +27,11 @@ for(const site of __aysuWorld61.layouts){
  const cell=world.active.get(site.i)
  assert(cell,'Missing sector '+site.i)
  kinds.add(site.theme[0]);examined.add(site.i)
+ for(const f of site.features){
+   if(f.kind==='hills')assert.ok(world.altitude(f.x,f.z)>6)
+   assert.equal(world.altitude(f.x+46,f.z),0)
+ }
+ assert.equal(world.altitude(site.x,site.z+100),0)
  for(const m of cell.group.children)if(m.instanceMatrix)assert(m.instanceMatrix.array.every(Number.isFinite))
  for(const v of site.venues){
    visits++

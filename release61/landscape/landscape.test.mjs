@@ -24,6 +24,13 @@ for(const site of hills){
  unique.add(f.at(0,0))
  assert.deepEqual(f.heights,relief12(site.i).heights)
  assert.ok(f.heights.every(h=>Number.isFinite(h)&&h>=0))
+ // A correct interpolator can still describe an implausible mountain.
+ const peak=Math.max(...f.heights)
+ assert.ok(f.heights.filter(h=>h>.6*peak).length>150)
+ for(let j=1;j<f.n;j++)for(let i=1;i<f.n;i++){
+   const k=j*(f.n+1)+i,h=f.heights
+   assert.ok(h[k]-Math.max(h[k-1],h[k+1],h[k-f.n-1],h[k+f.n+1])<1)
+ }
  const pos=geo.attributes.position
  for(let i=0;i<=f.n;i++){
    assert.equal(f.heights[i],0)
