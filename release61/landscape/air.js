@@ -10,7 +10,7 @@ vec3 scatter12(vec3 base,vec3 d,float day,float cloud){
  vec3 ray=vec3(.0058,.0135,.0331);
  float aerosol=.009+.046*cloud+.23*haze12;
  vec3 beta=ray+vec3(aerosol);
- vec3 transmit=exp(-beta*air);
+ vec3 transmit=exp(-beta*air*mix(.57,1.,haze12));
  vec3 solarFlux=exp(-beta*1.38/max(.085,solar12.y));
  float rayPhase=.75*(1.+mu*mu);
  float g=.76-.15*cloud;

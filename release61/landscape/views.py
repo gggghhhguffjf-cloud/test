@@ -23,7 +23,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
    js=(root/'game.js').read_text()
    at='        tick, pump61, resetClock61,'
    assert js.count(at)==1
-   route.fulfill(status=200,body=js.replace(at,at+" trace61:{scene,hidden,renderer,cam,personal,player,world61,cityUpdate,sun,hemi,sky,fx,res,screen,ortho},").encode(),content_type='text/javascript')
+   route.fulfill(status=200,body=js.replace(at,at+" trace61:{scene,hidden,tex,renderer,cam,personal,player,world61,cityUpdate,sun,hemi,sky,fx,res,screen,ortho},").encode(),content_type='text/javascript')
   p.route('**/game.js*',expose)
   p.add_init_script('let seed61=42;Math.random=()=>((seed61=Math.imul(1664525,seed61)+1013904223>>>0)/4294967296)')
   p.goto('http://127.0.0.1:'+str(server.server_port),timeout=80000)
@@ -35,6 +35,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
   assert not p.locator('#startupError').count(),p.locator('#startupError').inner_text()
 
   baseline=bool(os.getenv('BASELINE'))
+  if not baseline:
+   report['textures']=p.evaluate('''()=>['rock_face_03','rock_face_03-n'].map(key=>{
+     const t=__qa.state.world.trace61.tex[key]
+     return [t.image.width,t.image.height,t.colorSpace]
+   })''')
+   assert report['textures']==[[1024,1024,'srgb'],[1024,1024,'']],report['textures']
   report['views']={}
   print('Started',report['revision'],flush=True)
   for area in ['bay','dusk','gale','hills','stone','lake','storm','snow','fog','fountain']:

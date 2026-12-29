@@ -15,11 +15,11 @@ def read(name):
         return res.read()
 assert read('build-revision.txt').decode().strip()==revision,'Wrong revision'
 manifest=json.loads(read('checksums.json'))
-assert {'game.js','index.html','assets/grid61.js','assets/world61.js','assets/character61.js','assets/perf-diagnostics.js','assets/harbour.bin','assets/concept.bin','assets/craft.bin','assets/harbour.js','assets/lights05.js','licenses.txt'}<=manifest.keys()
+assert {'game.js','index.html','assets/grid61.js','assets/world61.js','assets/character61.js','assets/perf-diagnostics.js','assets/rock_face_03.jpg','assets/rock_face_03-n.jpg','assets/harbour.bin','assets/concept.bin','assets/craft.bin','assets/harbour.js','assets/lights05.js','licenses.txt'}<=manifest.keys()
 def verify(name):
     assert not name.startswith('/') and '..' not in name
     assert hashlib.sha256(read(name)).hexdigest()==manifest[name],name
-names=sorted(manifest) if not remote else [x for x in manifest if x.endswith(('.html','.js','.css')) and '/vendor/' not in x or x in {'licenses.txt','assets/harbour.bin','assets/concept.bin','assets/craft.bin'}]
+names=sorted(manifest) if not remote else [x for x in manifest if x.endswith(('.html','.js','.css')) and '/vendor/' not in x or x in {'licenses.txt','assets/rock_face_03.jpg','assets/rock_face_03-n.jpg','assets/harbour.bin','assets/concept.bin','assets/craft.bin'}]
 with concurrent.futures.ThreadPoolExecutor(4) as ex:
     list(ex.map(verify,names))
 print('Verified',revision,len(names),'files',site if remote else 'local')
