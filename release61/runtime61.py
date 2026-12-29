@@ -2323,3 +2323,21 @@ sub('            target.y = 1.65 + walkState.height - radius', '            targ
 sub('            if(transit61.riding()){eye.y+=.28;eye.ty+=.28}', '''            eye.y+=ground12;eye.ty+=ground12
             if(transit61.riding()){eye.y+=.28;eye.ty+=.28}''')
 p.write_text(s)
+
+# The original CC0 maps are served locally. Use the same decode queue,
+# revision URLs and recovery policy as the other ground materials.
+for name in ('rock_face_03.jpg','rock_face_03-n.jpg'):
+    (p.parent/'assets'/name).write_bytes((scenery/name).read_bytes())
+credit=p.parent/'licenses.txt'
+credit.write_text(credit.read_text()+"""
+Rock Face 03, photography by Dario Barresi, processing by Rico Cilliers.
+https://polyhaven.com/a/rock_face_03   CC0 1.0   https://polyhaven.com/license
+Unmodified 1K Diffuse and OpenGL normal maps distributed as JPEG.
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_nor_gl_1k.jpg
+""")
+sub("        'leafy_grass-n.webp',\n    ];","        'leafy_grass-n.webp',\n        'rock_face_03.jpg','rock_face_03-n.jpg',\n    ];")
+sub("        t.colorSpace = f.endsWith('-n.webp') ?", "        t.colorSpace = f.endsWith('-n.webp')||f.endsWith('-n.jpg') ?")
+p.write_text(s)
+sub("(f==='face.webp'&&window.__aysuRevision?", "((f==='face.webp'||f.startsWith('rock_face_03'))&&window.__aysuRevision?")
+p.write_text(s)
