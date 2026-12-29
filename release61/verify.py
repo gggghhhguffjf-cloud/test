@@ -7,27 +7,62 @@ remote='--live' in sys.argv
 revision=os.environ.get('EXPECTED_REVISION') or os.environ.get('GITHUB_SHA')
 if not revision:
     raise ValueError('Provide EXPECTED_REVISION')
+# A Render edge can recompress JPEGs after its first response.
+# Keep local verification byte-exact. Only allow CDN recompression for
+# our two photographic maps, with both source and decoded image checks.
+polished={}
 def read(name):
     if not remote:
         return (Path('release')/name).read_bytes()
     with urllib.request.urlopen(site+name+'?verify='+revision,timeout=100) as res:
         assert res.status==200 and res.geturl().startswith(site)
-        return res.read()
+        data=res.read()
+        if name in ('assets/rock_face_03.jpg','assets/rock_face_03-n.jpg') and res.headers.get('cf-polished','').startswith('ok,'):
+            source=(Path(__file__).parent/'landscape'/Path(name).name).read_bytes()
+            assert res.headers.get_content_type()=='image/jpeg' and data.endswith(b'\xff\xd9'),name
+            assert 'orig_size='+str(len(source)) in res.headers['cf-polished'],name
+            assert hashlib.sha256(source).hexdigest()==manifest[name],name
+            polished[name]=(source,data)
+        return data
 assert read('build-revision.txt').decode().strip()==revision,'Wrong revision'
 manifest=json.loads(read('checksums.json'))
 assert {'game.js','index.html','assets/grid61.js','assets/world61.js','assets/character61.js','assets/perf-diagnostics.js','assets/rock_face_03.jpg','assets/rock_face_03-n.jpg','assets/harbour.bin','assets/concept.bin','assets/craft.bin','assets/harbour.js','assets/lights05.js','licenses.txt'}<=manifest.keys()
 def verify(name):
     assert not name.startswith('/') and '..' not in name
-    assert hashlib.sha256(read(name)).hexdigest()==manifest[name],name
+    data=read(name)
+    if name not in polished:
+        assert hashlib.sha256(data).hexdigest()==manifest[name],name
 names=sorted(manifest) if not remote else [x for x in manifest if x.endswith(('.html','.js','.css')) and '/vendor/' not in x or x in {'licenses.txt','assets/rock_face_03.jpg','assets/rock_face_03-n.jpg','assets/harbour.bin','assets/concept.bin','assets/craft.bin'}]
 with concurrent.futures.ThreadPoolExecutor(4) as ex:
     list(ex.map(verify,names))
-print('Verified',revision,len(names),'files',site if remote else 'local')
+print('Verified',revision,len(names)-len(polished),'byte-exact files',site if remote else 'local')
 if remote:
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_BIN'),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         p=b.new_page(viewport={'width':980,'height':560},accept_downloads=True)
+        for name,images in sorted(polished.items()):
+            import base64
+            rms=p.evaluate("""async urls=>{
+              const canvas=document.createElement('canvas')
+              canvas.width=canvas.height=1024
+              const ctx=canvas.getContext('2d',{willReadFrequently:true})
+              const buffers=[]
+              for(const url of urls){
+                const img=new Image()
+                img.src=url
+                await img.decode()
+                if(img.naturalWidth!==1024||img.naturalHeight!==1024) throw Error('Texture dimensions')
+                ctx.drawImage(img,0,0)
+                buffers.push(ctx.getImageData(0,0,1024,1024).data)
+              }
+              const [a,b]=buffers
+              let error=0
+              for(let i=0;i<a.length;i++)error+=(a[i]-b[i])**2
+              return Math.sqrt(error/(3*1024*1024))
+            }""",['data:image/jpeg;base64,'+base64.b64encode(data).decode() for data in images])
+            assert rms<9,(name,rms)
+            print('Verified decoded 1024px CDN texture',name,'RGB RMS',round(rms,3))
         errors=[]
         p.on('pageerror',lambda e:errors.append(str(e)))
         assert p.goto(site,timeout=120000).ok
